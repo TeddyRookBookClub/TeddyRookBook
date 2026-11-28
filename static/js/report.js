@@ -9,14 +9,14 @@
      (layouts/_partials/report/link.html: <button data-report="page" data-kind="…">), the embed bar, and every ladder problem
      card (static/math/core/runner.js calls TRB.report.open({ problem: {…} })). Buttons stay hidden (CSS) until this file
      runs, so pages that use the engine without it never show a dead link.
-   DETAILS  page title, address (no #hash; query parameters that look personal are dropped), date, phone or computer,
+   DETAILS  page title, address (no #hash; query parameters that look personal are dropped), date, phone or computer, browser family (never the version),
      theme, the section (data-kind), and for a problem: topic id and title, level, seed, mode, question, the answer given
      and the expected answer (only once the card has shown it). Never names, progress, XP or profile data: only the fields
      listed in build() are read, whatever else is passed. A page may add short facts with TRB.reportContext() → { label: value }.
 
    API  window.TRB.report = { open(ctx), text(), config }
         module.exports = { build(ctx), channel(cfg), xUrl(cfg, text), mailto(cfg, subject, body), subject(ctx), REASONS,
-                           device(screenW, screenH), cleanUrl(href) }        (Node tests: scripts/report/test-report.js) */
+                           device(screenW, screenH), browser(userAgent), cleanUrl(href) }        (Node tests: scripts/report/test-report.js) */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
@@ -35,6 +35,15 @@
     return v;
   }
   function reasonLabel(k) { for (var i = 0; i < REASONS.length; i++) if (REASONS[i][0] === k) return REASONS[i][1]; return ''; }
+  // The browser family, from the browser's own description of itself: which engine drew the page matters when a formula
+  // or a picture looks wrong. Only the family, never the version or the full description.
+  function browser(ua) {
+    ua = String(ua || '');
+    if (!ua) return '';
+    var ios = /iPhone|iPad|iPod/.test(ua), n = /Edg(e|A|iOS)?\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox\/|FxiOS\//.test(ua) ? 'Firefox' : /SamsungBrowser\//.test(ua) ? 'Samsung Internet' : /Chrome\/|Chromium\/|CriOS\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Other';
+    if (ios && n !== 'Safari') return n + ' on iPhone or iPad (Safari engine)';
+    return n === 'Chrome' ? 'Chrome or a Chrome-based browser' : n;
+  }
   function device(w, h) { w = +w || 0; h = +h || 0; var m = Math.min(w || h, h || w); return m && m < 600 ? 'phone' : 'computer'; }
   function cleanUrl(href) {
     href = String(href || '');
@@ -59,7 +68,7 @@
     L.push('Address: ' + cleanUrl(c.url));
     if (c.kind) L.push('Section: ' + str(c.kind, 60));
     L.push('Date: ' + (c.date ? str(c.date, 20) : isoDate()));
-    L.push('Device: ' + (c.device === 'phone' ? 'phone' : 'computer') + ' · Theme: ' + (c.theme === 'dark' ? 'dark' : 'light') + (c.embed ? ' · Embedded' : ''));
+    L.push('Device: ' + (c.device === 'phone' ? 'phone' : 'computer') + ' · Theme: ' + (c.theme === 'dark' ? 'dark' : 'light') + (c.browser ? ' · Browser: ' + str(c.browser, 60) : '') + (c.embed ? ' · Embedded' : ''));
     var x = c.extra;
     if (x && typeof x === 'object') Object.keys(x).slice(0, 6).forEach(function (k) {
       if (BAD_KEY.test(k)) return; var v = x[k]; if (v == null || typeof v === 'object') return;
@@ -119,7 +128,7 @@
       return t || (h ? h.textContent : '');
     }
     function ctx() {
-      var c = { reason: '', note: '', title: pageTitle(), url: W.location.href, date: isoDate(), device: device(W.screen && W.screen.width, W.screen && W.screen.height), theme: theme(), embed: embed, kind: cur && cur.kind || '', problem: cur && cur.problem || null, extra: null };
+      var c = { reason: '', note: '', title: pageTitle(), url: W.location.href, date: isoDate(), device: device(W.screen && W.screen.width, W.screen && W.screen.height), theme: theme(), browser: browser(W.navigator && W.navigator.userAgent), embed: embed, kind: cur && cur.kind || '', problem: cur && cur.problem || null, extra: null };
       try { if (typeof (W.TRB && W.TRB.reportContext) === 'function') c.extra = W.TRB.reportContext(); } catch (e) { }
       if (dlg) {
         var r = dlg.querySelector('input[name="trb-rp-why"]:checked'); c.reason = r ? r.value : '';
@@ -249,5 +258,5 @@
     });
   }
 
-  return { build: build, channel: channel, xUrl: xUrl, mailto: mailto, subject: subject, REASONS: REASONS, device: device, cleanUrl: cleanUrl, ui: ui, _str: str };
+  return { build: build, channel: channel, xUrl: xUrl, mailto: mailto, subject: subject, REASONS: REASONS, device: device, browser: browser, cleanUrl: cleanUrl, ui: ui, _str: str };
 });

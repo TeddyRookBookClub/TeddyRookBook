@@ -59,6 +59,12 @@ ok(!has(t, 'Expected answer'), 'expected answer only when the card showed it');
 t = R.build({ problem: Object.assign({}, pr, { question: new Array(2000).join('x') }) });
 ok(t.length < 1500 && has(t, '…'), 'long question cut short');
 ok(R.device(390, 844) === 'phone' && R.device(1280, 800) === 'computer' && R.device(0, 0) === 'computer', 'device type');
+ok(R.browser('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15') === 'Safari', 'browser: Safari');
+ok(R.browser('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36') === 'Chrome or a Chrome-based browser', 'browser: Chrome');
+ok(R.browser('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0') === 'Firefox', 'browser: Firefox');
+ok(R.browser('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0') === 'Edge', 'browser: Edge');
+ok(R.browser('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/142.0.0.0 Mobile/15E148 Safari/604.1') === 'Chrome on iPhone or iPad (Safari engine)', 'browser: Chrome on iOS');
+ok(R.browser('') === '' && !/Browser:/.test(R.build({ title: 'T', url: 'https://teddyrookbook.com/x/' })) && /· Browser: Safari/.test(R.build({ title: 'T', url: 'https://teddyrookbook.com/x/', browser: 'Safari' })), 'browser line only when known');
 
 // 2. privacy
 var leak = Object.assign({}, page, {
