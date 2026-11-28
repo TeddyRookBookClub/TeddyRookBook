@@ -1,0 +1,24 @@
+{{- /* /knowledge-bowl/practice/: buzzer practice (static/bowl/bowl.js). The questions (data/bowl/questions.yaml) are put in
+   the page as JSON. Links may preset it: ?subject=<id>&level=ms|hs&mode=kb|qb&who=solo|team. Nothing is stored or sent. */ -}}
+{{ define "main" }}
+<link rel="stylesheet" href="{{ "homeschool/hs.css" | relURL }}?v={{ (partialCached "fv.html" "static/homeschool/hs.css" "static/homeschool/hs.css") }}">
+<link rel="stylesheet" href="{{ "bowl/bowl.css" | relURL }}?v={{ (partialCached "fv.html" "static/bowl/bowl.css" "static/bowl/bowl.css") }}">
+{{ $M := site.Data.bowl.meta }}
+<div class="hs kb kb-practice">
+  <nav class="hs-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "knowledge-bowl/" | relURL }}">Knowledge Bowl and quiz bowl</a> › Buzzer practice</nav>
+  <header><h1>{{ .Title }}</h1>
+    <p class="kb-intro">The question appears a few words at a time, as if it were being read aloud. Buzz as soon as you know the answer. Play by Knowledge Bowl rules or quiz bowl rules, alone or with one person reading to teams.</p></header>
+  <div id="kb-app" class="kb-app"><noscript><p>Buzzer practice needs JavaScript. The <a href="{{ "knowledge-bowl/" | relURL }}">guide</a> reads without it.</p></noscript></div>
+  <script type="application/json" id="kb-data">{{ dict "subjects" $M.subjects "questions" site.Data.bowl.questions | jsonify | safeJS }}</script>
+  <script src="{{ "bowl/bowl.js" | relURL }}?v={{ (partialCached "fv.html" "static/bowl/bowl.js" "static/bowl/bowl.js") }}" defer></script>
+  <section class="hs-sec kb-rules">
+    <h2>How the scoring works here</h2>
+    <ul class="kb-list">
+      <li><b>Knowledge Bowl rules:</b> 1 point for a right answer, nothing lost for a wrong one, and 15 seconds to answer after you buzz. You may buzz before the question ends.</li>
+      <li><b>Quiz bowl rules:</b> 10 points for a right answer. A wrong answer loses 5 points if you buzzed before the question was finished, and nothing if it was finished. You have 8 seconds to type your answer.</li>
+      <li>Spelling does not have to be perfect, and a last name is usually enough. If your answer is right but not exact, you are asked to be more specific.</li>
+      <li>Real tournaments differ in the details. See <a href="{{ "knowledge-bowl/" | relURL }}#formats">how the two competitions work</a>.</li>
+    </ul>
+  </section>
+</div>
+{{ end }}

@@ -1,0 +1,61 @@
+{{- /* /knowledge-bowl/: a guide to Knowledge Bowl and quiz bowl (data/bowl/meta.yaml) with buzzer practice
+   (/knowledge-bowl/practice/, data/bowl/questions.yaml, static/bowl/). */ -}}
+{{ define "main" }}
+<link rel="stylesheet" href="{{ "homeschool/hs.css" | relURL }}?v={{ (partialCached "fv.html" "static/homeschool/hs.css" "static/homeschool/hs.css") }}">
+<link rel="stylesheet" href="{{ "bowl/bowl.css" | relURL }}?v={{ (partialCached "fv.html" "static/bowl/bowl.css" "static/bowl/bowl.css") }}">
+{{ $M := site.Data.bowl.meta }}{{ $Q := site.Data.bowl.questions }}
+<div class="hs kb">
+  <nav class="hs-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › Knowledge Bowl and quiz bowl</nav>
+  <header class="hs-hero">
+    <p class="hs-eyebrow">Teddy Rook Book · Free, middle school and high school</p>
+    <h1>Knowledge Bowl and Quiz Bowl</h1>
+    <p>Two team competitions where the fastest right answer wins, on everything a school teaches. This guide explains how each one works, shows where on this site to study each subject, and gives you a buzzer to practice with: {{ len $Q }} questions in {{ len $M.subjects }} subjects, for one player or a whole team.</p>
+    <div class="hs-actions"><a class="hs-btn big" href="{{ "knowledge-bowl/practice/" | relURL }}">🔔 Start buzzer practice</a><a class="hs-btn big ghost" href="#formats">📋 How they work</a><a class="hs-btn big ghost" href="#study">📚 Study plan</a></div>
+  </header>
+
+  <section class="hs-sec" id="formats">
+    <h2>How the two competitions work</h2>
+    <p class="kb-intro">Rules differ from state to state and from one tournament to the next. This table gives the usual pattern. Always read the rules of your own meet.</p>
+    <div class="kb-wrap"><table class="kb-t">
+      <thead><tr><th scope="col"></th><th scope="col">Knowledge Bowl</th><th scope="col">Quiz bowl</th></tr></thead>
+      <tbody>{{ range $M.compare }}<tr><th scope="row">{{ .what }}</th><td>{{ .kb }}</td><td>{{ .qb }}</td></tr>{{ end }}</tbody>
+    </table></div>
+    <p class="kb-note">In Knowledge Bowl, teams are usually moved after each round so that those with the highest totals meet each other. The team with the most points after the last round wins.</p>
+  </section>
+
+  <section class="hs-sec" id="tips">
+    <h2>How to get good</h2>
+    <div class="kb-tips">{{ range $M.tips }}<div class="kb-tip"><h3>{{ .t }}</h3><p>{{ .d }}</p></div>{{ end }}</div>
+  </section>
+
+  <section class="hs-sec" id="study">
+    <h2>A study plan by subject</h2>
+    <p class="kb-intro">Both competitions draw on the whole school curriculum. Each subject below has lessons on this site, and a set of practice questions at two levels.</p>
+    <div class="hs-cards kb-subjects">
+      {{ range $M.subjects }}{{ $id := .id }}
+      <div class="hs-card kb-subject">
+        <span class="big" aria-hidden="true">{{ .icon }}</span>
+        <h3>{{ .name }}</h3>
+        <p>Study: {{ range $i, $s := .study }}{{ if $i }}, {{ end }}<a href="{{ index $s 0 | relURL }}">{{ index $s 1 }}</a>{{ end }}.</p>
+        <p><a class="kb-go" href="{{ "knowledge-bowl/practice/" | relURL }}?subject={{ $id }}">Practice {{ len (where $Q "c" $id) }} questions →</a></p>
+      </div>
+      {{ end }}
+    </div>
+  </section>
+
+  <section class="hs-sec" id="words">
+    <h2>Words to know</h2>
+    <dl class="kb-gloss">{{ range $M.glossary }}<div><dt>{{ .t }}</dt><dd>{{ .d }}</dd></div>{{ end }}</dl>
+  </section>
+
+  <section class="hs-sec" id="join">
+    <h2>Find or start a team</h2>
+    <ul class="kb-list">
+      <li><b>Knowledge Bowl</b> is run through schools by regional and state organizations, mainly in Colorado, Minnesota and Washington. Ask your school's activities office, or see <a href="https://www.mnservcoop.org/knowledge-bowl" rel="noopener">Minnesota's program</a> for an example of how a season is organized.</li>
+      <li><b>Quiz bowl</b> is played across the United States. <a href="https://www.naqt.com/" rel="noopener">NAQT</a> lists tournaments for middle schools, high schools and colleges, and <a href="https://www.pace-nsc.org/" rel="noopener">PACE</a> and <a href="https://acf-quizbowl.com/" rel="noopener">ACF</a> publish rules and guides.</li>
+      <li><b>Homeschool groups and clubs</b> can practice without joining a league: use the <a href="{{ "knowledge-bowl/practice/" | relURL }}?who=team">team mode</a> of the buzzer practice, with one person reading.</li>
+      <li>For speaking under pressure, see <a href="{{ "debate/" | relURL }}">Debate</a>. For remembering what you study, see the <a href="{{ "memory/" | relURL }}">Memory Ladder</a>.</li>
+    </ul>
+  </section>
+</div>
+{{ end }}

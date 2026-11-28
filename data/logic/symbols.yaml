@@ -1,0 +1,73 @@
+# The symbols of logic, for /logic/symbols/ (layouts/math/symbols.html). One row per symbol:
+#   s      the symbol (Unicode)          also   other ways it is written
+#   name   its usual name                read   how to read it aloud, with p and q as statements
+#   tex    the LaTeX command             key    how people type it on a plain keyboard
+#   ex     a short example               link   a lesson of the ladders that teaches it
+# Only standard usage. Where authors differ, the note says so.
+groups:
+  - id: connectives
+    title: "Connectives"
+    intro: "These join statements to make new statements. Each one is defined by a truth table."
+    rows:
+      - { s: "¬", also: "~  !", name: "Negation", read: "not p", tex: "\\neg", key: "~p", ex: "¬p is true exactly when p is false.", link: "/logic/symbolic-logic/connectives/" }
+      - { s: "∧", also: "·  &", name: "Conjunction", read: "p and q", tex: "\\land", key: "p & q", ex: "p ∧ q is true only when both are true.", link: "/logic/symbolic-logic/connectives/" }
+      - { s: "∨", also: "", name: "Disjunction (inclusive or)", read: "p or q, or both", tex: "\\lor", key: "p v q", ex: "p ∨ q is false only when both are false.", link: "/logic/symbolic-logic/connectives/" }
+      - { s: "⊕", also: "⊻", name: "Exclusive or", read: "p or q, but not both", tex: "\\oplus", key: "p xor q", ex: "p ⊕ q is true when exactly one is true.", link: "" }
+      - { s: "→", also: "⊃", name: "Conditional", read: "if p, then q", tex: "\\to", key: "p -> q", ex: "p → q is false only when p is true and q is false.", link: "/logic/symbolic-logic/translate-conditionals/" }
+      - { s: "↔", also: "≡", name: "Biconditional", read: "p if and only if q", tex: "\\leftrightarrow", key: "p <-> q", ex: "p ↔ q is true when p and q have the same truth value.", link: "/logic/symbolic-logic/translate-biconditional/" }
+      - { s: "↑", also: "|", name: "Nand (the Sheffer stroke)", read: "not both p and q", tex: "\\uparrow", key: "p nand q", ex: "p ↑ q means ¬(p ∧ q). Every other connective can be built from it.", link: "" }
+      - { s: "↓", also: "", name: "Nor (Peirce’s arrow)", read: "neither p nor q", tex: "\\downarrow", key: "p nor q", ex: "p ↓ q means ¬(p ∨ q).", link: "" }
+      - { s: "⊤", also: "T  1", name: "Top (the true)", read: "true", tex: "\\top", key: "T", ex: "A statement that is always true, such as p ∨ ¬p.", link: "/logic/symbolic-logic/tautology-contradiction/" }
+      - { s: "⊥", also: "F  0", name: "Bottom (the false)", read: "false; a contradiction", tex: "\\bot", key: "F", ex: "A statement that is never true, such as p ∧ ¬p.", link: "/logic/symbolic-logic/tautology-contradiction/" }
+  - id: quantifiers
+    title: "Quantifiers and identity"
+    intro: "These say how many things a statement is true of."
+    rows:
+      - { s: "∀", also: "(x)", name: "Universal quantifier", read: "for all x; for every x", tex: "\\forall", key: "for all x", ex: "∀x (Dx → Mx): every dog is a mammal.", link: "/logic/symbolic-logic/quantifiers/" }
+      - { s: "∃", also: "", name: "Existential quantifier", read: "there is an x; for some x", tex: "\\exists", key: "there is x", ex: "∃x (Dx ∧ Bx): some dog barks.", link: "/logic/symbolic-logic/quantifiers/" }
+      - { s: "∃!", also: "", name: "Unique existence", read: "there is exactly one x", tex: "\\exists!", key: "exactly one x", ex: "∃!x (x + 3 = 5): exactly one number works.", link: "/logic/symbolic-logic/counting-identity/" }
+      - { s: "∄", also: "¬∃", name: "Non-existence", read: "there is no x", tex: "\\nexists", key: "no x", ex: "∄x (x² = −1) among the real numbers.", link: "/logic/symbolic-logic/quantifier-negation/" }
+      - { s: "=", also: "", name: "Identity", read: "a is the same thing as b", tex: "=", key: "a = b", ex: "a = b: “a” and “b” name one object.", link: "/logic/symbolic-logic/identity/" }
+      - { s: "≠", also: "", name: "Non-identity", read: "a is not b", tex: "\\neq", key: "a != b", ex: "a ≠ b means ¬(a = b).", link: "/logic/symbolic-logic/identity/" }
+  - id: arguments
+    title: "Arguments and proofs"
+    intro: "These are not part of a statement. They say something about statements: that one follows from others, or that two always agree."
+    rows:
+      - { s: "∴", also: "", name: "Therefore", read: "therefore", tex: "\\therefore", key: "therefore", ex: "p → q, p ∴ q.", link: "/logic/symbolic-logic/validity-truth-table/" }
+      - { s: "∵", also: "", name: "Because", read: "because", tex: "\\because", key: "because", ex: "q, ∵ p and p → q.", link: "" }
+      - { s: "⊢", also: "", name: "Turnstile (provability)", read: "proves; q can be derived from p", tex: "\\vdash", key: "|-", ex: "p, p → q ⊢ q: there is a proof of q from those premises.", link: "/logic/symbolic-logic/soundness-completeness/" }
+      - { s: "⊨", also: "", name: "Double turnstile (entailment)", read: "entails; q is true whenever p is", tex: "\\models", key: "|=", ex: "p ∧ q ⊨ p: no case makes the left side true and the right side false.", link: "/logic/symbolic-logic/soundness-completeness/" }
+      - { s: "⊬", also: "", name: "Does not prove", read: "does not prove", tex: "\\nvdash", key: "|/-", ex: "p ∨ q ⊬ p.", link: "" }
+      - { s: "⊭", also: "", name: "Does not entail", read: "does not entail", tex: "\\nvDash", key: "|/=", ex: "p ∨ q ⊭ p: p can be false while p ∨ q is true.", link: "" }
+      - { s: "⇒", also: "", name: "Implies", read: "implies", tex: "\\Rightarrow", key: "=>", ex: "x > 2 ⇒ x² > 4. Many authors use it as another way to write →.", link: "" }
+      - { s: "⇔", also: "≡", name: "Logical equivalence", read: "is equivalent to", tex: "\\Leftrightarrow", key: "<=>", ex: "¬(p ∧ q) ⇔ ¬p ∨ ¬q (De Morgan).", link: "/logic/symbolic-logic/equivalence/" }
+      - { s: "≔", also: "≝", name: "Definition", read: "is defined as", tex: ":=", key: ":=", ex: "p ↑ q ≔ ¬(p ∧ q).", link: "" }
+      - { s: "∎", also: "□  QED", name: "End of proof", read: "which was to be shown", tex: "\\blacksquare", key: "QED", ex: "Placed at the end of a finished proof.", link: "" }
+  - id: sets
+    title: "Sets"
+    intro: "Logic and sets go together: “and” matches intersection, “or” matches union, and “not” matches the complement."
+    rows:
+      - { s: "∈", also: "", name: "Element of", read: "x is in A", tex: "\\in", key: "x in A", ex: "3 ∈ {1, 2, 3}.", link: "/math/discrete-math/sets/" }
+      - { s: "∉", also: "", name: "Not an element of", read: "x is not in A", tex: "\\notin", key: "x not in A", ex: "4 ∉ {1, 2, 3}.", link: "/math/discrete-math/sets/" }
+      - { s: "⊆", also: "", name: "Subset", read: "A is contained in B", tex: "\\subseteq", key: "A sub B", ex: "{1, 2} ⊆ {1, 2, 3}. Every set is a subset of itself.", link: "/math/discrete-math/sets/" }
+      - { s: "⊂", also: "⊊", name: "Proper subset", read: "A is contained in B and is not all of B", tex: "\\subset", key: "", ex: "{1, 2} ⊂ {1, 2, 3}. Some authors use ⊂ for any subset.", link: "/math/discrete-math/sets/" }
+      - { s: "∩", also: "", name: "Intersection", read: "A and B; what they share", tex: "\\cap", key: "A n B", ex: "{1, 2} ∩ {2, 3} = {2}.", link: "/math/discrete-math/set-operations/" }
+      - { s: "∪", also: "", name: "Union", read: "A or B; everything in either", tex: "\\cup", key: "A u B", ex: "{1, 2} ∪ {2, 3} = {1, 2, 3}.", link: "/math/discrete-math/set-operations/" }
+      - { s: "∖", also: "−", name: "Set difference", read: "A without B", tex: "\\setminus", key: "A \\ B", ex: "{1, 2, 3} ∖ {2} = {1, 3}.", link: "/math/discrete-math/set-operations/" }
+      - { s: "∅", also: "{ }", name: "Empty set", read: "the set with nothing in it", tex: "\\emptyset", key: "{}", ex: "{1, 2} ∩ {3, 4} = ∅.", link: "/math/discrete-math/sets/" }
+  - id: modal
+    title: "Necessity and possibility"
+    intro: "Modal logic adds two symbols for what must be so and what could be so."
+    rows:
+      - { s: "□", also: "", name: "Necessity", read: "necessarily p", tex: "\\Box", key: "[]p", ex: "□p: p is true in every possible case.", link: "" }
+      - { s: "◇", also: "", name: "Possibility", read: "possibly p", tex: "\\Diamond", key: "<>p", ex: "◇p means ¬□¬p: p is true in at least one possible case.", link: "" }
+  - id: nearby
+    title: "Often seen alongside"
+    intro: "These come from mathematics, not logic, but turn up in the same lists. One of them, the tilde, has two jobs."
+    rows:
+      - { s: "∼", also: "", name: "Tilde", read: "not p (in logic); is similar to, or is asymptotic to (in mathematics)", tex: "\\sim", key: "~", ex: "∼p in older logic books is ¬p.", link: "" }
+      - { s: "≈", also: "", name: "Approximately equal", read: "is about", tex: "\\approx", key: "~=", ex: "π ≈ 3.14.", link: "" }
+      - { s: "∝", also: "", name: "Proportional to", read: "is proportional to", tex: "\\propto", key: "", ex: "For a circle, the circumference ∝ the radius.", link: "" }
+order:
+  title: "Which symbol goes first"
+  text: "Without parentheses, most books read ¬ first, then ∧, then ∨, then →, then ↔. So ¬p ∧ q → r means ((¬p) ∧ q) → r. Books differ on the details, so when in doubt, add parentheses."

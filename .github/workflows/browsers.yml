@@ -1,0 +1,59 @@
+name: Check browsers
+
+# Builds the site and opens a set of pages (scripts/browsers/pages.txt) in three browser engines: Chromium (Chrome, Edge,
+# Brave), Firefox and WebKit (Safari), at a computer width and a phone width. It reports script errors, pages wider than
+# the window, and formulas that were not drawn or that overlap their neighbors, and keeps a screenshot of every view.
+# It never blocks a deploy. The result is in the run's summary; the screenshots are in the "browser-report" download.
+# Script: scripts/browsers/check-browsers.js
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 10 * * 1"     # Mondays, 10:41 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "browsers"
+  cancel-in-progress: true
+
+jobs:
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: false
+
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.147.0'
+          extended: true
+
+      - name: Build
+        run: hugo --minify
+
+      - name: Install the browsers
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium firefox webkit
+
+      - name: Check
+        run: node scripts/browsers/check-browsers.js public --out browser-report
+
+      - name: Summary
+        if: always()
+        run: cat browser-report/report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Keep the report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-report
+          path: browser-report
+          retention-days: 30
+          if-no-files-found: ignore

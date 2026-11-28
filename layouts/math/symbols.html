@@ -1,0 +1,62 @@
+{{- /* /logic/symbols/: a reference table of the symbols of logic, from data/logic/symbols.yaml. Plain HTML (it reads without
+   JavaScript); static/logic/symbols.js adds the search box and "click a symbol to copy it". Styles: static/logic/symbols.css. */ -}}
+{{ define "main" }}
+{{ partial "inline/ml-head.html" . }}
+{{- $lk := .Params.ladder | default "logic" -}}
+{{- $L := partial "inline/ml-ladder.html" $lk -}}
+{{- $D := site.Data.logic.symbols -}}
+<link rel="stylesheet" href="{{ "logic/symbols.css" | relURL }}?v={{ (partialCached "fv.html" "static/logic/symbols.css" "static/logic/symbols.css") }}">
+<script src="{{ "logic/symbols.js" | relURL }}?v={{ (partialCached "fv.html" "static/logic/symbols.js" "static/logic/symbols.js") }}" defer></script>
+<div class="mlp lsy">
+  <nav class="mlp-crumbs" aria-label="Breadcrumbs"><a href="{{ $L.url }}">{{ $L.short }}</a> <span aria-hidden="true">›</span> <span>Logic symbols</span></nav>
+  <header>
+    <h1>{{ .Title }}</h1>
+    <p class="mlp-sub">The symbols you meet in logic and in proofs: what each is called, how to say it, an example, and how to type it. Books do not all use the same symbols, so the other common forms are listed too. Here <i>p</i> and <i>q</i> stand for statements, <i>x</i> for a thing, and <i>A</i> and <i>B</i> for sets.</p>
+    <div class="lsy-tools" hidden>
+      <label class="lsy-find"><span>Find a symbol</span> <input type="search" id="lsy-q" placeholder="for example: or, exists, turnstile, \to" autocomplete="off"></label>
+      <p class="lsy-tip" aria-live="polite" id="lsy-msg">Click a symbol to copy it.</p>
+    </div>
+    <nav class="lsy-jump" aria-label="Sections">{{ range $D.groups }}<a href="#{{ .id }}">{{ .title }}</a>{{ end }}<a href="#order">{{ $D.order.title }}</a></nav>
+  </header>
+
+  {{ range $D.groups }}
+  <section class="lsy-sec" id="{{ .id }}" aria-labelledby="{{ .id }}-h">
+    <h2 id="{{ .id }}-h">{{ .title }}</h2>
+    <p class="lsy-intro">{{ .intro }}</p>
+    <div class="lsy-wrap">
+    <table class="lsy-t">
+      <thead><tr><th scope="col">Symbol</th><th scope="col">Name</th><th scope="col">Say it</th><th scope="col">Example</th><th scope="col">Also written</th><th scope="col">LaTeX</th><th scope="col">Keyboard</th></tr></thead>
+      <tbody>
+      {{- range .rows }}
+      <tr data-find="{{ lower (printf "%s %s %s %s %s %s" .name .read .tex .key .also .s) }}">
+        <th scope="row"><button type="button" class="lsy-sym" data-copy="{{ .s }}" aria-label="Copy the symbol {{ .name }}">{{ .s }}</button></th>
+        <td class="lsy-name">{{ if .link }}<a href="{{ .link | relURL }}">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}</td>
+        <td>{{ .read }}</td>
+        <td class="lsy-ex">{{ .ex }}</td>
+        <td class="lsy-also">{{ .also }}</td>
+        <td><code>{{ .tex }}</code></td>
+        <td>{{ with .key }}<code>{{ . }}</code>{{ end }}</td>
+      </tr>
+      {{- end }}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  {{ end }}
+
+  <section class="lsy-sec" id="order" aria-labelledby="order-h">
+    <h2 id="order-h">{{ $D.order.title }}</h2>
+    <p>{{ $D.order.text }}</p>
+  </section>
+
+  <section class="lsy-sec" aria-labelledby="lsy-more-h">
+    <h2 id="lsy-more-h">Learn to use them</h2>
+    <ul class="lsy-more">
+      <li><a href="{{ "logic/symbolic-logic/" | relURL }}">Symbolic Logic</a>, the course: translation, truth tables, proofs and quantifiers, with practice.</li>
+      <li><a href="{{ "logic/symbolic-logic/connectives/" | relURL }}">The five connectives</a> and <a href="{{ "logic/symbolic-logic/quantifiers/" | relURL }}">the quantifiers</a>, where most of these symbols are first taught.</li>
+      <li><a href="{{ "math/discrete-math/" | relURL }}">Discrete Math</a>, for logic and sets in a math setting.</li>
+    </ul>
+    <p class="lsy-note">A linked name goes to the lesson that teaches that symbol. The “Keyboard” column shows common ways to type a symbol in plain text when the real one is not at hand; they are habits, not standards.</p>
+  </section>
+</div>
+{{ end }}
