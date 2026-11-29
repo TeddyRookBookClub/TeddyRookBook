@@ -1,0 +1,100 @@
+{{ define "main" }}
+{{- /* /earth-and-space/vanishing-star/: a look for odd objects in the VarWISE catalog (content/earth-and-space/vanishing-star.md,
+   data/starhunt/main.yaml). The light curve is drawn by static/star-hunt/lc.js from static/star-hunt/j1223.json; without
+   JavaScript a picture of it is shown. Nothing here is a confirmed discovery, and the page must not say it is. */ -}}
+{{ partial "inline/ml-css.html" "star-hunt/sh.css" }}
+{{ partial "inline/ml-js.html" "star-hunt/lc.js" }}
+{{- $D := site.Data.starhunt.main -}}
+<article class="sh">
+  <nav class="sh-crumbs" aria-label="Breadcrumbs"><a href="{{ "earth-and-space/" | relURL }}">Earth &amp; Space</a> <span aria-hidden="true">›</span> <span>A star that nearly vanished</span></nav>
+  <header class="sh-head">
+    <p class="sh-eyebrow">{{ .Params.eyebrow }}</p>
+    <h1>{{ .Title }}</h1>
+    <p class="sh-lede">In August 2016 a young red star 340 light-years away faded until it was up to 23 times fainter than usual in infrared light, and stayed down for at least ten days. A satellite recorded it. As far as we can tell, nobody has written about it. We found it in one day, in a public catalog, and this page shows how.</p>
+    <p class="sh-status"><b>What this is and is not.</b> It is a candidate, not a confirmed discovery. The catalog we searched had already flagged this star as variable; what is new, as far as we could check, is the description of what it does. Confirming it would take a professional observation.</p>
+  </header>
+
+  <section class="sh-sec" id="story">
+    <h2>Where this started</h2>
+    <p>Matteo Paz, then a high school student, built a machine-learning model called VARnet and used it to search more than ten years of infrared measurements from NASA's NEOWISE mission. The result, published in 2026 as the <b>VarWISE</b> catalog, lists 1,918,082 objects whose infrared brightness changes. About 82 percent of them were not known to vary before.</p>
+    <p>A catalog that large and that new has hardly been explored. So we asked a simple question: can someone with a computer and public archives dig through it and find something interesting? We gave it one day, 29 November 2026.</p>
+  </section>
+
+  <section class="sh-sec" id="star">
+    <h2>The star</h2>
+    <p>Its catalog name is <b>VarWISE J122329.70−731026.4</b>. It is a red dwarf with a disc of dust around it, about 104 parsecs (340 light-years) away in the southern constellation Musca, the Fly. Published lists place it in or near the ε Chamaeleontis group of young stars, which is 3 to 5 million years old. The Sun, for comparison, is about 4.6 billion.</p>
+    <figure class="sh-fig">
+      <div class="sh-lc" id="sh-lc" data-src="{{ "star-hunt/j1223.json" | relURL }}">
+        <noscript><img src="{{ "star-hunt/j1223-7310-vsx-light-curve.webp" | relURL }}" alt="The star's brightness from 2010 to 2023. It is steady near magnitude 10 in the infrared except for deep drops in August 2010 and August 2016." width="1500" height="1156" loading="lazy"></noscript>
+      </div>
+      <figcaption>Every measurement we found of the star, 2010 to 2023. Higher on the chart is brighter; each step of one magnitude is a factor of about 2.5. Blue and orange are two infrared colors from the WISE and NEOWISE satellite; triangles are visible light from the SkyMapper telescope in Australia. Use the buttons to look closely at the two events.</figcaption>
+    </figure>
+    <dl class="sh-events">
+      <div><dt>August 2016</dt><dd>Twenty exposures in a row, over a day and a half, show it 2.9 to 3.4 magnitudes fainter than usual at 3.4 micrometers (up to 23 times fainter) and 2.4 magnitudes fainter at 4.6 micrometers. Ten days later it was still 1.5 magnitudes down and recovering.</dd></div>
+      <div><dt>August 2010</dt><dd>The earlier WISE mission caught it in the middle of another event, changing by 2 magnitudes within six days.</dd></div>
+      <div><dt>April 2014</dt><dd>SkyMapper recorded it about 1.6 magnitudes fainter than usual in red visible light. Between 2014 and 2021 its brightness in that color ranged over 2.7 magnitudes.</dd></div>
+    </dl>
+    <h3>Is it real?</h3>
+    <p>A sudden drop could be a fault in the camera or a bad frame. So we checked fifteen other stars in the same 2016 exposures. All of them stayed steady to within a tenth of a magnitude. The star also moves across the sky at the rate expected for its distance, so the light is its own and not that of a background object. And three different instruments, in three different years, each caught it faint.</p>
+    <h3>What could do this?</h3>
+    <p>The likeliest cause is the star's own disc. Clumps or warps in the dust pass between the star and us and block its light. Astronomers call such stars <b>dippers</b>. Most dippers lose a few tenths of a magnitude. Losing 3.4 magnitudes in the infrared, where dust blocks light less well than it does in visible light, is unusually deep.</p>
+    <h3>Has anyone seen it?</h3>
+    <p>We checked the AAVSO's International Variable Star Index on 29 November 2026: the star is not listed. It is not in Gaia's alerts. SIMBAD lists four papers that mention it, and all four are lists of members of the young group; none describes the dimming. It is an X-ray source in the eROSITA survey, as an active young star should be. Its other names are 2MASS J12232988−7310260 and Gaia DR3 5841625739885718144.</p>
+  </section>
+
+  <section class="sh-sec" id="others">
+    <h2>Other things that turned up</h2>
+    <figure class="sh-fig"><img src="{{ "star-hunt/nearby-uncatalogued-variables.webp" | relURL }}" alt="Four charts. Top: the dimming star's light curve over fourteen years, and a close view of August 2016. Bottom left: a white dwarf's infrared brightness folded on a 2.06-hour period. Bottom right: a red dwarf flickering in infrared and visible light." width="1500" height="1327" loading="lazy">
+      <figcaption>The three nearby standouts. Top: the dimming star. Bottom left: the white dwarf, with its measurements folded on a period of 2.06 hours. Bottom right: a red dwarf that flickers in every color.</figcaption></figure>
+    <p><b>A flickering white dwarf.</b> VarWISE J213137.39−362344.5, 213 parsecs away, swings by 2.7 magnitudes (a factor of 12) in the infrared within hours. It did so in 2010 and throughout 2014 to 2024. That is how a <i>polar</i> behaves: a pair of stars in which a magnetic white dwarf pulls gas from a small companion. Catalogs list it only as a white dwarf with a featureless spectrum. It is a candidate, not a confirmed polar.</p>
+    <p><b>A restless red dwarf.</b> VarWISE J093346.15+643614.7, 161 parsecs away and far from the plane of the Milky Way, dips by up to 1.7 magnitudes in the infrared and ranges over 3.7 magnitudes in visible light, with no steady period. A survey flagged it as a transient in 2013, and it is listed as a possible young star, but we found no study of it.</p>
+    <p><b>Flares in distant galaxies.</b> Twenty-eight objects far from the Milky Way's plane rose or flared by more than a magnitude. Some are probably active galaxies switching on. Others look like dust echoes: infrared light from dust heated by an outburst at a galaxy's center.</p>
+    <figure class="sh-fig"><img src="{{ "star-hunt/uncatalogued-gallery.webp" | relURL }}" alt="Twelve small light curves in three rows: flares in distant galaxies, unusual patterns such as repeated outbursts, and rises and falls of stars near the Milky Way's plane." width="1500" height="1425" loading="lazy">
+      <figcaption>Twelve objects we found in no catalog of variables, each with a light curve of its own kind. One value per half-yearly visit; blue is 3.4 micrometers and orange is 4.6.</figcaption></figure>
+    <figure class="sh-fig sh-narrow"><img src="{{ "star-hunt/candidate-sky-images.webp" | relURL }}" alt="Nine small color pictures of the sky, each with cross-hairs on a faint star or galaxy." width="760" height="858" loading="lazy">
+      <figcaption>What nine of the candidates look like in visible light. Each picture is one arcminute across, north up. Images: DESI Legacy Imaging Surveys.</figcaption></figure>
+    <div class="sh-wrap"><table class="sh-t">
+      <thead><tr><th scope="col">VarWISE name</th><th scope="col">RA, Dec (degrees)</th><th scope="col">What it is</th><th scope="col">What was seen</th><th scope="col">Status</th></tr></thead>
+      <tbody>{{ range $D.others }}<tr><th scope="row">{{ .name }}</th><td class="sh-num">{{ .ra }}, {{ .dec }}</td><td>{{ .what }}</td><td>{{ .saw }}</td><td>{{ .status }}</td></tr>{{ end }}</tbody>
+    </table></div>
+  </section>
+
+  <section class="sh-sec" id="check">
+    <h2>How we know the method works</h2>
+    <p>The search also turned up well-studied objects without being told about them. That is the best evidence that the unfamiliar ones are real.</p>
+    <div class="sh-wrap"><table class="sh-t">
+      <thead><tr><th scope="col">Object</th><th scope="col">What it is</th><th scope="col">What the search saw</th></tr></thead>
+      <tbody>{{ range $D.found }}<tr><th scope="row">{{ .name }}</th><td>{{ .what }}</td><td>{{ .saw }}</td></tr>{{ end }}</tbody>
+    </table></div>
+  </section>
+
+  <section class="sh-sec" id="process">
+    <h2>The process, step by step</h2>
+    <ol class="sh-steps">{{ range $D.steps }}<li><b>{{ index . 0 }}.</b> {{ index . 1 }}</li>{{ end }}</ol>
+    <h3>How the list narrowed</h3>
+    <div class="sh-wrap"><table class="sh-t sh-funnel">
+      <tbody>{{ range $D.funnel }}<tr><td>{{ index . 0 }}</td><td class="sh-num">{{ index . 1 }}</td></tr>{{ end }}</tbody>
+    </table></div>
+    <h3>Dead ends and corrections</h3>
+    <ul class="sh-list">{{ range $D.deadends }}<li>{{ . }}</li>{{ end }}</ul>
+  </section>
+
+  <section class="sh-sec" id="caveats">
+    <h2>What to keep in mind</h2>
+    <ul class="sh-list">{{ range $D.caveats }}<li><b>{{ index . 0 }}</b> {{ index . 1 }}</li>{{ end }}</ul>
+  </section>
+
+  <section class="sh-sec" id="next">
+    <h2>What happens next</h2>
+    <ul class="sh-list">
+      <li><b>Register the star.</b> The AAVSO's index is the standard public registry of variable stars, and it accepts well-documented entries from amateurs. An entry for this star is being prepared, with the type “young star, dipper”. Moderators review each one and may change it. The index gives finders little formal credit and no right to name a star.</li>
+      <li><b>Wait for Gaia.</b> The next Gaia data release should include that satellite's own measurements over time, which would show whether the 2016 dimming was seen in visible light too.</li>
+      <li><b>Ask for a spectrum.</b> One spectrum each would settle what the white dwarf and the restless red dwarf are.</li>
+      <li><b>Look at the rest.</b> Only 476 of the 726 objects picked out have light curves so far.</li>
+    </ul>
+    <h3>The data</h3>
+    <p>Everything used is public and free. Our own tables are here: <a href="{{ "star-hunt/j1223-7310-photometry.csv" | relURL }}" download>every measurement of the star</a> (941 rows) and <a href="{{ "star-hunt/varwise-light-curve-survey.csv" | relURL }}" download>all 476 objects</a> with their positions, light-curve shapes and catalog matches.</p>
+    <p class="sh-more">More on this site: <a href="{{ "physics/astronomy/" | relURL }}">Astronomy</a> on the Physics Ladder, and the <a href="{{ "earth-and-space/" | relURL }}">Earth &amp; Space Ladder</a>.</p>
+  </section>
+</article>
+{{ end }}

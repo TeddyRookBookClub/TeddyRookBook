@@ -1,0 +1,55 @@
+# "A star that nearly vanished" (/earth-and-space/vanishing-star/, layouts/starhunt/single.html).
+# Numbers come from the project's own files (static/star-hunt/*.csv) and its notes of 2026-11-29.
+funnel:
+  - ["VarWISE Extended catalog, searched on the archive's own server", "1,918,082"]
+  - ["VarWISE Pure catalog, downloaded", "457,080"]
+  - ["Of those, with clean flags and no variable-star type in SIMBAD", "118,551"]
+  - ["Picked out as unusual", "726"]
+  - ["Of the 726, with no SIMBAD entry within 3 arcseconds", "466"]
+  - ["Ten-year light curves pulled and studied", "476"]
+  - ["Of the 476, with at least 12 visits and swings over 1 magnitude", "254"]
+  - ["Of the 476, already known as variable or transient elsewhere", "46"]
+  - ["Singled out with notes", "31"]
+steps:
+  - ["Choosing where to look", "We compared three sky projects that use machine learning: VarWISE (objects whose infrared brightness changes), and two searches for planets in data from the TESS satellite. VarWISE won because its catalog came out in mid-2026 and has been picked over the least."]
+  - ["Getting the catalog", "We downloaded the high-confidence part of VarWISE, 457,080 objects, from the IRSA archive at Caltech, with the 51,567 objects its classifier had labelled “unclear”. The row counts matched the published numbers."]
+  - ["A first shortlist", "We kept objects with clean quality flags and no variable-star type in the SIMBAD database, and sorted them into groups: within 100 parsecs, in the white-dwarf part of the color diagram, infrared-only with large swings, unclassified, and extreme swings. That gave 411."]
+  - ["Asking SIMBAD", "All 411 were matched against SIMBAD within 3 arcseconds. For 283 there was no entry at all."]
+  - ["Sweeping the whole catalog", "Queries run on the archive's own computer searched all 1.9 million objects for nearby stars, white dwarfs and large swings. The list grew to 726."]
+  - ["Pulling light curves", "For 476 objects we fetched ten years of single exposures from NEOWISE: 20 in full, and 456 thinned to about two exposures per half-yearly visit, because the archive serves only 10 to 20 rows a second."]
+  - ["Sorting by shape", "Each light curve was boiled down to one value per visit and labelled by simple rules: outburst, dip, steady rise, steady fade, change of state, slow variation, irregular. The striking ones were then looked at by eye."]
+  - ["Looking closer", "The best candidates got more checks: the 2010 WISE data, motions across the sky from Gaia and CatWISE (to rule out a background star in the same pixel), visible-light data from ZTF and SkyMapper, and searches for a period."]
+  - ["Is it already known?", "All 476 were matched against the AAVSO variable-star index, Gaia's variability tables, X-ray catalogs and Gaia's alerts. About 50 of the best positions were checked in the NED galaxy database, and about half of those in the Transient Name Server."]
+deadends:
+  - "Six nearby objects that looked uncatalogued at first turned out to be ordinary, or blended with other stars."
+  - "One “uncatalogued” white dwarf was the known binary LP 731-60. It moves across the sky fast enough that a 3-arcsecond match missed it."
+  - "SIMBAD alone was a poor test of whether something is new. Adding the variable-star index, Gaia's alerts and the transient server showed that 46 of the 476 objects, about one in ten, were already known as variable or transient."
+  - "On the day, the Gaia archive was offline (it was being readied for a new data release) and the main SIMBAD and VizieR sites in Strasbourg were down, so we used the mirrors at Harvard."
+found:
+  - { name: "WD 0145+234", what: "A white dwarf 29 parsecs away, known for an infrared outburst as it tore an asteroid apart", saw: "A jump of about 1 magnitude in 2018, a peak in mid-2019, then a slow fade" }
+  - { name: "GD 56", what: "A white dwarf with a known, changing dust disc", saw: "A steady infrared fade over ten years" }
+  - { name: "LAMOST J0510+2315", what: "A white dwarf with a disc of gas and dust, published as variable in 2024", saw: "Irregular changes of up to 0.9 magnitude" }
+  - { name: "CSS1603+19", what: "A magnetic binary star (a polar) with a published orbit of 81.96 minutes", saw: "A blind search for a period in the infrared data gave 1.366 hours, the same value" }
+  - { name: "EF Eri, V379 Vir, CP Tuc", what: "Known magnetic binaries", saw: "All turned up in the white-dwarf part of the sample" }
+  - { name: "V1341 Cyg (Cygnus X-2)", what: "A famous X-ray binary", saw: "It landed in the classifier's “unclear” pile" }
+others:
+  - { name: "J213137.39−362344.5", ra: "322.90583", dec: "−36.39570", what: "White dwarf, 213 pc", saw: "Infrared swings of 2.7 magnitudes within hours", status: "Listed only as a generic Gaia variable; unclassified" }
+  - { name: "J093346.15+643614.7", ra: "143.44233", dec: "+64.60410", what: "Red dwarf with extra infrared light, 161 pc", saw: "Infrared dips; a 3.7-magnitude range in visible light", status: "A known Catalina transient of 2013; possible young star" }
+  - { name: "J095748.27−371618.4", ra: "149.45116", dec: "−37.27180", what: "Active galaxy, redshift about 0.087", saw: "A 2.5-magnitude infrared flare in 2015 to 2016", status: "No transient report found" }
+  - { name: "J194054.27−251533.8", ra: "295.22614", dec: "−25.25940", what: "Galaxy", saw: "A sixfold infrared rise, 2014 to 2023", status: "Reported as AT 2022zhn and Gaia24csz; unclassified" }
+  - { name: "J114954.86−624515.1", ra: "177.47861", dec: "−62.75420", what: "Star in the Milky Way's plane", saw: "Outbursts about every 3.5 years", status: "No catalog entry found" }
+  - { name: "J051438.52−104840.6", ra: "78.66054", dec: "−10.81130", what: "Red dwarf with extra infrared light, 195 pc", saw: "A 1.448-day period in infrared and in visible light", status: "Generic Gaia variable" }
+  - { name: "J170810.69−265156.8", ra: "257.04457", dec: "−26.86580", what: "Young star candidate, 159 pc", saw: "A 1.4-magnitude infrared fade and recovery", status: "Gaia short-timescale variable" }
+  - { name: "J031842.77−311703.8", ra: "49.67824", dec: "−31.28440", what: "Galaxy", saw: "A 1.9-magnitude flare in 2019 to 2020", status: "No catalog entry found" }
+  - { name: "J153203.72+140304.3", ra: "233.01551", dec: "+14.05120", what: "Faint galaxy", saw: "A 1.8-magnitude jump in 2019", status: "No catalog entry found" }
+  - { name: "J050343.46+013942.4", ra: "75.93111", dec: "+1.66180", what: "Galaxy candidate and X-ray source", saw: "A 1.4-magnitude rise in 2022, still bright", status: "No transient report found" }
+  - { name: "J114640.83−541331.4", ra: "176.67013", dec: "−54.22540", what: "White dwarf, 110 pc", saw: "A 0.6-magnitude infrared brightening in 2019", status: "Uncertain: a close neighbor star" }
+caveats:
+  - ["VarWISE found the variability first.", "Every object here had already been flagged as variable by the VarWISE catalog. What this project adds is a closer look at a few hundred of them: what their light curves look like, and whether anyone has described them."]
+  - ["“Not found in catalogs” is not “unknown”.", "We checked SIMBAD, the AAVSO variable-star index, Gaia's alerts and, for some objects, the Transient Name Server and NED. We did not search the whole research literature, and professional teams are mining the same data."]
+  - ["The classifications are educated guesses.", "Calling one star a dipper and another a candidate magnetic binary rests on light curves and colors alone. A spectrum is needed to confirm either."]
+  - ["The periods are uncertain.", "NEOWISE looked at each object in bursts, about every 1.6 hours for a day or so, twice a year. That allows several different periods to fit. The 2.06-hour period for the white dwarf is the strongest of four."]
+  - ["Thinned data.", "For 456 of the 476 objects we fetched only about every sixth exposure. That shows changes from year to year, not from hour to hour."]
+  - ["Automatic labels.", "The shape labels came from simple rules and were checked by eye only for the objects singled out."]
+  - ["Distances to the flaring galaxies are rough.", "The redshifts quoted are estimates from colors, not measured from spectra."]
+  - ["One day's work, not reviewed.", "No professional astronomer has checked this analysis."]
