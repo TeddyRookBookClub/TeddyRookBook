@@ -1,16 +1,17 @@
 ---
 title: "Crowding Out the Good: the paper"
 linkTitle: "The paper"
-description: "A working paper by Teddy Rook: a classification of how good things are spoiled by their own popularity, with four small models, the proofs of the thresholds between them, and simulations. Free PDF, 26 pages."
+description: "A working paper by Teddy Rook: a classification of how good things are spoiled by their own popularity, with four small models, the proofs of the thresholds between them, and simulations. Free PDF, 27 pages."
 type: crowding
 # The PDF is static/pdfs/Crowding-Out-the-Good-paper.pdf; its TeX source and the Python scripts behind every number are in
 # docs/papers/crowding/ (see its README). When the PDF is rebuilt, update pdf_size (pages and size, as `pdfinfo` reports them).
 pdf: "/pdfs/Crowding-Out-the-Good-paper.pdf"
-pdf_size: "26 pages, 0.3 MB"
+pdf_size: "27 pages, 0.3 MB"
 paper_title: "Crowding Out the Good: Toward a Unified Theory of Self-Defeating Popularity"
 year: 2026
-version: "Working paper, first version 2026-11-29, third version 2026-11-30"
+version: "Working paper, first version 2026-11-29, fourth version 2026-11-30"
 revisions:
+  - { date: "2026-11-30, fourth version", text: "The computer check now goes beyond algebra. Three results are proved in Lean from the equations of motion: the gain rule, the stability test for three linked equations (both directions, with every way it can fail), and the step that on a chase both groups keep changing venue. Appendix B lists what is proved and what is not. There are now 84 machine-checked theorems." }
   - { date: "2026-11-30, third version", text: "A second search of the research literature, claim by claim, found close earlier work, above all a 1993 model by Kiminori Matsuyama with the same three outcomes as our chase. Section 6 now marks each claim as known, anticipated, or with no earlier version found. The proof that the chase is a true cycle was rebuilt on a 2024 theorem whose conditions we checked in full, with a new short argument for the step that both groups keep changing venue, and it now also shows that some cycle attracts everything near it. The algebra behind the main results has been checked by computer in Lean (Appendix B)." }
   - { date: "2026-11-30", text: "Added: every path leads to the plateau; an exact formula for the peak of the boom; the gain rule for any kind of old news; what slow unwanted users do to the tipping level; the rule for revival at zero pressure; and a full treatment of the chase, with a theorem that it is a true cycle, a third outcome (the even mix) when followers are very fast, and formulas for how long a venue lasts. Corrected: the first version said strong aversion always produces a chase. It does not when followers copy almost at once." }
 abstract:
@@ -26,7 +27,7 @@ contents:
   - { num: 5, title: "Simulations", text: "Six figures: one for each fate, a map of the chase model's three regimes, and how long a venue lasts." }
   - { num: 6, title: "What may be new, and how to test it", text: "Eight claims, each marked as known, anticipated or with no earlier version found; seven predictions; and the limits." }
   - { num: "A", title: "Reproducing the numbers", text: "The scripts and what they check." }
-  - { num: "B", title: "What a computer has checked", text: "The algebra behind each result, proved in Lean, and what that does and does not cover." }
+  - { num: "B", title: "What a computer has checked", text: "84 theorems proved in Lean: three results in full from the equations of motion, the algebra of the rest, and what is still not covered." }
 credits:
   - { name: "The paper’s own bibliography", what: "all 66 works it cites are listed at the end of the PDF, and on the main page under “What others have shown”" }
 ---
