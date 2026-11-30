@@ -5,6 +5,8 @@ Source for the working paper at `/pdfs/Crowding-Out-the-Good-paper.pdf` and the 
 - `compute/crowd.py`: the four models and the checks. `python3 crowd.py` prints every check and writes `results.json` (about 5 minutes).
 - `compute/figures.py`: draws `paper/figures/fate1.pdf` to `fate4.pdf` (about 6 minutes).
 - `compute/deep.py`: checks for the results added on 2026-11-30 (the peak formula, the gain rule, early tipping, the revival rule, the chase model's thresholds, regimes and venue times). `python3 deep.py` prints them (about 4 minutes); `python3 deep.py figures` also draws `fate5.pdf` and `fate6.pdf` (about 25 more).
+- `lean/Crowding.lean`: the algebraic step behind each numbered result, proved in Lean 4 with Mathlib. See `lean/README.md` for what it covers and what it does not.
+- `infographic/analogies.py`: draws the second infographic (psychology and Rome) into `static/img/infographics/crowding-mind-and-rome.jpg`.
 - `infographic/build.py`: draws the infographic from the same models into `static/img/infographics/crowding-out-the-good.jpg` and its thumbnail.
 - `paper/main.tex`: the paper. Build with `latexmk -xelatex main.tex`, then copy `main.pdf` to `static/pdfs/Crowding-Out-the-Good-paper.pdf`
   and update `pdf_size` in `content/economics/crowding/paper.md`.

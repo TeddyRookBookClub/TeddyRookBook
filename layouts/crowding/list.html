@@ -97,7 +97,7 @@
     <details class="cr-math"><summary>The math</summary>
       <p class="cr-eq">x′ = tanh(β(κx − γy)) − x, &nbsp; z′ = a(x − z), &nbsp; y′ = b<sub>F</sub>(tanh(βz) − y)</p>
       <p><i>x</i> and <i>y</i> run from −1 (everyone in B) to +1 (everyone in A) for insiders and followers; <i>z</i> is what followers believe about <i>x</i>; γ is the insiders' dislike of followers. Here β = 3, κ = 1, and the simulator sets <i>a</i> = <i>b<sub>F</sub></i> = the follower speed. Settled states exist exactly while γ is at most the largest value of (κ<i>x</i> − artanh(<i>x</i>)/β) / tanh(β<i>x</i>), which is 0.44112. The even mix is stable only for follower speeds above 4, and then only up to the curve on the map.</p>
-      <p>This small model is our own; earlier and richer models of the same idea are listed below. The proof that the chase is a true cycle uses known theorems about “competitive” systems of three equations (Hirsch; Smith). We quote two of them at second hand, so that proof should be checked against the originals before it is relied on. Whether the cycle is the only one is not proved. Paper, Propositions 12, 13 and 16, Theorem 14 and Observation 15.</p></details>
+      <p>This small model is our own; earlier and richer models of the same idea are listed below. The nearest earlier model is Kiminori Matsuyama's game of Conformists and Nonconformists (1993), which already has a custom, a zone where history decides, and a fashion cycle. Ours adds an explicit delay for the followers, which is what lets the thresholds be written down. The proof that the chase is a true cycle rests on a 2024 theorem about systems of three equations of this shape (Katz, Giordano and Margaliot), whose conditions we checked one by one, plus a short argument of our own that both groups must keep changing venue. Whether the cycle is the only one is not proved. Paper, Propositions 12, 13 and 16, Theorem 14 and Observation 15.</p></details>
     <p class="cr-egs">Examples: social platforms, baby names, fashion, slang, music scenes, gentrifying neighborhoods, polite words that pick up a stigma and are replaced.</p>
   </section>
 
@@ -116,17 +116,20 @@
 
   <section class="cr-sec" id="new">
     <h2>What may be new</h2>
-    <p>The pieces are not new, and much of the math uses standard tools. Eight things may be new, and each still needs a careful search for earlier work before anyone should claim it.</p>
+    <p>We searched the research literature twice, the second time claim by claim. The honest summary: the frame, and several exact statements about these particular models, may be new. The phenomena and the mathematical tools are not. Each claim below carries its verdict.</p>
     <ol class="cr-list">
-      <li><b>The table itself.</b> Size or make-up, with or without a twist, decides the fate.</li>
-      <li><b>The gain rule.</b> Below a gain of 1, a crowded thing settles however its news travels. Above 1, some delay always makes it cycle. Old news alone never causes cycles.</li>
-      <li><b>Hands matter as well as age.</b> News smoothed through one stage cannot cause a cycle. Through two or more it can, and each added stage lowers the gain needed.</li>
-      <li><b>The overshoot rule, the peak and the ceiling.</b> A new thing's crowd overshoots when people enter faster than word spreads, or when the approach swings. The peak has an exact formula, never passes 1 + <i>G</i> times the lasting crowd, and quality dips below the alternative exactly when the overshoot is more than 1/<i>G</i>.</li>
-      <li><b>Cheap entry decides collapse, and slow spammers hasten it.</b> A channel dies when pressure passes a level set by how tolerant its wanted users are, sooner if the unwanted users are slow to respond, and it stays dead when the pressure eases.</li>
-      <li><b>Three kinds of pursuit.</b> Whether the two groups can settle together depends only on tastes. What happens when they cannot depends on the followers' speed: slow followers give an endless chase, and followers who copy at once give an even mix.</li>
-      <li><b>The chase is a true cycle.</b> Past the threshold, practically every starting point leads to a repeating cycle in which both groups keep changing venue.</li>
-      <li><b>How long a venue lasts.</b> A square-root law just past the threshold, and an exact formula when choices are all-or-nothing.</li>
+      <li><b>The table itself.</b> Size or make-up, with or without a twist, decides the fate. <span class="cr-vd cr-vd-n">No earlier version found</span></li>
+      <li><b>The gain rule.</b> Below a gain of 1, a crowded thing settles however its news travels. Above 1, some delay always makes it cycle. <span class="cr-vd cr-vd-k">Known mathematics</span> Mathematicians call it delay-independent stability, and economists know the same inequality from the “cobweb” model of farm prices. Using it as the line between crowded things that can cycle and those that cannot may be new.</li>
+      <li><b>Hands matter as well as age.</b> News smoothed through one stage cannot cause a cycle; through two or more it can. <span class="cr-vd cr-vd-k">Known mathematics</span> applied to reputation.</li>
+      <li><b>The overshoot rule, the peak and the ceiling.</b> The peak formula is a <span class="cr-vd cr-vd-k">textbook formula, adapted</span>. The rule that quality dips below the alternative exactly when the overshoot is more than 1/<i>G</i>: <span class="cr-vd cr-vd-n">no earlier version found</span></li>
+      <li><b>Collapse, and slow spammers.</b> Sudden collapse of trust that is hard to reverse has been modeled before. <span class="cr-vd cr-vd-a">Anticipated</span> For this model, the tipping level, the rule for when slow spammers bring it forward, and the race at zero pressure: <span class="cr-vd cr-vd-n">no earlier version found</span></li>
+      <li><b>Three kinds of pursuit.</b> <span class="cr-vd cr-vd-a">Anticipated</span> in outline by Matsuyama in 1993. What may be added: whether the groups can settle depends only on tastes, and the followers' speed alone decides between a chase and an even mix, with an exact boundary.</li>
+      <li><b>The chase is a true cycle.</b> Cycles in such models are <span class="cr-vd cr-vd-a">anticipated</span>. The proof for this model uses known theorems; one step is ours.</li>
+      <li><b>How long a venue lasts.</b> The square-root law is standard for this kind of threshold. The exact formula for all-or-nothing choices: <span class="cr-vd cr-vd-n">no earlier version found</span></li>
     </ol>
+    <p class="cr-more">“No earlier version found” is weaker than “new”. The search read summaries of papers, not every paper in full.</p>
+    <h3>Checked by computer</h3>
+    <p>The algebra behind these results has been checked in Lean, a program that accepts a proof only if every step follows. There are 33 small theorems, covering the plateau, the overshoot rule, the peak, the gain rule, the slow-spammer rule, the even mix, two steps of the chase proof and the venue-time formula. Lean accepted all of them. This is a check of the algebra, not of the whole paper: it does not cover the step from the equations of motion to that algebra, the outside theorems the chase proof relies on, or anything found only by simulation. The file is kept with the site's source, and the paper's Appendix B describes it.</p>
     <h3>Seven predictions that could be tested</h3>
     <div class="cr-wrap"><table class="cr-t">
       <thead><tr><th scope="col">If the theory is right</th><th scope="col">Where to look</th></tr></thead>
@@ -145,7 +148,7 @@
       <li>The models have no randomness and treat the crowd as one quantity. Real crowds are noisy and connected in networks.</li>
       <li>Owners respond. Lounges add seats and raise fees; the basic model leaves that out.</li>
       <li>Many things get <i>better</i> with users before they get worse. That growth phase is missing.</li>
-      <li>The chase swaps between two venues. It does not yet produce a string of new ones. Whether its cycle is the only one is not proved, and the proof that it is a cycle leans on two theorems we quote at second hand.</li>
+      <li>The chase swaps between two venues. It does not yet produce a string of new ones. Whether its cycle is the only one is not proved.</li>
       <li>That every path above the tipping level ends in collapse, and the rule for exactly zero pressure, come from computer runs and a rate argument, not from proofs.</li>
       <li>People here follow rules of thumb. People who look ahead would calm some of these swings.</li>
       <li>Nothing has been fitted to data.</li>
@@ -154,7 +157,7 @@
 
   <section class="cr-sec cr-read" id="others">
     <h2>What others have shown</h2>
-    <p>Every one of the four fates already has a model somewhere. Drivers, animals and club members spread out until nobody gains by moving. Stale information is known to turn that balance into a cycle. Fashion has been modeled as a signal that wears out as it spreads, with consumption moving in waves from high status to low. Platform collapse has been modeled as a cascade. And the fading of published stock-market edges has been measured. What a search did not turn up is a single frame that says which of these to expect. The search was not complete.</p>
+    <p>Every one of the four fates already has a model somewhere. Drivers, animals and club members spread out until nobody gains by moving. Stale information is known to turn that balance into a cycle. Fashion has been modeled as a signal that wears out as it spreads, with consumption moving in waves from high status to low. A 1993 model of Conformists and Nonconformists already has a custom, a zone where history decides, and a fashion cycle, the same list of outcomes as our chase. Platform collapse has been modeled as a cascade, and sudden collapse of trust as a tipping point. And the fading of published stock-market edges has been measured. What a search did not turn up is a single frame that says which of these to expect. The search was not complete.</p>
     {{ range $D.reading }}<h3>{{ .title }}</h3>
     <ul>{{ range .items }}<li>{{ if .url }}<a href="{{ .url }}" rel="noopener">{{ .text }}</a>{{ else }}{{ .text }}{{ end }}</li>{{ end }}</ul>{{ end }}
     <p class="cr-more">Most of these were consulted as abstracts or summaries, not read in full; the paper marks which. Check a paper itself before relying on a number from it.</p>
@@ -166,7 +169,8 @@
       <p><b>Crowding Out the Good: Toward a Unified Theory of Self-Defeating Popularity</b>, by Teddy Rook. A working paper of {{ with site.GetPage "/economics/crowding/paper" }}{{ index (split .Params.pdf_size " ") 0 }}{{ end }} pages with the catalogue, the earlier work, the equations, the proofs and the figures.</p>
       <p class="cr-btns"><a class="cr-btn cr-pri" href="{{ $pdf }}" download>⬇ Download the PDF</a><a class="cr-btn" href="{{ $paper }}">About the paper</a></p>
     </div>
-    <h3>The infographic</h3>
+    <h3>The infographics</h3>
+    <a class="cr-ig" href="{{ "infographics/crowding-mind-and-rome/" | relURL }}"><img src="{{ "img/infographics/crowding-mind-and-rome-thumb.jpg" | relURL }}" alt="The infographic The Same Four Endings: the theory set beside ideas from psychology and four episodes from Roman history." width="520" height="1320" loading="lazy"><span>Two analogies: the same four endings in the mind (social proof, the need to be different, the euphemism treadmill) and in Rome (the silver coin, citizenship, titles of rank, the grain of the city). Analogies, not findings.</span></a>
     <a class="cr-ig" href="{{ "infographics/crowding-out-the-good/" | relURL }}"><img src="{{ "img/infographics/crowding-out-the-good-thumb.jpg" | relURL }}" alt="The infographic Crowding Out the Good: the four fates, the rule behind each, forty examples and seven predictions." width="520" height="1917" loading="lazy"><span>The whole idea on one poster: the four fates, the rule behind each, forty examples and seven things to test. Open it full size.</span></a>
     <p class="cr-more">More on this site: <a href="{{ "business/game-theory/" | relURL }}">Game Theory</a>, <a href="{{ "business/econometrics/" | relURL }}">Econometrics</a> and the <a href="{{ "economics/" | relURL }}">Economics Ladder</a>.</p>
   </section>

@@ -7,5 +7,7 @@
     "layout" "infographic"
     "params" (dict "description" .description "igfile" .file "igext" (.ext | default "jpg") "igtags" (.tags | default slice) "igbooks" (.books | default slice) "igpdf" (.pdf | default "") "igpdftitle" (.pdf_title | default "") "iglink" (.link | default "") "iglinktext" (.link_text | default "") "igvideo" (.video | default "") "searchHidden" true)
   -}}
+  {{- /* Optional credits: [{name, url, what, licence}] in data/infographics.yaml become the page's "Sources and credits". */ -}}
+  {{- with .credits }}{{ $p = merge $p (dict "params" (merge (index $p "params") (dict "credits" .))) }}{{ end -}}
   {{- $.AddPage $p -}}
 {{- end -}}
