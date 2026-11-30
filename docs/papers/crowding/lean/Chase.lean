@@ -10,6 +10,9 @@ T with S 0 = T 0 = 0 that grow at most linearly, and then for the paper's choice
 Main result (`chase_both_change_venue`): take any solution that repeats itself after some time P > 0 and is not
 the resting point. If no settled state exists, then x, z and y each take both signs.
 
+Also the time in a venue for sharp switching (Proposition 16): the general equation from the equations of a
+half-period (`sharp_half_period`, `sharp_venue_equation`) and the closed form for equal speeds.
+
 Checked with Lean 4.36.0 and Mathlib v4.36.0:   lake env lean Chase.lean
 -/
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -18,6 +21,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Artanh
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Order.Compact
 import Mathlib.Algebra.Field.Periodic
 import Mathlib.Tactic.Linarith
@@ -594,5 +598,112 @@ theorem sharp_venue_time_unique {r θ T : ℝ} (hr : 0 < r) (hT : 0 < T)
     rw [← h, Real.sqrt_sq hpos.le]
   rw [hs, Real.artanh_tanh]
   field_simp
+
+/-! ## The time in a venue for sharp switching, the general equation (Proposition 16) -/
+
+/-- A function that is continuous on `[u, v]` with derivative zero inside takes the same value at both ends. -/
+theorem const_of_deriv_zero_Icc {F : ℝ → ℝ} {u v : ℝ} (huv : u ≤ v) (hc : ContinuousOn F (Icc u v))
+    (hd : ∀ t, u < t → t < v → HasDerivAt F 0 t) : F v = F u := by
+  have hmono : MonotoneOn F (Icc u v) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Icc u v) hc
+    · intro t ht
+      rw [interior_Icc] at ht
+      exact (hd t ht.1 ht.2).differentiableAt.differentiableWithinAt
+    · intro t ht
+      rw [interior_Icc] at ht
+      rw [(hd t ht.1 ht.2).deriv]
+  have hanti : AntitoneOn F (Icc u v) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc u v) hc
+    · intro t ht
+      rw [interior_Icc] at ht
+      exact (hd t ht.1 ht.2).differentiableAt.differentiableWithinAt
+    · intro t ht
+      rw [interior_Icc] at ht
+      rw [(hd t ht.1 ht.2).deriv]
+  exact le_antisymm (hanti (left_mem_Icc.mpr huv) (right_mem_Icc.mpr huv) huv)
+    (hmono (left_mem_Icc.mpr huv) (right_mem_Icc.mpr huv) huv)
+
+/-- **Proposition 16, the general equation, from the equations of motion.** Over a half-period `[0, T]` in which
+insiders stay in venue A, belief obeys `z' = a (1 - z)` and starts at minus its final value. Let `t₁` be a moment
+at which belief is zero. Followers drift toward B before `t₁` and toward A after it, start at `-θ` and end at
+`θ`. Then `e^{a t₁} = 2 / (1 + e^{-aT})` and
+`θ = 1 - 2 e^{-b T} / (1 + e^{-b T}) · e^{b t₁}`. -/
+theorem sharp_half_period {a b T t1 θ : ℝ} {z y : ℝ → ℝ} (h0 : 0 ≤ t1) (h1 : t1 ≤ T)
+    (hzc : ContinuousOn z (Icc 0 T))
+    (hz : ∀ t, 0 < t → t < T → HasDerivAt z (a * (1 - z t)) t)
+    (hsym : z T = -z 0) (hz1 : z t1 = 0)
+    (hyc : ContinuousOn y (Icc 0 T))
+    (hy1 : ∀ t, 0 < t → t < t1 → HasDerivAt y (b * (-1 - y t)) t)
+    (hy2 : ∀ t, t1 < t → t < T → HasDerivAt y (b * (1 - y t)) t)
+    (hy0 : y 0 = -θ) (hyT : y T = θ) :
+    Real.exp (a * t1) = 2 / (1 + Real.exp (-(a * T))) ∧
+      θ = 1 - 2 * Real.exp (-(b * T)) / (1 + Real.exp (-(b * T))) * Real.exp (b * t1) := by
+  have hT : 0 ≤ T := le_trans h0 h1
+  have hexpc : ∀ k : ℝ, Continuous (fun s : ℝ => Real.exp (k * s)) := fun k =>
+    Real.continuous_exp.comp (continuous_const.mul continuous_id)
+  have hE : ∀ (k u : ℝ), HasDerivAt (fun s => Real.exp (k * s)) (Real.exp (k * u) * k) u := fun k u =>
+    (hasDerivAt_const_mul k).exp
+  -- belief: (z - 1) e^{a s} is constant on [0, T]
+  have hG1c : ContinuousOn (fun s => (z s - 1) * Real.exp (a * s)) (Icc 0 T) :=
+    (hzc.sub continuousOn_const).mul (hexpc a).continuousOn
+  have hG1d : ∀ t, 0 < t → t < T → HasDerivAt (fun s => (z s - 1) * Real.exp (a * s)) 0 t := by
+    intro t ht ht'
+    exact (((hz t ht ht').sub_const 1).mul (hE a t)).congr_deriv (by ring)
+  have e1 := const_of_deriv_zero_Icc hT hG1c hG1d
+  have e2 := const_of_deriv_zero_Icc h0 (hG1c.mono (Icc_subset_Icc le_rfl h1))
+    (fun t ht ht' => hG1d t ht (lt_of_lt_of_le ht' h1))
+  simp only [mul_zero, Real.exp_zero, mul_one] at e1 e2
+  rw [hsym] at e1
+  rw [hz1] at e2
+  -- followers: (y + 1) e^{b s} on [0, t₁], (y - 1) e^{b s} on [t₁, T]
+  have hG2c : ContinuousOn (fun s => (y s + 1) * Real.exp (b * s)) (Icc 0 t1) :=
+    ((hyc.mono (Icc_subset_Icc le_rfl h1)).add continuousOn_const).mul (hexpc b).continuousOn
+  have hG2d : ∀ t, 0 < t → t < t1 → HasDerivAt (fun s => (y s + 1) * Real.exp (b * s)) 0 t := by
+    intro t ht ht'
+    exact (((hy1 t ht ht').add_const 1).mul (hE b t)).congr_deriv (by ring)
+  have hG3c : ContinuousOn (fun s => (y s - 1) * Real.exp (b * s)) (Icc t1 T) :=
+    ((hyc.mono (Icc_subset_Icc h0 le_rfl)).sub continuousOn_const).mul (hexpc b).continuousOn
+  have hG3d : ∀ t, t1 < t → t < T → HasDerivAt (fun s => (y s - 1) * Real.exp (b * s)) 0 t := by
+    intro t ht ht'
+    exact (((hy2 t ht ht').sub_const 1).mul (hE b t)).congr_deriv (by ring)
+  have e3 := const_of_deriv_zero_Icc h0 hG2c hG2d
+  have e4 := const_of_deriv_zero_Icc h1 hG3c hG3d
+  simp only [mul_zero, Real.exp_zero, mul_one] at e3
+  rw [hy0] at e3
+  rw [hyT] at e4
+  constructor
+  · have hA : 0 < Real.exp (a * T) := Real.exp_pos _
+    have hinv : Real.exp (a * T) * (Real.exp (a * T))⁻¹ = 1 := mul_inv_cancel₀ hA.ne'
+    rw [Real.exp_neg, eq_div_iff (by positivity)]
+    have e5 : Real.exp (a * t1) = 1 - z 0 := by linarith
+    rw [e5]
+    linear_combination (Real.exp (a * T))⁻¹ * e1 + (z 0 + 1) * hinv
+  · have hB : 0 < Real.exp (b * T) := Real.exp_pos _
+    have hinv : Real.exp (b * T) * (Real.exp (b * T))⁻¹ = 1 := mul_inv_cancel₀ hB.ne'
+    have hX : 2 * Real.exp (b * t1) = (1 - θ) * (1 + Real.exp (b * T)) := by linarith
+    rw [Real.exp_neg]
+    have hne : (1 + (Real.exp (b * T))⁻¹) ≠ 0 := by positivity
+    have h2 : 2 * (Real.exp (b * T))⁻¹ * Real.exp (b * t1) = (1 - θ) * (1 + (Real.exp (b * T))⁻¹) := by
+      linear_combination (Real.exp (b * T))⁻¹ * hX + (1 - θ) * hinv
+    have h3 : 2 * (Real.exp (b * T))⁻¹ / (1 + (Real.exp (b * T))⁻¹) * Real.exp (b * t1) = 1 - θ := by
+      rw [div_mul_eq_mul_div, h2, mul_div_assoc, div_self hne, mul_one]
+    linarith
+
+/-- The same in the form displayed in the paper:
+`θ = 1 - 2 e^{-bT} / (1 + e^{-bT}) · (2 / (1 + e^{-aT}))^{b/a}`. -/
+theorem sharp_venue_equation {a b T t1 θ : ℝ} {z y : ℝ → ℝ} (ha : 0 < a) (h0 : 0 ≤ t1) (h1 : t1 ≤ T)
+    (hzc : ContinuousOn z (Icc 0 T))
+    (hz : ∀ t, 0 < t → t < T → HasDerivAt z (a * (1 - z t)) t)
+    (hsym : z T = -z 0) (hz1 : z t1 = 0)
+    (hyc : ContinuousOn y (Icc 0 T))
+    (hy1 : ∀ t, 0 < t → t < t1 → HasDerivAt y (b * (-1 - y t)) t)
+    (hy2 : ∀ t, t1 < t → t < T → HasDerivAt y (b * (1 - y t)) t)
+    (hy0 : y 0 = -θ) (hyT : y T = θ) :
+    θ = 1 - 2 * Real.exp (-(b * T)) / (1 + Real.exp (-(b * T)))
+      * (2 / (1 + Real.exp (-(a * T)))) ^ (b / a) := by
+  obtain ⟨hA, hB⟩ := sharp_half_period h0 h1 hzc hz hsym hz1 hyc hy1 hy2 hy0 hyT
+  have e : b * t1 = a * t1 * (b / a) := by field_simp
+  rw [← hA, ← Real.exp_mul, ← e]
+  exact hB
 
 end Crowding
