@@ -1,0 +1,17 @@
+{{- /* Tesla's Experiments: one page per entry and one each for the timeline, the table, the myth check, the sources and the three labs,
+   all from data/tesla/course.json (written by scripts/inventors/tesla/build.js). Rendered by layouts/teslacourse/single.html. */ -}}
+{{- $D := site.Data.tesla.course -}}
+{{- $own := dict "name" "Our own explanations, diagrams and labs" "what" "the explanation of the physics and the drawing were made for this course; the drawing shows the principle, not the exact historical apparatus" -}}
+{{- $all := dict "name" "Sources and method" "url" (printf "%ssources/" $D.base) "what" "the sources for every entry, and how they were checked" -}}
+{{- range $i, $x := $D.ex -}}
+  {{- $cr := slice -}}{{- range $x.sources }}{{ $cr = $cr | append (dict "name" .name "url" .url) }}{{ end -}}{{- $cr = $cr | append $own -}}
+  {{- $.AddPage (dict "path" $x.slug "kind" "page" "type" "teslacourse" "title" $x.title "weight" (add $i 1)
+      "params" (dict "description" (printf "%s Tesla's Experiments, unit %v: %s. Explained at four levels, with a verdict on whether it has been repeated." $x.hook $x.unit $x.unit_title) "view" "ex" "exid" $x.id "credits" $cr)) -}}
+{{- end -}}
+{{- $.AddPage (dict "path" "timeline" "kind" "page" "type" "teslacourse" "title" "Timeline" "weight" 101 "params" (dict "description" "All 35 of Tesla's documented experiments, demonstrations and designs on one chart, 1882 to 1937, colored by whether anyone has repeated them." "view" "timeline" "credits" (slice $all))) -}}
+{{- $.AddPage (dict "path" "table" "kind" "page" "type" "teslacourse" "title" "The full table" "weight" 102 "params" (dict "description" "Every one of Tesla's experiments in one table: reason, theory, materials, findings, repeatability, notes and a fun fact." "view" "table" "credits" (slice $all))) -}}
+{{- $.AddPage (dict "path" "myths" "kind" "page" "type" "teslacourse" "title" "Myth check" "weight" 103 "params" (dict "description" "Twelve things often said about Nikola Tesla, set beside what the records support: the death ray, the earthquake machine, free electricity, who invented radio, and more." "view" "myths" "credits" (slice $all))) -}}
+{{- $.AddPage (dict "path" "sources" "kind" "page" "type" "teslacourse" "title" "Sources and method" "weight" 104 "params" (dict "description" "How the Tesla's Experiments course was checked, the books to read next, and the sources for each of its 35 entries." "view" "sources" "credits" false)) -}}
+{{- range $i, $L := $D.labs -}}
+  {{- $.AddPage (dict "path" (printf "%s-lab" $L.slug) "kind" "page" "type" "teslacourse" "title" $L.title "weight" (add 110 $i) "params" (dict "description" (printf "%s A live lab from the Tesla's Experiments course, explained at four levels." $L.hook) "view" "lab" "lab" $L.key "credits" (slice (dict "name" "Our own simulation" "what" "a simplified model made for this course; the explanation at each level says what it leaves out")))) -}}
+{{- end -}}

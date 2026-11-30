@@ -38,6 +38,7 @@
 {{- range $C.sections -}}
   {{- $hit := cond (.exact | default false) (eq $path .prefix) (hasPrefix $path .prefix) -}}
   {{- if and $hit (in (.skip | default slice) $path) }}{{ $hit = false }}{{ end -}}
+  {{- range (.skip_under | default slice) }}{{ if hasPrefix $path . }}{{ $hit = false }}{{ end }}{{ end -}}
   {{- if $hit -}}
     {{- if .own }}{{ $own = true }}{{ end }}{{ if .tight }}{{ $tight = true }}{{ end -}}
     {{- if and (eq .hook "hs-series") $p.Params.series -}}

@@ -1,0 +1,2 @@
+{{- /* The four explanations of one thing. Called with the list of levels ({key, name, ages, text}). */ -}}
+<div class="tc-explain">{{ range . }}<div class="tc-lv" data-lv="{{ .key }}"><span class="tc-lvlab">{{ .name }} · {{ .ages }}</span><p>{{ .text }}</p></div>{{ end }}</div>

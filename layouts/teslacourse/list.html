@@ -1,0 +1,35 @@
+{{ define "main" }}
+{{- /* /inventors/tesla-experiments/: the hub of the course "Tesla's Experiments" (data/tesla/course.json). */ -}}
+{{ partial "teslacourse/top.html" . }}
+{{- $D := site.Data.tesla.course -}}
+<div class="tc">
+  {{ partial "teslacourse/bar.html" . }}
+  <div class="tc-shell">
+  <div class="tc-main">
+    <section class="tc-hero"><div><p class="tc-eyebrow">A semester in {{ len $D.ex }} experiments, 1882 to 1937</p><h1>What Nikola Tesla tried, what he found, and what holds up</h1>
+      <p class="tc-lede">Every documented experiment, demonstration and paper design, each explained four ways: for a five-year-old, a school student, an engineer and a graduate seminar. Every entry says plainly whether anyone has repeated it.</p>
+      <div class="tc-stat">{{ range $D.verdicts }}<span class="tc-chip tc-v v-{{ .key }}">{{ .sym }} {{ .count }} {{ lower .name }}</span>{{ end }}</div></div>
+      <div class="tc-lab" data-lab="field" data-small><p class="tc-nojs">With JavaScript on, a live model of Tesla's rotating magnetic field runs here.</p></div></section>
+    <section class="tc-read"><h2>Choose how to read</h2><p style="margin-top:.6rem">Pick a level in the bar at the top of any page. The explanation on every experiment changes with it; the facts, sources and verdicts stay the same.</p></section>
+    <section><h2>How each verdict is decided</h2><div class="tc-legend" style="margin-top:.7rem">{{ range $D.verdicts }}<div><span class="tc-chip tc-v v-{{ .key }}">{{ .sym }} {{ .name }}</span><span>{{ .text }}</span></div>{{ end }}</div>
+      <p class="tc-note tc-read" style="margin-top:.7rem">No list of his experiments can be complete. He worked for sixty years, often alone, and a fire on 13 March 1895 destroyed his laboratory and its records. This course covers what is documented in patents, lectures, his Colorado diary and the press, and it marks where a story rests on his word alone.</p></section>
+    <section><h2>The syllabus</h2><div class="tc-units" style="margin-top:.8rem">{{ range $D.units }}<div class="tc-unit"><div class="num">{{ .n }}</div><h3>{{ .title }}</h3><p class="tc-mono" style="color:var(--muted)">{{ .years }} · {{ .weeks }}</p><p>{{ .blurb }}</p>
+      <ul>{{ range .entries }}{{ $v := .v }}<li><a href="{{ printf "%s%s/" $D.base .slug | relURL }}"><span class="tc-g" aria-hidden="true">{{ range $D.verdicts }}{{ if eq .key $v }}{{ .sym }}{{ end }}{{ end }}</span><span>{{ .title }}</span></a></li>{{ end }}</ul></div>{{ end }}</div></section>
+    <section class="tc-read"><h2>Fourteen weeks</h2><dl class="tc-weeks">
+      <dt>Week 1</dt><dd>How we know what we know: patents, lectures, diaries, newspapers, memoirs. Then Unit 1.</dd>
+      <dt>Weeks 2 to 3</dt><dd>Unit 2 with the <a href="{{ printf "%srotating-field-lab/" $D.base | relURL }}">rotating-field lab</a>. Short project: build a floating-tin motor or a <a href="{{ "inventors/from-scratch/" | relURL }}">simple motor from scratch</a>.</dd>
+      <dt>Week 4</dt><dd>Unit 3 with the <a href="{{ printf "%sresonance-lab/" $D.base | relURL }}">resonance lab</a>. Measure the period of a swing or spring.</dd>
+      <dt>Week 5</dt><dd>Unit 4. Debate: was the stage demonstration science, advertising or both?</dd>
+      <dt>Week 6</dt><dd>Unit 5. Source-criticism exercise on the earthquake story.</dd>
+      <dt>Week 7</dt><dd>Unit 6, and a mid-course review using the <a href="{{ printf "%smyths/" $D.base | relURL }}">myth check</a>.</dd>
+      <dt>Weeks 8 to 9</dt><dd>Unit 7 with the <a href="{{ printf "%sremote-control-lab/" $D.base | relURL }}">remote-control lab</a>. Read the 1943 court syllabus.</dd>
+      <dt>Weeks 10 to 11</dt><dd>Unit 8. Read three days of the Colorado Springs Notes and separate observation from inference.</dd>
+      <dt>Week 12</dt><dd>Unit 9. Write a one-page funding decision as J. P. Morgan.</dd>
+      <dt>Week 13</dt><dd>Unit 10. Build and time a Tesla valve.</dd>
+      <dt>Week 14</dt><dd>Unit 11 and capstone: choose one entry marked unknown or partly, and design the experiment that would settle it.</dd></dl>
+      <p class="tc-note" style="margin-top:.8rem">New to Tesla? Start with the lesson on <a href="{{ "inventors/age-of-electricity/tesla/" | relURL }}">Tesla's motor</a> on the Inventors Ladder.</p></section>
+  </div>
+  {{ partial "teslacourse/nav.html" . }}
+  </div>
+</div>
+{{ end }}

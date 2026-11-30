@@ -1,0 +1,70 @@
+{{ define "main" }}
+{{- /* Pages of the course "Tesla's Experiments" (content/inventors/tesla-experiments/_content.gotmpl, data/tesla/course.json).
+   .Params.view is ex (one experiment), timeline, table, myths, sources or lab. */ -}}
+{{ partial "teslacourse/top.html" . }}
+{{- $D := site.Data.tesla.course -}}{{- $view := .Params.view -}}
+{{- $vd := dict -}}{{- range $D.verdicts }}{{ $vd = merge $vd (dict .key .) }}{{ end -}}
+<div class="tc">
+  {{ partial "teslacourse/bar.html" . }}
+  <div class="tc-shell">
+  {{- if eq $view "ex" }}{{ $id := .Params.exid }}{{ range where $D.ex "id" $id }}{{ $v := index $vd .v }}
+  <article class="tc-main">
+    <div><p class="tc-eyebrow">Unit {{ .unit }} · {{ .unit_title }} · {{ .weeks }}</p><h1>{{ .title }}</h1><p class="tc-hook">{{ .hook }}</p></div>
+    <div class="tc-chips"><span class="tc-chip">{{ .years }}</span><span class="tc-chip">{{ .place }}</span><span class="tc-chip">{{ .kind }}</span><span class="tc-chip tc-v v-{{ .v }}" title="{{ $v.text }}">{{ $v.sym }} {{ $v.name }}</span></div>
+    <figure class="tc-fig">{{ .art | safeHTML }}<figcaption>Original diagram drawn for this course. It shows the principle, not the exact historical apparatus.</figcaption></figure>
+    <section><h2 style="margin-bottom:.6rem">The idea</h2>{{ partial "teslacourse/levels.html" .levels }}</section>
+    <div class="tc-grid">
+      <div class="tc-card"><h3>Why he tried it</h3><p>{{ .why }}</p></div>
+      <div class="tc-card"><h3>Materials</h3><p>{{ .mat }}</p></div>
+      <div class="tc-card"><h3>What he found</h3><p>{{ .find }}</p></div>
+      <div class="tc-card"><h3>Can it be repeated?</h3><p><span class="tc-chip tc-v v-{{ .v }}">{{ $v.sym }} {{ $v.name }}</span></p><p>{{ .rep }}</p></div>
+      <div class="tc-card"><h3>Notes and cautions</h3><p>{{ .notes }}</p></div>
+      <div class="tc-card"><h3>Fun fact</h3><p>{{ .fun }}</p></div>
+    </div>
+    <div class="tc-try"><h3>Try it</h3><p>{{ .try_it }}</p></div>
+    <div class="tc-ask"><h3>Think about it</h3><p>{{ .ask }}</p></div>
+    <div class="tc-pn">{{ with .prev }}<a href="{{ printf "%s%s/" $D.base .slug | relURL }}"><small>Previous</small>{{ .title }}</a>{{ end }}{{ with .next }}<a class="nx" href="{{ printf "%s%s/" $D.base .slug | relURL }}"><small>Next</small>{{ .title }}</a>{{ end }}</div>
+  </article>
+  {{- end }}
+  {{- else if eq $view "timeline" }}
+  <div class="tc-main">
+    <div class="tc-read"><p class="tc-eyebrow">Overview</p><h1>Timeline</h1><p class="tc-hook">Fifty-five years on one chart. Bars show when the work was done; color and symbol show the verdict. Select any bar to open the entry.</p></div>
+    <div class="tc-chips">{{ range $D.verdicts }}<span class="tc-chip tc-v v-{{ .key }}">{{ .sym }} {{ .name }}</span>{{ end }}</div>
+    <div class="tc-scroll" style="padding:.6rem">{{ $D.timeline | safeHTML }}</div>
+    <p class="tc-note tc-read">The densest stretch is 1887 to 1901. After Wardenclyffe stalled, his work shifted from electricity to fluids, and after about 1917 from experiments to announcements.</p>
+  </div>
+  {{- else if eq $view "table" }}
+  <div class="tc-main">
+    <div class="tc-read"><p class="tc-eyebrow">Reference</p><h1>The full table</h1><p class="tc-hook">Every entry in one place: reason, theory, materials, findings, repeatability, notes and a fun fact. Scroll sideways. The theory column follows your reading level.</p></div>
+    <div><button class="tc-btn ghost" type="button" id="tc-copy">Copy table as text</button> <span class="tc-note" id="tc-copymsg" aria-live="polite"></span></div>
+    <div class="tc-scroll" style="max-height:78vh"><table class="tc-table"><thead><tr><th scope="col">Experiment</th><th scope="col">Years</th><th scope="col">Reason</th><th scope="col">Theory</th><th scope="col">Materials</th><th scope="col">Findings</th><th scope="col">Repeatable?</th><th scope="col">Notes</th><th scope="col">Fun fact</th></tr></thead><tbody>
+      {{- range $D.ex }}{{ $v := index $vd .v }}<tr><td><a href="{{ printf "%s%s/" $D.base .slug | relURL }}">{{ .title }}</a><br><span class="tc-mono" style="font-weight:400;color:var(--muted)">{{ .kind }}</span></td><td>{{ .years }}</td><td>{{ .why }}</td><td>{{ range .levels }}<div class="tc-lv" data-lv="{{ .key }}"><span class="tc-lvlab">{{ .name }}</span>{{ .text }}</div>{{ end }}</td><td>{{ .mat }}</td><td>{{ .find }}</td><td><span class="tc-chip tc-v v-{{ .v }}">{{ $v.sym }} {{ $v.name }}</span><br>{{ .rep }}</td><td>{{ .notes }}</td><td>{{ .fun }}</td></tr>{{ end }}
+    </tbody></table></div>
+  </div>
+  {{- else if eq $view "myths" }}
+  <div class="tc-main">
+    <div class="tc-read"><p class="tc-eyebrow">Review</p><h1>Myth check</h1><p class="tc-hook">Twelve things often said about Tesla, set beside what the records support.</p></div>
+    {{ range $D.myths }}<div class="tc-myth"><div class="m"><h3>Often said</h3><p>{{ .myth }}</p></div><div class="r"><h3>What the record shows</h3><p>{{ .record }} <a href="{{ printf "%s%s/" $D.base .slug | relURL }}">See: {{ .title }}</a></p></div></div>{{ end }}
+  </div>
+  {{- else if eq $view "sources" }}
+  <div class="tc-main">
+    <div class="tc-read"><p class="tc-eyebrow">Reference</p><h1>Sources and method</h1>
+      <p style="margin-top:.7rem">Dates, patent numbers, dimensions and quoted claims in this course were checked in late November 2026 against the sources linked on each page: patents, Tesla's own lectures and articles, museum catalogs, court records, peer-reviewed papers and reputable histories. Where sources disagree, or where a claim rests only on Tesla's later recollection, the entry says so.</p>
+      <p style="margin-top:.6rem">Explanations of the physics are the course's own and use standard textbook results. Some supporting details in the Scholar-level notes (for example, names of later researchers) come from general knowledge of the literature and are offered as leads to follow, not as verified citations.</p>
+      <p style="margin-top:.6rem">The diagrams are original drawings made for this course. They are schematic. No historical photographs are reproduced; the linked sources show the real apparatus and patent drawings.</p></div>
+    <section class="tc-read"><h2>Books to read next</h2><ul class="tc-list" style="gap:.6rem">{{ range $D.books }}<li><b>{{ .title }}</b><br>{{ .text }}</li>{{ end }}</ul></section>
+    <section><h2>Sources by experiment</h2>{{ range $D.units }}{{ $n := .n }}<h3 style="margin-top:1.1rem">{{ .n }}. {{ .title }}</h3>
+      {{- range where $D.ex "unit" $n }}<p style="margin-top:.6rem"><a href="{{ printf "%s%s/" $D.base .slug | relURL }}"><b>{{ .title }}</b></a></p><ul class="tc-list">{{ range .sources }}<li><a href="{{ .url }}" rel="noopener">{{ .name }}</a></li>{{ end }}</ul>{{ end }}{{ end }}</section>
+  </div>
+  {{- else if eq $view "lab" }}{{ $k := .Params.lab }}{{ range where $D.labs "key" $k }}
+  <div class="tc-main">
+    <div class="tc-read"><p class="tc-eyebrow">Live lab</p><h1>{{ .title }}</h1><p class="tc-hook">{{ .hook }}</p></div>
+    <div class="tc-lab" data-lab="{{ .key }}"><p class="tc-nojs">This lab needs JavaScript. The explanation below describes what it shows.</p></div>
+    <section>{{ partial "teslacourse/levels.html" .levels }}</section>
+    <section class="tc-read"><h2>Used in</h2><ul class="tc-list">{{ range .see }}<li><a href="{{ printf "%s%s/" $D.base .slug | relURL }}">{{ .title }}</a></li>{{ end }}</ul></section>
+  </div>
+  {{- end }}{{ end }}
+  {{ partial "teslacourse/nav.html" . }}
+  </div>
+</div>
+{{ end }}

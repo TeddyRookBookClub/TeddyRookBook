@@ -1,0 +1,16 @@
+{{- /* The syllabus: a rail on wide screens, a list under the page on narrow ones. Called with the page. */ -}}
+{{- $D := site.Data.tesla.course -}}{{- $cur := .RelPermalink -}}
+{{- $sym := dict -}}{{- range $D.verdicts }}{{ $sym = merge $sym (dict .key .sym) }}{{ end -}}
+<nav class="tc-nav" aria-label="Course contents">
+  <h2>Course contents</h2>
+  <div class="tc-grp">Course</div>
+  {{- range slice (slice "" "Start here") (slice "timeline/" "Timeline") (slice "table/" "The full table") (slice "myths/" "Myth check") (slice "sources/" "Sources and method") }}
+  {{- $u := printf "%s%s" $D.base (index . 0) | relURL }}<a href="{{ $u }}"{{ if eq $u $cur }} aria-current="page"{{ end }}><span>{{ index . 1 }}</span></a>
+  {{- end }}
+  <div class="tc-grp">Live labs</div>
+  {{- range $D.labs }}{{ $u := printf "%s%s-lab/" $D.base .slug | relURL }}<a href="{{ $u }}"{{ if eq $u $cur }} aria-current="page"{{ end }}><span>{{ strings.TrimSuffix " lab" .title }}</span></a>{{ end }}
+  {{- range $D.units }}
+  <div class="tc-grp">{{ .n }}. {{ .title }}</div>
+  {{- range .entries }}{{ $u := printf "%s%s/" $D.base .slug | relURL }}<a href="{{ $u }}"{{ if eq $u $cur }} aria-current="page"{{ end }}><span class="tc-g" aria-hidden="true">{{ index $sym .v }}</span><span>{{ .title }}</span></a>{{ end }}
+  {{- end }}
+</nav>

@@ -2,6 +2,7 @@
 #
 # sections: each entry matches pages by URL path. "prefix" matches the path and everything under it; with exact: true it
 #   matches only that one path. "skip" lists paths (exact) the entry leaves out. Every matching entry adds its items.
+#   "skip_under" lists paths the entry leaves out together with everything under them.
 #   own: true      the pages already list their own sources; the block then shows only these extra items, compactly.
 #   tight: true    a tool or game: the block is one "Sources and credits" line that opens when pressed.
 #   hook: …        items built from site data (see the partial): hs-series, outdoor-skills.
@@ -376,6 +377,7 @@ sections:
   - prefix: /inventors/
     title: Inventors Ladder
     own: true
+    skip_under: [/inventors/tesla-experiments/]
     items:
       - name: Public-domain texts quoted in the lessons (Heath's Archimedes, Vitruvius, Woodcroft's Hero, Richter's Leonardo, Galileo, Newton, Franklin, Volta, Faraday, Tesla's My Inventions), from the Internet Archive and Wikisource
         url: https://archive.org/

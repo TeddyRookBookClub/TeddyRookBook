@@ -1,0 +1,6 @@
+{{- /* Crumbs, styles, scripts and the reading-level bar for every page of /inventors/tesla-experiments/. Called with the page. */ -}}
+{{- $D := site.Data.tesla.course -}}
+<link rel="stylesheet" href="{{ "inventors/tesla/tesla.css" | relURL }}?v={{ (partialCached "fv.html" "static/inventors/tesla/tesla.css" "static/inventors/tesla/tesla.css") }}">
+{{- range slice "inventors/tesla/labs.js" "inventors/tesla/tesla.js" }}
+<script src="{{ . | relURL }}?v={{ (partialCached "fv.html" (printf "static/%s" .) (printf "static/%s" .)) }}" defer></script>
+{{- end }}
