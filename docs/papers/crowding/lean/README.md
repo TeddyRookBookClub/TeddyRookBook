@@ -134,7 +134,7 @@ As far as we know none of the following is in Mathlib, which is why this is a pr
 - **The curve W** of part (i): the stable manifold theorem at a resting point with one negative and two positive directions.
 - **Part (ii):** Theorem 1 of Katz, Giordano and Margaliot (2024). Behind it stand the theory of k-cooperative systems (how the number of sign changes of a vector behaves along the linearized flow), the Poincaré-Bendixson theorem for strongly 2-cooperative systems (Weiss and Margaliot, building on Sanchez), and behind that the classical Poincaré-Bendixson theorem in the plane, which itself rests on the Jordan curve theorem.
 - **Part (iv):** the theorem of Zhu and Smith (1994) on three-dimensional competitive systems, which uses Hirsch's theory of competitive systems and, for "finitely many cycles", analyticity.
-- **The linearization theorem**, to pass from the roots computed in `Stability.lean` to the behaviour of the full equations near a resting point.
+- **The linearization theorem**, to pass from the roots computed in `Stability.lean` to the behavior of the full equations near a resting point.
 
 ## What is not checked
 

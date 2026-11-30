@@ -13,7 +13,7 @@ and n = e^{λ t} is a solution exactly when   λ + b + b G e^{-λ τ} = 0.
     (`delay_roots_left_below_critical`).
 
 Not proved here: that for G > 1 and a delay longer than τc some root has positive real part (the paper cites
-the classical result), and the step from the roots to the behaviour of the full equation.
+the classical result), and the step from the roots to the behavior of the full equation.
 
 Checked with Lean 4.36.0 and Mathlib v4.36.0:   lake env lean Delay.lean
 -/

@@ -263,7 +263,7 @@ theorem rest_forever (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (
   have hyy := mul_self_nonneg (y t)
   refine ⟨mul_self_eq_zero.mp (by linarith), mul_self_eq_zero.mp (by linarith), mul_self_eq_zero.mp (by linarith)⟩
 
-/-- **Insiders cannot stay on one side.** On a periodic solution, if insiders never favour venue B
+/-- **Insiders cannot stay on one side.** On a periodic solution, if insiders never favor venue B
 (`x ≥ 0` throughout) and no settled state exists on that side, the solution passes through the resting point. -/
 theorem insiders_cross (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hγ : 0 < γ) (hP : 0 < P)
     (hSm : StrictMono S) (hTm : StrictMono T) (hS0 : S 0 = 0) (hT0 : T 0 = 0)
@@ -310,7 +310,7 @@ theorem insiders_cross (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β)
     have hz0 : z t2 = 0 := hTm.injective (by rw [hTz, hT0])
     exact ⟨t2, hm0, hz0, hy0⟩
 
-/-- **Followers cannot stay on one side either.** If insiders take both signs but followers never favour
+/-- **Followers cannot stay on one side either.** If insiders take both signs but followers never favor
 venue B (`y ≥ 0` throughout), the solution passes through the resting point. -/
 theorem followers_cross (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hγ : 0 < γ) (hP : 0 < P)
     (hSm : StrictMono S) (hTm : StrictMono T) (hS0 : S 0 = 0) (hT0 : T 0 = 0)

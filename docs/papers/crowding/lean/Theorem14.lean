@@ -14,7 +14,7 @@ of a system; `outside_conditions` proves that the chase equations meet every ite
 paper's assumptions; and `chase_theorem_checked` then needs only the implication "if the conditions hold, the
 conclusion holds", which is the published theorem itself.
 
-Unlike the other files this one imports its neighbours, so it is checked with the project in this folder:
+Unlike the other files this one imports its neighbors, so it is checked with the project in this folder:
     lake build
 -/
 import Chase
