@@ -1,16 +1,20 @@
 # Lean check of "Crowding Out the Good"
 
-Six files state and prove, in Lean 4 with Mathlib, parts of the paper.
+Eight files state and prove, in Lean 4 with Mathlib, parts of the paper.
 Lean accepts a proof only if every step follows from the definitions, so these parts do not depend on anyone's arithmetic.
 
 | File | What it proves | Theorems |
 |---|---|---|
 | `Crowding.lean` | The algebraic step on which each numbered result turns | 33 |
+| `Plateau.lean` | Every path leads to the plateau (Proposition 1), and the ceiling of Proposition 3, from the equations of motion | 18 |
 | `Dynamics.lean` | The gain rule (Theorem 6 (i)) from the equations of motion | 12 |
-| `Stability.lean` | The stability rule for three equations (the Routh-Hurwitz test), and Propositions 7 (three stages), 9 and 13 as statements about roots | 25 |
-| `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion | 16 |
+| `Stability.lean` | The stability rules for two and three equations (Routh-Hurwitz), and Propositions 2, 7 (three and four stages), 9 and 13 as statements about roots | 31 |
 | `Delay.lean` | Old news (Proposition 5) at the level of the characteristic equation | 3 |
-| `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 31 |
+| `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion | 16 |
+| `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 37 |
+| `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement | 2 |
+
+That is 152 theorems, 140 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each of the first seven files can be checked alone.
 
 ## `Crowding.lean`: the algebra
 
@@ -26,6 +30,15 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | Theorem 14 (the chase), parts (i) and (iii) | `stable_direction`, `no_one_sided_cycle` |
 | Proposition 16 (sharp switching) | `sharp_equal_speeds`, `sharp_monotone` |
 
+## `Plateau.lean`: every path leads to the plateau
+
+The headcount model with smooth reputation is `R' = a (q0 - c N - R)`, `N' = b (d (R - u0)⁺ - N)`.
+
+- `plateau_global`: **every solution converges to the plateau `R* = u0 + (q0 - u0)/(1 + G)`, `N* = d (q0 - u0)/(1 + G)`, for all positive `a`, `b`, `c`, `d` and from every start.** This is Proposition 1 in full. The proof uses no Poincaré-Bendixson theorem.
+- How: with `r = R - R*`, `n = N - N*` and `φ(r) = d (r + ρ)⁺ - d ρ`, the function `V = 2 b Φ(r) + a c n²` (`Φ` the integral of `φ`) has `V' = -2 a b φ(r) r - 2 a b c n² ≤ 0`. `deviations_tend_to_zero` turns that into convergence with Barbalat's lemma, used twice.
+- Tools: `hasDerivAt_sq_pos_part` (the square of the positive part is differentiable), `phi_zero`, `abs_phi_sub_le`, `abs_phi_le`, `phi_mul_self_nonneg`, `Phi_nonneg`, `hasDerivAt_Phi_comp`, and copies of `lag_upper`, `lag_lower`, `lag_stays_le`, `lag_stays_ge`, `change_le_of_deriv_le`, `abs_change_le`, `barbalat`.
+- `ceiling_dynamics`, `ceiling_eq`: a crowd that starts between `0` and `d (q0 - u0) = (1 + G) N*`, with reputation at most `q0`, never exceeds that ceiling.
+
 ## `Dynamics.lean`: the gain rule from the equations of motion
 
 The crowd obeys `N' = b (d (R - u0)⁺ - N)`, quality is `Q = q0 - c N`, and reputation `R` is any fading-memory average of `Q`.
@@ -39,7 +52,7 @@ The crowd obeys `N' = b (d (R - u0)⁺ - N)`, quality is `Q = q0 - c N`, and rep
 
 A solution here is a function that satisfies the equation at every time after some starting time. Its values before that time (the history, which matters when news is delayed) are arbitrary. The proof needs neither `N ≥ 0` nor a bounded history. Existence of solutions is the standard theorem and is not proved in the file. The general weighted average over the past, `R(t) = ∫ Q(t - s) dμ(s)`, is not among the cases proved to be fading-memory averages.
 
-## `Stability.lean`: the stability rule for three equations
+## `Stability.lean`: the stability rules for two and three equations
 
 For a real cubic `λ³ + c2 λ² + c1 λ + c0`:
 
@@ -51,6 +64,8 @@ For a real cubic `λ³ + c2 λ² + c1 λ + c0`:
 - `composition_charpoly`, `composition_partials`, `composition_cubic`: the characteristic polynomial of the composition channel, computed as a 3 by 3 determinant, is the cubic of Proposition 9.
 - `composition_stable`, `composition_tipped`, `composition_slow_unwanted`: Proposition 9 as statements about the roots.
 - `mix_charpoly_det`, `mix_constant_term`, `mix_stable_roots`, `mix_unstable_roots`: the same for the even mix (Proposition 13), including its second half.
+- `three_stages_poly`, `three_stages_stable_iff`, `four_stages_stable_iff`: Proposition 7 for three and four equal stages. The roots of `(λ + b)ⁿ + G bⁿ` all have negative real part if and only if `G < 8` (n = 3) or `G < 4` (n = 4).
+- `quad_roots_left_iff`, `quad_nonreal_iff`, `plateau_charpoly`, `plateau_roots_left`, `plateau_rings_iff`: the same test for two equations, and Proposition 2: at the plateau the roots are not real exactly when `(a - b)² < 4 a b G`.
 
 ## `Delay.lean`: old news, at the level of the characteristic equation
 
@@ -62,30 +77,6 @@ With news late by a fixed delay `τ`, deviations from the plateau grow or die li
 
 Not proved: that for `G > 1` the plateau is stable below `τc` and unstable above it.
 
-## `ChaseConditions.lean`: a beginning on the outside theorems
-
-Parts (ii) and (iv) of Theorem 14 rest on two published theorems about three-dimensional systems. This file does not prove those theorems. It does three things.
-
-1. It proves, for the chase equations, the conditions those theorems ask for:
-   - `hasDerivAt_tanh`, `fx_dx`, `fx_dy`, `fz_dx`, `fy_dz`, `sign_pattern`: the partial derivatives and the sign pattern of the Jacobian (strongly 2-cooperative in the order `(x, z, y)`; competitive after `z ↦ -z`);
-   - `rest_iff`, `no_settled_pos`, `rest_unique`, `origin_rest`: the resting points, and that the even mix is the only one when `γ > Γ(m)` for all `0 < m < 1`;
-   - `IsSolution.neg`: the mirror image of a solution is a solution;
-   - `box_invariant`, `eventually_inside_box`: the box `[-1, 1]³` is invariant, and every solution ends up strictly inside it;
-   - `jacobian_at_origin`, `det_at_origin`, `det_at_origin_neg`: the Jacobian at the even mix, and that its determinant is negative exactly when `γ > γ0`.
-   (That the even mix is unstable, with one negative root and two in the right half-plane, is `mix_unstable_roots` in `Stability.lean`.)
-2. It proves the paper's own step in part (ii), `trapped_tends_to_rest`: a solution in the box for which insiders and the followers' belief are never strictly on the same side (`x z ≤ 0` at all times) tends to the resting point. Tools: `lag_upper`, `lag_lower`, `lag_tendsto_zero`, `lag_stays_le`, `lag_stays_ge`, `change_le_of_deriv_le`, `abs_change_le`, and `barbalat` (if a function converges and its derivative changes at a bounded rate, the derivative tends to zero).
-3. It states exactly what is taken from outside, as a definition `OutsideTheorem` (a solution in the box that at some moment has `x z > 0` approaches a cycle), and proves `chase_dichotomy`: **given that statement, every solution in the box either tends to the resting point or approaches a cycle.** `OutsideTheorem` is a definition, not a theorem. Nothing here proves it.
-
-### What a full formal proof of Theorem 14 would still need
-
-As far as we know none of the following is in Mathlib, which is why this is a project of many sessions and not of one night.
-
-- **A flow.** Solutions of the chase equations exist for all time and are unique. Mathlib has the local existence theorem and Gronwall's inequality; they would have to be connected to these equations and extended to all time. (`rest_forever` in `Chase.lean` is the one case of uniqueness proved so far.)
-- **The curve W** of part (i): the stable manifold theorem at a resting point with one negative and two positive directions.
-- **Part (ii):** Theorem 1 of Katz, Giordano and Margaliot (2024). Behind it stand the theory of k-cooperative systems (how the number of sign changes of a vector behaves along the linearized flow), the Poincaré-Bendixson theorem for strongly 2-cooperative systems (Weiss and Margaliot, building on Sanchez), and behind that the classical Poincaré-Bendixson theorem in the plane, which itself rests on the Jordan curve theorem.
-- **Part (iv):** the theorem of Zhu and Smith (1994) on three-dimensional competitive systems, which uses Hirsch's theory of competitive systems and, for "finitely many cycles", analyticity.
-- **The linearization theorem**, to pass from the roots computed in `Stability.lean` to the behaviour of the full equations near a resting point.
-
 ## `Chase.lean`: both groups keep changing venue
 
 The chase equations are `x' = bI (S (β (κ x - γ y)) - x)`, `z' = a (x - z)`, `y' = bF (T z - y)`. The results are proved for any strictly increasing `S` and `T` with `S 0 = T 0 = 0` that grow at most linearly, and then for the paper's `S = tanh`, `T = tanh(βF ·)`.
@@ -96,25 +87,59 @@ The chase equations are `x' = bI (S (β (κ x - γ y)) - x)`, `z' = a (x - z)`, 
 - `chase_both_change_venue`: **on every periodic solution other than the resting point, if no settled state exists, each of `x`, `z` and `y` takes both signs.**
 - `tanh_strictMono`, `tanh_le_two_mul`, `abs_tanh_le`, `chase_both_change_venue_tanh`: the same for the paper's equations, with the condition `γ > Γ(m)` for all `0 < m < 1` written as `κ m - artanh m / β < γ tanh (βF m)`.
 
+## `ChaseConditions.lean`: a beginning on the outside theorems
+
+Parts (ii) and (iv) of Theorem 14 rest on two published theorems about three-dimensional systems. This file does not prove those theorems. It does three things.
+
+1. It proves, for the chase equations, the conditions those theorems ask for:
+   - `hasDerivAt_tanh`, `fx_dx`, `fx_dy`, `fz_dx`, `fy_dz`, `sign_pattern`: the partial derivatives and the sign pattern of the Jacobian (strongly 2-cooperative in the order `(x, z, y)`; competitive after `z ↦ -z`);
+   - `rest_iff`, `settled_iff_Gamma`, `no_settled_pos`, `rest_unique`, `origin_rest`: the resting points, the formula `γ = Γ(x)` for settled states (Proposition 12), and that the even mix is the only resting point when `γ > Γ(m)` for all `0 < m < 1`;
+   - `tanh_lipschitz`, `zero_of_abs_deriv_le`, `solution_unique`, `rest_isSolution`, `rest_not_reached`: two solutions that agree at one moment agree at every moment, so the resting point is not reached in finite time;
+   - `IsSolution.neg`: the mirror image of a solution is a solution;
+   - `box_invariant`, `eventually_inside_box`: the box `[-1, 1]³` is invariant, and every solution ends up strictly inside it;
+   - `jacobian_at_origin`, `det_at_origin`, `det_at_origin_neg`: the Jacobian at the even mix, and that its determinant is negative exactly when `γ > γ0`.
+   (That the even mix is unstable, with one negative root and two in the right half-plane, is `mix_unstable_roots` in `Stability.lean`.)
+2. It proves the paper's own step in part (ii), `trapped_tends_to_rest`: a solution in the box for which insiders and the followers' belief are never strictly on the same side (`x z ≤ 0` at all times) tends to the resting point. Tools: `lag_upper`, `lag_lower`, `lag_tendsto_zero`, `lag_stays_le`, `lag_stays_ge`, `change_le_of_deriv_le`, `abs_change_le`, and `barbalat` (if a function converges and its derivative changes at a bounded rate, the derivative tends to zero).
+3. It states exactly what is taken from outside, as a definition `OutsideTheorem` (a solution in the box that at some moment has `x z > 0` approaches a cycle), and proves `chase_dichotomy`: **given that statement, every solution in the box either tends to the resting point or approaches a cycle.** `OutsideTheorem` is a definition, not a theorem. Nothing here proves it.
+
+## `Theorem14.lean`: parts (ii) and (iii) assembled
+
+- `cycle_changes_venue`: on every cycle, each of `x`, `z` and `y` takes both signs.
+- `chase_theorem`: **given `OutsideTheorem`, and `γ > Γ(m)` for all `0 < m < 1`, every solution of the chase equations, from any start, either tends to the resting point or approaches a cycle on which insiders, the followers' belief and the followers each take both signs.** The outside theorem is a hypothesis of this statement, not an axiom.
+
+### What a full formal proof of Theorem 14 would still need
+
+As far as we know none of the following is in Mathlib, which is why this is a project of many sessions and not of one night.
+
+- **A flow.** Solutions of the chase equations exist for all time. Uniqueness is proved (`solution_unique`); existence is not. Mathlib has the local existence theorem (Picard-Lindelöf), which would have to be connected to these equations and extended to all time using the invariant box.
+- **The curve W** of part (i): the stable manifold theorem at a resting point with one negative and two positive directions.
+- **Part (ii):** Theorem 1 of Katz, Giordano and Margaliot (2024). Behind it stand the theory of k-cooperative systems (how the number of sign changes of a vector behaves along the linearized flow), the Poincaré-Bendixson theorem for strongly 2-cooperative systems (Weiss and Margaliot, building on Sanchez), and behind that the classical Poincaré-Bendixson theorem in the plane, which itself rests on the Jordan curve theorem.
+- **Part (iv):** the theorem of Zhu and Smith (1994) on three-dimensional competitive systems, which uses Hirsch's theory of competitive systems and, for "finitely many cycles", analyticity.
+- **The linearization theorem**, to pass from the roots computed in `Stability.lean` to the behaviour of the full equations near a resting point.
+
 ## What is not checked
 
 - That solutions of the equations exist.
-- That the roots of the characteristic polynomial decide the stability of the full equations near a resting point (the linearization theorem).
+- That the roots of the characteristic polynomial decide the stability of the full equations near a resting point (the linearization theorem). For the plateau of the headcount model this no longer matters, since `plateau_global` proves convergence directly.
 - The two outside theorems behind parts (ii) and (iv) of Theorem 14, and the stable manifold theorem behind part (i). See the list above.
-- The other numbered results (for example the peak formula) beyond their algebra.
+- The peak formula (Proposition 4), the first part of Proposition 3, the tipping point (Proposition 8) and the venue-time formula (Proposition 16) beyond their algebra.
 - Anything found by simulation: the regime map, the square-root law, the revival rule.
 
-So three of the paper's results are proved from the equations of motion (the gain rule, the three-equation stability rule, and the venue-changing step of the chase), two more are proved at the level of their characteristic equations (old news with a delay, and three stages), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
+So four of the paper's results are proved from the equations of motion (every path leads to the plateau, the gain rule, the venue-changing step of the chase, and the ceiling), the stability tests for two and three equations are proved with the paper's propositions as statements about roots, old news is treated at the level of its characteristic equation, the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
 
 ## Running it
 
-Lean 4.36.0 and Mathlib v4.36.0. From a Mathlib checkout (or any project that depends on Mathlib):
+This folder is a Lake project pinned to Lean 4.36.0 and Mathlib v4.36.0 (`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`). With Lean installed (through `elan`):
 
-    lake env lean Crowding.lean
-    lake env lean Dynamics.lean
-    lake env lean Stability.lean
-    lake env lean Chase.lean
-    lake env lean Delay.lean
-    lake env lean ChaseConditions.lean
+    lake exe cache get
+    lake build
 
-Each prints nothing when every proof is accepted. All 120 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+The first command fetches Mathlib already compiled; the second checks all eight files. It reports success and no errors when every proof is accepted.
+
+Each of the first seven files also stands alone. From any project that depends on Mathlib v4.36.0:
+
+    lake env lean Plateau.lean
+
+prints nothing when every proof in that file is accepted. `Theorem14.lean` imports `Chase.lean` and `ChaseConditions.lean`, so it needs the project.
+
+All 152 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.

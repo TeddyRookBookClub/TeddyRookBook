@@ -486,4 +486,168 @@ theorem three_stages_stable_iff {b G : ℝ} (hb : 0 < b) (hG : 0 < G) :
     rw [e]
     exact mul_lt_mul_of_pos_left (by linarith) hb3
 
+/-! ## Four equal stages (Proposition 7 with n = 4) -/
+
+/-- **The secant bound for four stages.** With four equal first-order lags the characteristic polynomial is
+`(λ + b)⁴ + G b⁴`, and all its roots have negative real part if and only if `G < 4`. -/
+theorem four_stages_stable_iff {b G : ℝ} (hb : 0 < b) (hG : 0 < G) :
+    (∀ z : ℂ, (z + (b : ℂ)) ^ 4 + (G : ℂ) * (b : ℂ) ^ 4 = 0 → z.re < 0) ↔ G < 4 := by
+  -- real and imaginary parts of w⁴ + G b⁴ with w = u + i v
+  have parts : ∀ w : ℂ, w ^ 4 + (G : ℂ) * (b : ℂ) ^ 4 = 0 ↔
+      (w.re ^ 4 - 6 * w.re ^ 2 * w.im ^ 2 + w.im ^ 4 + G * b ^ 4 = 0 ∧
+        4 * w.re * w.im * (w.re ^ 2 - w.im ^ 2) = 0) := by
+    intro w
+    rw [Complex.ext_iff]
+    simp only [pow_succ, pow_zero, one_mul, Complex.add_re, Complex.add_im, Complex.mul_re,
+      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.zero_re, Complex.zero_im]
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact ⟨by linear_combination h1, by linear_combination h2⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨by linear_combination h1, by linear_combination h2⟩
+  have hGb : 0 < G * b ^ 4 := by positivity
+  constructor
+  · -- if every root is on the left then G < 4: otherwise exhibit a root with real part ≥ 0
+    intro hst
+    by_contra hG4
+    have hG4' : 4 ≤ G := not_lt.mp hG4
+    set r : ℝ := Real.sqrt (Real.sqrt (G / 4)) with hr
+    have hr0 : 0 ≤ r := Real.sqrt_nonneg _
+    have hr2 : r ^ 2 = Real.sqrt (G / 4) := Real.sq_sqrt (Real.sqrt_nonneg _)
+    have hr4 : r ^ 4 = G / 4 := by
+      have : r ^ 4 = (r ^ 2) ^ 2 := by ring
+      rw [this, hr2, Real.sq_sqrt (by positivity)]
+    have hr1 : 1 ≤ r := by
+      by_contra hc
+      have hlt : r < 1 := not_le.mp hc
+      have : r ^ 4 < 1 := by nlinarith [pow_nonneg hr0 2, pow_nonneg hr0 3, mul_nonneg hr0 hr0]
+      rw [hr4] at this
+      linarith
+    -- w = b r (1 + i), z = w - b
+    have hroot : (((⟨b * r - b, b * r⟩ : ℂ)) + (b : ℂ)) ^ 4 + (G : ℂ) * (b : ℂ) ^ 4 = 0 := by
+      rw [parts]
+      have e1 : ((⟨b * r - b, b * r⟩ : ℂ) + (b : ℂ)).re = b * r := by simp
+      have e2 : ((⟨b * r - b, b * r⟩ : ℂ) + (b : ℂ)).im = b * r := by simp
+      rw [e1, e2]
+      refine ⟨?_, by ring⟩
+      have : (b * r) ^ 4 - 6 * (b * r) ^ 2 * (b * r) ^ 2 + (b * r) ^ 4 + G * b ^ 4
+          = b ^ 4 * (G - 4 * r ^ 4) := by ring
+      rw [this, hr4]; ring
+    have := hst _ hroot
+    simp only at this
+    nlinarith
+  · -- if G < 4 every root is on the left
+    intro hG4 z hz
+    obtain ⟨hre, him⟩ := (parts (z + (b : ℂ))).mp hz
+    have e1 : (z + (b : ℂ)).re = z.re + b := by simp
+    have e2 : (z + (b : ℂ)).im = z.im := by simp
+    rw [e1, e2] at hre him
+    set u := z.re + b with hu
+    set v := z.im with hv
+    -- u ≠ 0, v ≠ 0, so u² = v²
+    have hu0 : u ≠ 0 := by
+      intro h
+      rw [h] at hre
+      have : 0 ≤ v ^ 4 := by positivity
+      nlinarith
+    have hv0 : v ≠ 0 := by
+      intro h
+      rw [h] at hre
+      have : 0 ≤ u ^ 4 := by positivity
+      nlinarith
+    have huv : u ^ 2 = v ^ 2 := by
+      have h4 : (4 * u * v) * (u ^ 2 - v ^ 2) = 0 := him
+      rcases mul_eq_zero.mp h4 with h | h
+      · exact absurd h (by positivity)
+      · linarith
+    -- so 4 u⁴ = G b⁴ < 4 b⁴
+    have h4u : 4 * u ^ 4 = G * b ^ 4 := by
+      have e : v ^ 4 = (v ^ 2) ^ 2 := by ring
+      rw [e, ← huv] at hre
+      nlinarith
+    have hlt : u ^ 4 < b ^ 4 := by
+      have : G * b ^ 4 < 4 * b ^ 4 := mul_lt_mul_of_pos_right hG4 (by positivity)
+      linarith
+    have hub : u < b := by
+      by_contra hc
+      have hbu : b ≤ u := not_lt.mp hc
+      have : b ^ 4 ≤ u ^ 4 := pow_le_pow_left₀ hb.le hbu 4
+      linarith
+    rw [hu] at hub
+    linarith
+
+/-! ## Two equations: the plateau of the headcount model (Propositions 1 and 2) -/
+
+/-- **The stability test for two equations.** Every root of `z² + p z + q` has negative real part if and only
+if `p > 0` and `q > 0`. -/
+theorem quad_roots_left_iff (p q : ℝ) :
+    (∀ z : ℂ, z ^ 2 + (p : ℂ) * z + (q : ℂ) = 0 → z.re < 0) ↔ (0 < p ∧ 0 < q) := by
+  constructor
+  · intro hst
+    obtain ⟨z, hz, hzre, hzq⟩ := quad_root p q
+    have hneg := hst z hz
+    refine ⟨by linarith, ?_⟩
+    by_contra hq
+    have := hzq (not_lt.mp hq)
+    linarith
+  · rintro ⟨hp, hq⟩ z hz
+    obtain ⟨hre, him⟩ := (quad_eq_zero_iff p q z).mp hz
+    by_cases hy : z.im = 0
+    · rw [hy] at hre
+      by_contra hx
+      have hx' : 0 ≤ z.re := not_lt.mp hx
+      nlinarith [sq_nonneg z.re, mul_nonneg hp.le hx']
+    · have hfac : z.im * (2 * z.re + p) = 0 := by linear_combination him
+      rcases mul_eq_zero.mp hfac with h' | h'
+      · exact absurd h' hy
+      · linarith
+
+/-- The quadratic has a root that is not real if and only if `p² < 4 q`. -/
+theorem quad_nonreal_iff (p q : ℝ) :
+    (∃ z : ℂ, z ^ 2 + (p : ℂ) * z + (q : ℂ) = 0 ∧ z.im ≠ 0) ↔ p ^ 2 < 4 * q := by
+  constructor
+  · rintro ⟨z, hz, hy⟩
+    obtain ⟨hre, him⟩ := (quad_eq_zero_iff p q z).mp hz
+    have hfac : z.im * (2 * z.re + p) = 0 := by linear_combination him
+    have hx : 2 * z.re + p = 0 := by
+      rcases mul_eq_zero.mp hfac with h' | h'
+      · exact absurd h' hy
+      · exact h'
+    have hx' : z.re = -p / 2 := by linarith
+    rw [hx'] at hre
+    have hpos : 0 < z.im ^ 2 := by positivity
+    nlinarith
+  · intro h
+    have hd : 0 < 4 * q - p ^ 2 := by linarith
+    set s := Real.sqrt (4 * q - p ^ 2) with hs
+    have hs0 : 0 < s := Real.sqrt_pos.mpr hd
+    have hs2 : s ^ 2 = 4 * q - p ^ 2 := Real.sq_sqrt hd.le
+    refine ⟨⟨-p / 2, s / 2⟩, ?_, ?_⟩
+    · rw [quad_eq_zero_iff]
+      exact ⟨by linear_combination (-1 / 4 : ℝ) * hs2, by ring⟩
+    · show s / 2 ≠ 0
+      positivity
+
+/-- The characteristic polynomial of the headcount model at the plateau, as a 2 by 2 determinant. Deviations
+obey `r' = -a r - a c n`, `n' = b d r - b n`. -/
+theorem plateau_charpoly (l a b c d : ℝ) :
+    Matrix.det !![l + a, a * c; -(b * d), l + b] = l ^ 2 + (a + b) * l + a * b * (1 + c * d) := by
+  rw [Matrix.det_fin_two]
+  simp
+  ring
+
+/-- **Proposition 1, the local part, as a statement about roots:** at the plateau every root has negative
+real part, for all positive speeds and gains. -/
+theorem plateau_roots_left {a b G : ℝ} (ha : 0 < a) (hb : 0 < b) (hG : 0 < G) (z : ℂ)
+    (hz : z ^ 2 + ((a + b : ℝ) : ℂ) * z + ((a * b * (1 + G) : ℝ) : ℂ) = 0) : z.re < 0 :=
+  (quad_roots_left_iff (a + b) (a * b * (1 + G))).mpr ⟨by positivity, by positivity⟩ z hz
+
+/-- **Proposition 2 (ringing), as a statement about roots:** the roots are not real exactly when
+`(a - b)² < 4 a b G`. -/
+theorem plateau_rings_iff (a b G : ℝ) :
+    (∃ z : ℂ, z ^ 2 + ((a + b : ℝ) : ℂ) * z + ((a * b * (1 + G) : ℝ) : ℂ) = 0 ∧ z.im ≠ 0) ↔
+      (a - b) ^ 2 < 4 * a * b * G := by
+  rw [quad_nonreal_iff]
+  constructor <;> intro h <;> nlinarith
+
 end Crowding

@@ -230,6 +230,34 @@ theorem rest_unique {a bI bF β βF κ γ : ℝ} (ha : 0 < a) (hbI : 0 < bI) (hb
   refine ⟨hx0, by rw [hz, hx0], ?_⟩
   rw [hy, hx0]; simp
 
+/-- **Settled states (Proposition 12).** For `0 < |x| < 1`, the point `(x, x, tanh (βF x))` is a resting point
+exactly when `γ = Γ(x) = (κ x - artanh x / β) / tanh (βF x)`. -/
+theorem settled_iff_Gamma {β βF κ γ x : ℝ} (hβ : 0 < β) (hβF : 0 < βF) (hx0 : x ≠ 0) (hx1 : |x| < 1) :
+    x = Real.tanh (β * (κ * x - γ * Real.tanh (βF * x))) ↔
+      γ = (κ * x - Real.artanh x / β) / Real.tanh (βF * x) := by
+  have hT : Real.tanh (βF * x) ≠ 0 := by
+    intro h
+    have h0 : βF * x = 0 := tanh_strictMono.injective (by rw [h, Real.tanh_zero])
+    rcases mul_eq_zero.mp h0 with h' | h'
+    · exact hβF.ne' h'
+    · exact hx0 h'
+  have hmem : x ∈ Ioo (-1 : ℝ) 1 := abs_lt.mp hx1
+  constructor
+  · intro h
+    have hart : Real.artanh x = β * (κ * x - γ * Real.tanh (βF * x)) := by
+      have := Real.artanh_tanh (β * (κ * x - γ * Real.tanh (βF * x)))
+      rw [← h] at this
+      exact this
+    rw [hart, eq_div_iff hT]
+    field_simp
+    ring
+  · intro h
+    have h1 : γ * Real.tanh (βF * x) = κ * x - Real.artanh x / β := by
+      rw [h, div_mul_cancel₀ _ hT]
+    have h2 : β * (κ * x - γ * Real.tanh (βF * x)) = Real.artanh x := by
+      rw [h1]; field_simp; ring
+    rw [h2, Real.tanh_artanh hmem]
+
 /-- The even mix is a resting point. -/
 theorem origin_rest (a bI bF β βF κ γ : ℝ) :
     fx bI β κ γ 0 0 = 0 ∧ fz a 0 0 = 0 ∧ fy bF βF 0 0 = 0 := by
@@ -823,5 +851,243 @@ theorem chase_dichotomy (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβF : 0 < �
     exact hex ⟨t, ht, not_le.mp hc⟩
 
 end Trapped
+
+/-! ## Uniqueness: two solutions that agree at one moment agree at all moments -/
+
+/-- `tanh` changes no faster than its argument. -/
+theorem tanh_lipschitz (u v : ℝ) : |Real.tanh u - Real.tanh v| ≤ |u - v| := by
+  have key : ∀ p q : ℝ, p ≤ q → |Real.tanh q - Real.tanh p| ≤ q - p := by
+    intro p q hpq
+    have hb : ∀ t, p - 1 < t → |1 - Real.tanh t ^ 2| ≤ 1 := fun t _ => by
+      have h1 := one_sub_tanh_sq_pos t
+      rw [abs_of_pos h1]
+      nlinarith [sq_nonneg (Real.tanh t)]
+    have := abs_change_le (T0 := p - 1) (fun t _ => hasDerivAt_tanh t) hb (by linarith) hpq
+    linarith
+  rcases le_total v u with h | h
+  · rw [abs_of_nonneg (sub_nonneg.mpr h)]; exact key v u h
+  · rw [abs_sub_comm, abs_sub_comm u v, abs_of_nonneg (sub_nonneg.mpr h)]; exact key u v h
+
+/-- If `|E'| ≤ C E`, `E ≥ 0` and `E` vanishes at one moment, it vanishes at every moment. -/
+theorem zero_of_abs_deriv_le {E E' : ℝ → ℝ} {C T0 t0 : ℝ} (hE : ∀ t, T0 < t → HasDerivAt E (E' t) t)
+    (hle : ∀ t, T0 < t → |E' t| ≤ C * E t) (hnn : ∀ t, 0 ≤ E t) (ht0 : T0 < t0) (h0 : E t0 = 0) :
+    ∀ t, T0 < t → E t = 0 := by
+  have hg : ∀ t, T0 < t → HasDerivAt (fun s => E s * Real.exp (-C * s))
+      (Real.exp (-C * t) * (E' t - C * E t)) t := by
+    intro t ht
+    have h2 : HasDerivAt (fun s => Real.exp (-C * s)) (Real.exp (-C * t) * (-C)) t :=
+      (hasDerivAt_const_mul (-C)).exp
+    exact ((hE t ht).mul h2).congr_deriv (by ring)
+  have hk : ∀ t, T0 < t → HasDerivAt (fun s => E s * Real.exp (C * s))
+      (Real.exp (C * t) * (E' t + C * E t)) t := by
+    intro t ht
+    have h2 : HasDerivAt (fun s => Real.exp (C * s)) (Real.exp (C * t) * C) t :=
+      (hasDerivAt_const_mul C).exp
+    exact ((hE t ht).mul h2).congr_deriv (by ring)
+  intro t ht
+  rcases le_total t0 t with hle' | hle'
+  · -- forward
+    have hmono : AntitoneOn (fun s => E s * Real.exp (-C * s)) (Ici t0) := by
+      apply antitoneOn_of_deriv_nonpos (convex_Ici t0)
+      · exact fun u hu => (hg u (lt_of_lt_of_le ht0 hu)).continuousAt.continuousWithinAt
+      · exact fun u hu =>
+          (hg u (lt_of_lt_of_le ht0 (interior_subset hu))).differentiableAt.differentiableWithinAt
+      · intro u hu
+        rw [interior_Ici] at hu
+        have huT : T0 < u := lt_trans ht0 hu
+        rw [(hg u huT).deriv]
+        have := (abs_le.mp (hle u huT)).2
+        exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by linarith)
+    have h : E t * Real.exp (-C * t) ≤ E t0 * Real.exp (-C * t0) :=
+      hmono (mem_Ici.mpr le_rfl) (mem_Ici.mpr hle') hle'
+    rw [h0, zero_mul] at h
+    have hpos : 0 < Real.exp (-C * t) := Real.exp_pos _
+    have : E t ≤ 0 := by
+      by_contra hc
+      have := mul_pos (not_le.mp hc) hpos
+      linarith
+    linarith [hnn t]
+  · -- backward
+    have hmono : MonotoneOn (fun s => E s * Real.exp (C * s)) (Icc t t0) := by
+      apply monotoneOn_of_deriv_nonneg (convex_Icc t t0)
+      · exact fun u hu => (hk u (lt_of_lt_of_le ht hu.1)).continuousAt.continuousWithinAt
+      · exact fun u hu =>
+          (hk u (lt_of_lt_of_le ht (interior_subset hu).1)).differentiableAt.differentiableWithinAt
+      · intro u hu
+        have huT : T0 < u := lt_of_lt_of_le ht (interior_subset hu).1
+        rw [(hk u huT).deriv]
+        have := (abs_le.mp (hle u huT)).1
+        exact mul_nonneg (Real.exp_pos _).le (by linarith)
+    have h : E t * Real.exp (C * t) ≤ E t0 * Real.exp (C * t0) :=
+      hmono (left_mem_Icc.mpr hle') (right_mem_Icc.mpr hle') hle'
+    rw [h0, zero_mul] at h
+    have hpos : 0 < Real.exp (C * t) := Real.exp_pos _
+    have : E t ≤ 0 := by
+      by_contra hc
+      have := mul_pos (not_le.mp hc) hpos
+      linarith
+    linarith [hnn t]
+
+section Unique
+
+variable {a bI bF β βF κ γ T0 : ℝ} {x₁ z₁ y₁ x₂ z₂ y₂ : ℝ → ℝ}
+
+set_option maxHeartbeats 1000000 in
+/-- **Solutions are unique.** Two solutions of the chase equations that agree at one moment agree at every
+moment, earlier and later. -/
+theorem solution_unique (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hβF : 0 < βF)
+    (hκ : 0 < κ) (hγ : 0 < γ)
+    (h₁ : IsSolution a bI bF β βF κ γ T0 x₁ z₁ y₁) (h₂ : IsSolution a bI bF β βF κ γ T0 x₂ z₂ y₂)
+    {t0 : ℝ} (ht0 : T0 < t0) (hx0 : x₁ t0 = x₂ t0) (hz0 : z₁ t0 = z₂ t0) (hy0 : y₁ t0 = y₂ t0) :
+    ∀ t, T0 < t → x₁ t = x₂ t ∧ z₁ t = z₂ t ∧ y₁ t = y₂ t := by
+  set C : ℝ := 2 * (bI * β * κ) + bI * β * γ + 2 * bI + 3 * a + bF * βF + 2 * bF with hC
+  have hEd : ∀ t, T0 < t → HasDerivAt
+      (fun s => (x₁ s - x₂ s) * (x₁ s - x₂ s) + (z₁ s - z₂ s) * (z₁ s - z₂ s)
+        + (y₁ s - y₂ s) * (y₁ s - y₂ s))
+      (2 * (x₁ t - x₂ t) * (bI * ((Real.tanh (β * (κ * x₁ t - γ * y₁ t))
+            - Real.tanh (β * (κ * x₂ t - γ * y₂ t))) - (x₁ t - x₂ t)))
+        + 2 * (z₁ t - z₂ t) * (a * ((x₁ t - x₂ t) - (z₁ t - z₂ t)))
+        + 2 * (y₁ t - y₂ t) * (bF * ((Real.tanh (βF * z₁ t) - Real.tanh (βF * z₂ t))
+            - (y₁ t - y₂ t)))) t := by
+    intro t ht
+    have dx := (h₁.hx t ht).fun_sub (h₂.hx t ht)
+    have dz := (h₁.hz t ht).fun_sub (h₂.hz t ht)
+    have dy := (h₁.hy t ht).fun_sub (h₂.hy t ht)
+    exact (((dx.mul dx).add (dz.mul dz)).add (dy.mul dy)).congr_deriv (by ring)
+  have hbound : ∀ t, T0 < t →
+      |2 * (x₁ t - x₂ t) * (bI * ((Real.tanh (β * (κ * x₁ t - γ * y₁ t))
+            - Real.tanh (β * (κ * x₂ t - γ * y₂ t))) - (x₁ t - x₂ t)))
+        + 2 * (z₁ t - z₂ t) * (a * ((x₁ t - x₂ t) - (z₁ t - z₂ t)))
+        + 2 * (y₁ t - y₂ t) * (bF * ((Real.tanh (βF * z₁ t) - Real.tanh (βF * z₂ t))
+            - (y₁ t - y₂ t)))|
+      ≤ C * ((x₁ t - x₂ t) * (x₁ t - x₂ t) + (z₁ t - z₂ t) * (z₁ t - z₂ t)
+        + (y₁ t - y₂ t) * (y₁ t - y₂ t)) := by
+    intro t _
+    set X := x₁ t - x₂ t
+    set Z := z₁ t - z₂ t
+    set Y := y₁ t - y₂ t
+    set S := Real.tanh (β * (κ * x₁ t - γ * y₁ t)) - Real.tanh (β * (κ * x₂ t - γ * y₂ t))
+    set W := Real.tanh (βF * z₁ t) - Real.tanh (βF * z₂ t)
+    have hS : |S| ≤ β * (κ * |X| + γ * |Y|) := by
+      have h1 := tanh_lipschitz (β * (κ * x₁ t - γ * y₁ t)) (β * (κ * x₂ t - γ * y₂ t))
+      have e : β * (κ * x₁ t - γ * y₁ t) - β * (κ * x₂ t - γ * y₂ t) = β * (κ * X - γ * Y) := by ring
+      rw [e, abs_mul, abs_of_pos hβ] at h1
+      have h2 : |κ * X - γ * Y| ≤ κ * |X| + γ * |Y| := by
+        calc |κ * X - γ * Y| ≤ |κ * X| + |γ * Y| := abs_sub _ _
+          _ = κ * |X| + γ * |Y| := by rw [abs_mul, abs_mul, abs_of_pos hκ, abs_of_pos hγ]
+      exact le_trans h1 (mul_le_mul_of_nonneg_left h2 hβ.le)
+    have hW : |W| ≤ βF * |Z| := by
+      have h1 := tanh_lipschitz (βF * z₁ t) (βF * z₂ t)
+      have e : βF * z₁ t - βF * z₂ t = βF * Z := by ring
+      rw [e, abs_mul, abs_of_pos hβF] at h1
+      exact h1
+    have p1 : |X * S| ≤ |X| * (β * (κ * |X| + γ * |Y|)) := by
+      rw [abs_mul]; exact mul_le_mul_of_nonneg_left hS (abs_nonneg _)
+    have p2 : |Y * W| ≤ |Y| * (βF * |Z|) := by
+      rw [abs_mul]; exact mul_le_mul_of_nonneg_left hW (abs_nonneg _)
+    have sx : |X| * |X| = X * X := abs_mul_abs_self X
+    have sy : |Y| * |Y| = Y * Y := abs_mul_abs_self Y
+    have sz : |Z| * |Z| = Z * Z := abs_mul_abs_self Z
+    have q1 : 2 * (|X| * |Y|) ≤ X * X + Y * Y := by
+      have h := sq_nonneg (|X| - |Y|)
+      have e : (|X| - |Y|) ^ 2 = |X| * |X| - 2 * (|X| * |Y|) + |Y| * |Y| := by ring
+      rw [e, sx, sy] at h; linarith
+    have q2 : 2 * (|Y| * |Z|) ≤ Y * Y + Z * Z := by
+      have h := sq_nonneg (|Y| - |Z|)
+      have e : (|Y| - |Z|) ^ 2 = |Y| * |Y| - 2 * (|Y| * |Z|) + |Z| * |Z| := by ring
+      rw [e, sy, sz] at h; linarith
+    have q3 : 2 * (Z * X) ≤ Z * Z + X * X := by
+      have h := sq_nonneg (Z - X)
+      have e : (Z - X) ^ 2 = Z * Z - 2 * (Z * X) + X * X := by ring
+      rw [e] at h; linarith
+    have q3' : -(2 * (Z * X)) ≤ Z * Z + X * X := by
+      have h := sq_nonneg (Z + X)
+      have e : (Z + X) ^ 2 = Z * Z + 2 * (Z * X) + X * X := by ring
+      rw [e] at h; linarith
+    have hXX := mul_self_nonneg X
+    have hYY := mul_self_nonneg Y
+    have hZZ := mul_self_nonneg Z
+    -- |2 bI X S| ≤ 2 (bI β κ) X² + (bI β γ)(X² + Y²)
+    have r1 : 2 * bI * |X * S| ≤ 2 * (bI * β * κ) * (X * X) + (bI * β * γ) * (X * X + Y * Y) := by
+      have e2 : |X| * (β * (κ * |X| + γ * |Y|)) = β * κ * (|X| * |X|) + β * γ * (|X| * |Y|) := by ring
+      rw [e2, sx] at p1
+      have h3 : 2 * bI * |X * S| ≤ 2 * bI * (β * κ * (X * X) + β * γ * (|X| * |Y|)) :=
+        mul_le_mul_of_nonneg_left p1 (by positivity)
+      have h4 : (bI * β * γ) * (2 * (|X| * |Y|)) ≤ (bI * β * γ) * (X * X + Y * Y) :=
+        mul_le_mul_of_nonneg_left q1 (by positivity)
+      have e3 : (bI * β * γ) * (2 * (|X| * |Y|)) = 2 * bI * (β * γ * (|X| * |Y|)) := by ring
+      have e4 : 2 * bI * (β * κ * (X * X) + β * γ * (|X| * |Y|))
+          = 2 * (bI * β * κ) * (X * X) + 2 * bI * (β * γ * (|X| * |Y|)) := by ring
+      linarith
+    have r3 : 2 * bF * |Y * W| ≤ (bF * βF) * (Y * Y + Z * Z) := by
+      have h3 : 2 * bF * |Y * W| ≤ 2 * bF * (|Y| * (βF * |Z|)) :=
+        mul_le_mul_of_nonneg_left p2 (by positivity)
+      have h4 : (bF * βF) * (2 * (|Y| * |Z|)) ≤ (bF * βF) * (Y * Y + Z * Z) :=
+        mul_le_mul_of_nonneg_left q2 (by positivity)
+      have e3 : (bF * βF) * (2 * (|Y| * |Z|)) = 2 * bF * (|Y| * (βF * |Z|)) := by ring
+      linarith
+    have r2 : a * (2 * (Z * X)) ≤ a * (Z * Z + X * X) := mul_le_mul_of_nonneg_left q3 ha.le
+    have r2' : a * (-(2 * (Z * X))) ≤ a * (Z * Z + X * X) := mul_le_mul_of_nonneg_left q3' ha.le
+    have hXS1 := le_abs_self (X * S)
+    have hXS2 := neg_abs_le (X * S)
+    have hYW1 := le_abs_self (Y * W)
+    have hYW2 := neg_abs_le (Y * W)
+    have m1 : 2 * bI * (X * S) ≤ 2 * bI * |X * S| := mul_le_mul_of_nonneg_left hXS1 (by positivity)
+    have m1' : 2 * bI * (-|X * S|) ≤ 2 * bI * (X * S) := mul_le_mul_of_nonneg_left hXS2 (by positivity)
+    have m3 : 2 * bF * (Y * W) ≤ 2 * bF * |Y * W| := mul_le_mul_of_nonneg_left hYW1 (by positivity)
+    have m3' : 2 * bF * (-|Y * W|) ≤ 2 * bF * (Y * W) := mul_le_mul_of_nonneg_left hYW2 (by positivity)
+    have eD : 2 * X * (bI * (S - X)) + 2 * Z * (a * (X - Z)) + 2 * Y * (bF * (W - Y))
+        = 2 * bI * (X * S) - 2 * bI * (X * X) + a * (2 * (Z * X)) - 2 * a * (Z * Z)
+          + 2 * bF * (Y * W) - 2 * bF * (Y * Y) := by ring
+    have eC : C * (X * X + Z * Z + Y * Y)
+        = 2 * (bI * β * κ) * (X * X) + (bI * β * γ) * (X * X + Y * Y) + 2 * bI * (X * X)
+          + a * (Z * Z + X * X) + 2 * a * (Z * Z) + (bF * βF) * (Y * Y + Z * Z) + 2 * bF * (Y * Y)
+          + (2 * (bI * β * κ) * (Z * Z + Y * Y) + (bI * β * γ) * (Z * Z) + 2 * bI * (Z * Z + Y * Y)
+            + a * (2 * (X * X) + 3 * (Y * Y)) + (bF * βF) * (X * X) + 2 * bF * (X * X + Z * Z)) := by
+      rw [hC]; ring
+    have hrest : 0 ≤ 2 * (bI * β * κ) * (Z * Z + Y * Y) + (bI * β * γ) * (Z * Z)
+        + 2 * bI * (Z * Z + Y * Y) + a * (2 * (X * X) + 3 * (Y * Y)) + (bF * βF) * (X * X)
+        + 2 * bF * (X * X + Z * Z) := by positivity
+    have n1 : 0 ≤ bI * (X * X) := mul_nonneg hbI.le hXX
+    have n2 : 0 ≤ a * (Z * Z) := mul_nonneg ha.le hZZ
+    have n3 : 0 ≤ bF * (Y * Y) := mul_nonneg hbF.le hYY
+    have n4 : 0 ≤ a * (X * X) := mul_nonneg ha.le hXX
+    rw [eD, eC, abs_le]
+    constructor <;> linarith
+  have hEnn : ∀ t, 0 ≤ (x₁ t - x₂ t) * (x₁ t - x₂ t) + (z₁ t - z₂ t) * (z₁ t - z₂ t)
+      + (y₁ t - y₂ t) * (y₁ t - y₂ t) := fun t => by
+    linarith [mul_self_nonneg (x₁ t - x₂ t), mul_self_nonneg (z₁ t - z₂ t),
+      mul_self_nonneg (y₁ t - y₂ t)]
+  have h00 : (x₁ t0 - x₂ t0) * (x₁ t0 - x₂ t0) + (z₁ t0 - z₂ t0) * (z₁ t0 - z₂ t0)
+      + (y₁ t0 - y₂ t0) * (y₁ t0 - y₂ t0) = 0 := by
+    rw [hx0, hz0, hy0]; ring
+  have hzero := zero_of_abs_deriv_le hEd hbound hEnn ht0 h00
+  intro t ht
+  have hEt : (x₁ t - x₂ t) * (x₁ t - x₂ t) + (z₁ t - z₂ t) * (z₁ t - z₂ t)
+      + (y₁ t - y₂ t) * (y₁ t - y₂ t) = 0 := hzero t ht
+  have hxx := mul_self_nonneg (x₁ t - x₂ t)
+  have hzz := mul_self_nonneg (z₁ t - z₂ t)
+  have hyy := mul_self_nonneg (y₁ t - y₂ t)
+  have ex : x₁ t - x₂ t = 0 := mul_self_eq_zero.mp (by linarith)
+  have ez : z₁ t - z₂ t = 0 := mul_self_eq_zero.mp (by linarith)
+  have ey : y₁ t - y₂ t = 0 := mul_self_eq_zero.mp (by linarith)
+  exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- The resting point is a solution. -/
+theorem rest_isSolution (a bI bF β βF κ γ T0 : ℝ) :
+    IsSolution a bI bF β βF κ γ T0 (fun _ => 0) (fun _ => 0) (fun _ => 0) where
+  hx := fun t _ => (hasDerivAt_const t (0 : ℝ)).congr_deriv (by simp)
+  hz := fun t _ => (hasDerivAt_const t (0 : ℝ)).congr_deriv (by simp)
+  hy := fun t _ => (hasDerivAt_const t (0 : ℝ)).congr_deriv (by simp)
+
+/-- **The resting point is not reached in finite time.** A solution that is at the resting point at one
+moment is there at every moment. -/
+theorem rest_not_reached (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hβF : 0 < βF)
+    (hκ : 0 < κ) (hγ : 0 < γ) (h₁ : IsSolution a bI bF β βF κ γ T0 x₁ z₁ y₁)
+    {t0 : ℝ} (ht0 : T0 < t0) (hx0 : x₁ t0 = 0) (hz0 : z₁ t0 = 0) (hy0 : y₁ t0 = 0) :
+    ∀ t, T0 < t → x₁ t = 0 ∧ z₁ t = 0 ∧ y₁ t = 0 :=
+  solution_unique ha hbI hbF hβ hβF hκ hγ h₁ (rest_isSolution a bI bF β βF κ γ T0) ht0 hx0 hz0 hy0
+
+end Unique
 
 end Crowding.Conditions
