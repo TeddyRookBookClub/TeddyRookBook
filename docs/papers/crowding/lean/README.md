@@ -1,6 +1,6 @@
 # Lean check of "Crowding Out the Good"
 
-Eight files state and prove, in Lean 4 with Mathlib, parts of the paper.
+Nine files state and prove, in Lean 4 with Mathlib, parts of the paper.
 Lean accepts a proof only if every step follows from the definitions, so these parts do not depend on anyone's arithmetic.
 
 | File | What it proves | Theorems |
@@ -9,12 +9,13 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `Plateau.lean` | Every path leads to the plateau (Proposition 1), and the ceiling of Proposition 3, from the equations of motion | 18 |
 | `Dynamics.lean` | The gain rule (Theorem 6 (i)) from the equations of motion | 12 |
 | `Stability.lean` | The stability rules for two and three equations (Routh-Hurwitz), and Propositions 2, 7 (three and four stages), 8 (first part), 9 and 13 as statements about roots | 32 |
+| `Stages.lean` | Hands as well as age (Proposition 7) for any number of stages, as a statement about roots | 6 |
 | `Delay.lean` | Old news (Proposition 5) at the level of the characteristic equation | 5 |
 | `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion | 16 |
 | `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the six octants that solutions never leave, the order of moves, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 61 |
 | `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement; and that statement's conditions, checked | 4 |
 
-That is 181 theorems, 169 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each of the first seven files can be checked alone.
+That is 187 theorems, 175 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each file except the last can be checked alone.
 
 ## `Crowding.lean`: the algebra
 
@@ -67,6 +68,16 @@ For a real cubic `λ³ + c2 λ² + c1 λ + c0`:
 - `mix_charpoly_det`, `mix_constant_term`, `mix_stable_roots`, `mix_unstable_roots`: the same for the even mix (Proposition 13), including its second half under the paper's exact condition (`A ≥ a bF / (a + bF)`, or `γ > γ_mix`).
 - `three_stages_poly`, `three_stages_stable_iff`, `four_stages_stable_iff`: Proposition 7 for three and four equal stages. The roots of `(λ + b)ⁿ + G bⁿ` all have negative real part if and only if `G < 8` (n = 3) or `G < 4` (n = 4).
 - `quad_roots_left_iff`, `quad_nonreal_iff`, `plateau_charpoly`, `plateau_roots_left`, `plateau_rings_iff`: the same test for two equations, and Proposition 2: at the plateau the roots are not real exactly when `(a - b)² < 4 a b G`.
+
+## `Stages.lean`: any number of stages
+
+With `n` equal first-order lags in the loop the characteristic polynomial is `(λ + b)ⁿ + G bⁿ`. Write `G = gⁿ` with `g > 0`.
+
+- `stages_stable_iff`: **every root has negative real part if and only if `g cos(π / n) < 1`**, that is, `G < secⁿ(π / n)` when `n ≥ 3`. This is Proposition 7 for every `n`, at the level of roots.
+- `stages_root`, `stages_root_re`: the root nearest the right half-plane, `b g e^{iπ/n} - b`, and its real part.
+- `re_le_of_pow_eq`: any `w` with `wⁿ = -(g b)ⁿ` has real part at most `g b cos(π / n)`.
+- `stages_one_two_always_stable`: with one or two stages no gain destabilizes the plateau.
+- `stages_unstable_of_gain_gt_one`: **for every `G > 1` there is a number of stages for which some root has zero or positive real part.** Together with `delay_roots_left` and `gain_rule_dynamics` this is the sharpness of the gain threshold: below one nothing destabilizes the plateau, above one enough hands always do.
 
 ## `Delay.lean`: old news, at the level of the characteristic equation
 
@@ -133,7 +144,7 @@ As far as we know none of the following is in Mathlib, which is why this is a pr
 - The peak formula (Proposition 4), the first part of Proposition 3, the tipping point (Proposition 8) and the venue-time formula (Proposition 16) beyond their algebra.
 - Anything found by simulation: the regime map, the square-root law, the revival rule.
 
-So four of the paper's results are proved from the equations of motion (every path leads to the plateau, the gain rule, the venue-changing step of the chase, and the ceiling), the stability tests for two and three equations are proved with the paper's propositions as statements about roots, old news is treated at the level of its characteristic equation (stable for every delay when the gain is below one, and for every delay below the critical one when it is above), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
+So four of the paper's results are proved from the equations of motion (every path leads to the plateau, the gain rule, the venue-changing step of the chase, and the ceiling), the stability tests for two and three equations are proved with the paper's propositions as statements about roots, the stages rule is proved for every number of stages, old news is treated at the level of its characteristic equation (stable for every delay when the gain is below one, and for every delay below the critical one when it is above), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
 
 ## Running it
 
@@ -142,12 +153,12 @@ This folder is a Lake project pinned to Lean 4.36.0 and Mathlib v4.36.0 (`lean-t
     lake exe cache get
     lake build
 
-The first command fetches Mathlib already compiled; the second checks all eight files. It reports success and no errors when every proof is accepted.
+The first command fetches Mathlib already compiled; the second checks all nine files. It reports success and no errors when every proof is accepted.
 
-Each of the first seven files also stands alone. From any project that depends on Mathlib v4.36.0:
+Every file except `Theorem14.lean` also stands alone. From any project that depends on Mathlib v4.36.0:
 
     lake env lean Plateau.lean
 
 prints nothing when every proof in that file is accepted. `Theorem14.lean` imports `Chase.lean` and `ChaseConditions.lean`, so it needs the project.
 
-All 181 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 187 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
