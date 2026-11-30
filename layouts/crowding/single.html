@@ -17,6 +17,10 @@
     <h2>Abstract</h2>
     {{ range .Params.abstract }}<p>{{ . | markdownify }}</p>{{ end }}
   </section>
+  {{ with .Params.revisions }}<section class="cr-sec">
+    <h2>What changed</h2>
+    <ul class="cr-list">{{ range . }}<li><b>{{ .date }}.</b> {{ .text }}</li>{{ end }}</ul>
+  </section>{{ end }}
   <section class="cr-sec">
     <h2>Contents</h2>
     <ol class="cr-toc">{{ range .Params.contents }}<li><b>{{ .num }}. {{ .title }}.</b> {{ .text }}</li>{{ end }}</ol>

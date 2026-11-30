@@ -20,23 +20,25 @@
 \titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}
+\newtheorem{theorem}[proposition]{Theorem}
 \newtheorem{corollary}[proposition]{Corollary}
 \theoremstyle{definition}
 \newtheorem{observation}[proposition]{Observation}
 \theoremstyle{remark}
 \newtheorem{remark}[proposition]{Remark}
 \crefname{observation}{Observation}{Observations}
+\crefname{theorem}{Theorem}{Theorems}
 \newcommand{\nr}{$^{\dagger}$}
 \setlength{\parskip}{0.35em}
 \setlist{itemsep=0.15em,topsep=0.3em}
 \renewcommand{\arraystretch}{1.15}
 \title{\color{racing}\textbf{Crowding Out the Good}\\[0.3em]\Large Toward a Unified Theory of Self-Defeating Popularity}
 \author{Teddy Rook}
-\date{Working paper, 2026-11-29}
+\date{Working paper, 2026-11-29; revised 2026-11-30}
 \begin{document}
 \maketitle
 \begin{abstract}
-\noindent Good things attract crowds, and crowds spoil them. Lounges fill, fast lanes slow, unknown callers become suspect, and each new social platform is abandoned by the people who made it attractive. Each of these has a formal model in its own field: congestion games, cobweb cycles, the market for lemons, fashion cycles. This paper proposes a classification that says which fate a good thing meets. Two questions decide it. Does the crowd do its damage through its \emph{size} or through its \emph{make-up}? And is there a modifier: stale information in the first case, a substitute venue in the second? The four answers give four fates: a plateau barely better than the alternative, a permanent cycle, an irreversible collapse, and an endless chase. We set out a small model for each, prove the thresholds that separate them, and check every number by simulation. Five results may be new and are listed with the checks they still need. Among them: old news alone never causes cycles, because the feedback gain must first exceed one; and news that passes through more hands destabilizes at a lower gain. The model is a first sketch. It is deterministic, it is not fitted to data, and it has not been peer reviewed.
+\noindent Good things attract crowds, and crowds spoil them. Lounges fill, fast lanes slow, unknown callers become suspect, and each new social platform is abandoned by the people who made it attractive. Each of these has a formal model in its own field: congestion games, cobweb cycles, the market for lemons, fashion cycles. This paper proposes a classification that says which fate a good thing meets. Two questions decide it. Does the crowd do its damage through its \emph{size} or through its \emph{make-up}? And is there a modifier: stale information in the first case, a substitute venue in the second? The four answers give four fates: a plateau barely better than the alternative, a permanent cycle, an irreversible collapse, and an endless chase. We set out a small model for each, prove the thresholds that separate them, and check every number by simulation. Several results may be new and are listed with the checks they still need. If the feedback gain is below one, the crowd settles under every information structure, however old or second-hand the news; above one, some delay always produces a cycle. The peak of a boom has a closed form. In the chase, the speed of the followers decides between three outcomes: slow followers are outrun and the chase never ends, and followers who copy almost at once erase the difference between venues. We prove that the chase is a true cycle and give the time spent in each venue in closed form for sharp switching. The model is a first sketch. It is deterministic, it is not fitted to data, and it has not been peer reviewed.
 \end{abstract}
 
 \section{Introduction}
@@ -159,10 +161,10 @@ is the \emph{feedback gain}: the amount by which one unit of reputation, through
 \begin{proposition}[Plateau]\label{prop:plateau}
 System \eqref{eq:head} has exactly one resting point, with
 \[ Q^{*}=R^{*}=u_0+\frac{q_0-u_0}{1+G},\qquad N^{*}=\frac{d\,(q_0-u_0)}{1+G}, \]
-and it is locally stable for all $a,b,G>0$.
+and every solution with $N(0)\ge 0$ converges to it, for all $a,b,G>0$.
 \end{proposition}
 \begin{proof}
-At rest $R=Q$ and $N=d(Q-u_0)^{+}$. If $Q\le u_0$ then $N=0$ and $Q=q_0>u_0$, a contradiction; so $N=d(Q-u_0)$ and $Q=q_0-G(Q-u_0)$, which gives the formulas. Near the resting point write $r=R-R^{*}$, $n=N-N^{*}$; then $\dot r=-ar-ac\,n$ and $\dot n=bd\,r-bn$. The matrix has trace $-(a+b)<0$ and determinant $ab(1+G)>0$.
+At rest $R=Q$ and $N=d(Q-u_0)^{+}$. If $Q\le u_0$ then $N=0$ and $Q=q_0>u_0$, a contradiction; so $N=d(Q-u_0)$ and $Q=q_0-G(Q-u_0)$, which gives the formulas. Near the resting point write $r=R-R^{*}$, $n=N-N^{*}$; then $\dot r=-ar-ac\,n$ and $\dot n=bd\,r-bn$. The matrix has trace $-(a+b)<0$ and determinant $ab(1+G)>0$, so the resting point is locally stable. For convergence from any start, note first that solutions are bounded: $N\ge0$ is preserved, so $Q\le q_0$, so $R\le\max(R(0),q_0)$, which bounds $N$ above and then $R$ below. The vector field is Lipschitz, and wherever it is differentiable its divergence is $-(a+b)<0$; by Bendixson's criterion (Green's theorem needs no more than this) there is no closed orbit and no loop of orbits through the resting point. By the Poincar\'e--Bendixson theorem every solution tends to the one resting point.
 \end{proof}
 The surplus over the alternative shrinks by the factor $1+G$. With $G=5$, a thing that started $0.80$ above its alternative ends $0.13$ above it. The more responsive the crowd, the closer the good thing is driven to the merely acceptable.
 
@@ -174,12 +176,23 @@ The eigenvalues are complex when the squared trace is less than four times the d
 \end{proof}
 
 \begin{proposition}[Overshoot]\label{prop:over}
-From a fresh start, the crowd rises above its long-run level $N^{*}$ at some time if and only if the system rings or $b\,(1+2G)>a$. In every case $N(t)<(1+G)\,N^{*}$ for all $t$, and the peak approaches $(1+G)N^{*}$ as $b/a\to\infty$.
+From a fresh start, the crowd rises above its long-run level $N^{*}$ at some time if and only if the system rings or $b\,(1+2G)>a$; equivalently, if and only if it rings or $b>a$. In every case $N(t)<(1+G)\,N^{*}$ for all $t$, and the peak approaches $(1+G)N^{*}$ as $b/a\to\infty$.
 \end{proposition}
 \begin{proof}
-While $R>u_0$ the system is linear, and $R$ stays above $u_0$ at least until $N$ first reaches $N^{*}$: as long as $N<N^{*}$ we have $Q>Q^{*}$, so $R$ cannot fall below $Q^{*}>u_0$. In the variables of \cref{prop:plateau} the start is $n(0)=-N^{*}$, $r(0)=q_0-Q^{*}=cN^{*}$, so $\dot n(0)=b(dcN^{*}+N^{*})=bN^{*}(1+G)$. If the eigenvalues are complex, $n$ oscillates about zero and so crosses it. If they are real, $\lambda_2\le\lambda_1<0$, then $n(t)=Ae^{\lambda_1t}+Be^{\lambda_2t}$ with $A+B=-N^{*}<0$, and $n$ becomes positive exactly when the slow mode has $A>0$. Solving, $A=N^{*}\bigl(b(1+G)+\lambda_2\bigr)/(\lambda_1-\lambda_2)$, so the condition is $\lambda_2>-b(1+G)$. With $\lambda_2=-\tfrac12\bigl(a+b+\sqrt{(a-b)^2-4abG}\bigr)$ this reads $\sqrt{(a-b)^2-4abG}<b(1+2G)-a$. It fails if the right side is not positive; if it is positive, squaring gives $b^{2}<b^{2}(1+2G)^{2}$, which always holds. For the ceiling: $Q\le q_0$ always, so $R\le q_0$ always, hence $\dot N\le b\bigl(d(q_0-u_0)-N\bigr)$ and $N(t)<d(q_0-u_0)=(1+G)N^{*}$. When $b\gg a$ the crowd reaches $d(R-u_0)$ while $R$ is still near $q_0$.
+While $R>u_0$ the system is linear, and $R$ stays above $u_0$ at least until $N$ first reaches $N^{*}$: as long as $N<N^{*}$ we have $Q>Q^{*}$, so $R$ cannot fall below $Q^{*}>u_0$. In the variables of \cref{prop:plateau} the start is $n(0)=-N^{*}$, $r(0)=q_0-Q^{*}=cN^{*}$, so $\dot n(0)=b(dcN^{*}+N^{*})=bN^{*}(1+G)$. If the eigenvalues are complex, $n$ oscillates about zero and so crosses it. If they are real, $\lambda_2\le\lambda_1<0$, then $n(t)=Ae^{\lambda_1t}+Be^{\lambda_2t}$ with $A+B=-N^{*}<0$, and $n$ becomes positive exactly when the slow mode has $A>0$. Solving, $A=N^{*}\bigl(b(1+G)+\lambda_2\bigr)/(\lambda_1-\lambda_2)$, so the condition is $\lambda_2>-b(1+G)$. With $\lambda_2=-\tfrac12\bigl(a+b+\sqrt{(a-b)^2-4abG}\bigr)$ this reads $\sqrt{(a-b)^2-4abG}<b(1+2G)-a$. It fails if the right side is not positive; if it is positive, squaring gives $b^{2}<b^{2}(1+2G)^{2}$, which always holds. For the ceiling: $Q\le q_0$ always, so $R\le q_0$ always, hence $\dot N\le b\bigl(d(q_0-u_0)-N\bigr)$ and $N(t)<d(q_0-u_0)=(1+G)N^{*}$. When $b\gg a$ the crowd reaches $d(R-u_0)$ while $R$ is still near $q_0$. For the second form of the rule: if the eigenvalues are real and $b>a$ then $b(1+2G)>a$ at once; if they are real and $a>b$ then $G\le(a-b)^2/(4ab)$, so $b(1+2G)\le b+(a-b)^2/(2a)\le a$.
 \end{proof}
-So a single boom and hangover needs only that entry is not much slower than belief; repeated swings need the stronger condition of \cref{prop:ring}. During the overshoot, true quality can sit \emph{below} the alternative while reputation catches up: with $a=0.5$, $b=1$, $G=2$, $q_0=1$, $u_0=0.2$, the crowd peaks at $0.92$ against a long-run $0.53$, and quality briefly falls to $0.08$ (\cref{fig:fate1}). At $G=2$ and $b/a=10$ the peak is $2.3$ times the long-run crowd.
+So entry faster than belief always gives a boom and a hangover, and slower entry gives one only if the approach rings. The size of the boom has a closed form.
+\begin{proposition}[The peak]\label{prop:peak}
+Write $\sigma=(a+b)/2$ and $\omega^2=ab(1+G)-\sigma^2$. From a fresh start, when the crowd overshoots, its first peak is
+\[ \frac{N_{\max}}{N^{*}}=1+\sqrt{\frac{G\,b}{a}}\;e^{-\sigma t_p}, \]
+reached at time $t_p=\theta/\omega$, where $\theta\in(0,\pi)$ has $\tan\theta=2\omega/(b-a)$, if the system rings ($\omega^2>0$); and at $t_p=\nu^{-1}\operatorname{artanh}\bigl(2\nu/(b-a)\bigr)$ with $\nu^2=-\omega^2$ if it does not. When entry and belief are equally fast ($a=b$),
+\[ \frac{N_{\max}}{N^{*}}=1+\sqrt{G}\;e^{-\pi/(2\sqrt{G})}. \]
+True quality falls below the alternative by the time of that peak if and only if the overshoot $N_{\max}/N^{*}-1$ exceeds $1/G$.
+\end{proposition}
+\begin{proof}
+Up to the first peak $\dot N\ge 0$, so $d(R-u_0)^{+}\ge N>0$ and the system is linear there. With $n=N-N^{*}$ as before, $\ddot n+2\sigma\dot n+ab(1+G)\,n=0$, $n(0)=-N^{*}$, $\dot n(0)=bN^{*}(1+G)$. In the ringing case $n=e^{-\sigma t}(-N^{*}\cos\omega t+C\sin\omega t)$ with $C=N^{*}(b(1+G)-\sigma)/\omega$. Setting $\dot n=0$ and using $\omega^2+\sigma^2=ab(1+G)$ gives $\tan\omega t=2\omega/(b-a)$. At a point where $\dot n=0$ a damped oscillation of amplitude $A$ has $|n|=Ae^{-\sigma t}\omega/\sqrt{\omega^2+\sigma^2}$, and here $A^2=N^{*2}+C^2=N^{*2}\,b^2G(1+G)/\omega^2$, so $n(t_p)=N^{*}\sqrt{Gb/a}\,e^{-\sigma t_p}$. The other case is the same computation with hyperbolic functions. For $a=b$: $\omega=a\sqrt G$, $\theta=\pi/2$. In every case we computed the first peak is also the highest. Finally $Q_{\min}-u_0=(q_0-u_0)-cN_{\max}=(q_0-u_0)\bigl(1-G\,(N_{\max}/N^{*}-1)\bigr)/(1+G)$.
+\end{proof}
+During the overshoot, true quality can sit \emph{below} the alternative while reputation catches up: with $a=0.5$, $b=1$, $G=2$, $q_0=1$, $u_0=0.2$, the formula gives a peak of $1.72$ times the long-run crowd ($0.92$ against $0.53$); the overshoot $0.72$ exceeds $1/G=0.5$, and quality briefly falls to $0.08$ (\cref{fig:fate1}). At $G=2$ and $b/a=10$ the peak is $2.3$ times the long-run crowd.
 
 \subsection{Stale information turns the plateau into a cycle}
 Replace smooth reputation with news that arrives $\tau$ time units late: the crowd responds to what quality was, not to what it is,
@@ -193,7 +206,26 @@ The resting point of \eqref{eq:delay} is the plateau of \cref{prop:plateau}. If 
 \begin{proof}
 Near the resting point $\dot n(t)=-b\,n(t)-bG\,n(t-\tau)$, with characteristic equation $\lambda=-b-bG\,e^{-\lambda\tau}$. At $\tau=0$ the root is $-b(1+G)<0$. Roots can reach the right half-plane only by crossing the imaginary axis; putting $\lambda=i\omega$, $\omega>0$, and separating real and imaginary parts gives $\cos\omega\tau=-1/G$ and $\omega=bG\sin\omega\tau$. The first has no solution if $G<1$. If $G>1$, then $\omega=b\sqrt{G^{2}-1}$ and the smallest delay is $\tau_c$ as stated; at each crossing the roots move to the right. This is the classical stability result for a linear equation with one delay \cite{hayes}. The case $G=1$ gives $\omega=0$, which is not a root.
 \end{proof}
-Beyond $\tau_c$ the swings grow until the floor $N\ge 0$ and the cut-off $(\,\cdot\,)^{+}$ bound them, and a permanent cycle results (\cref{fig:fate2}). At $G=2$ the critical delay is $1.21$ entry times; at $G=5$ it is $0.36$. \emph{When $G\le 1$, no delay of any length produces a cycle.} Staleness is a necessary ingredient of cycles, not a sufficient one.
+Beyond $\tau_c$ the swings grow until the floor $N\ge 0$ and the cut-off $(\,\cdot\,)^{+}$ bound them, and a permanent cycle results (\cref{fig:fate2}). At $G=2$ the critical delay is $1.21$ entry times; at $G=5$ it is $0.36$. \emph{When $G\le 1$, no delay of any length produces a cycle.} Staleness is a necessary ingredient of cycles, not a sufficient one. Equations of this kind, a decay term plus a delayed, decreasing response, are known to have periodic solutions once the resting point is unstable \cite{hadeler,mpsell}.
+
+\Cref{prop:delay} is local, and it treats one kind of old news. For gains below one, much more is true: nothing about how the news travels can matter. Say that reputation $R$ is a \emph{fading-memory average} of quality if, whenever $Q$ is bounded,
+\begin{equation}\label{eq:fading}
+\liminf_{t\to\infty}Q(t)\;\le\;\liminf_{t\to\infty}R(t)\;\le\;\limsup_{t\to\infty}R(t)\;\le\;\limsup_{t\to\infty}Q(t).
+\end{equation}
+This covers $R=Q$; a fixed delay $R(t)=Q(t-\tau)$; a delay $\tau(t)$ that changes over time and stays bounded; any weighted average of the past, $R(t)=\int_0^\infty Q(t-s)\,d\mu(s)$ with $\mu$ a probability measure; smoothing through any number of stages at any speeds; and any chain of these.
+\begin{theorem}[The gain rule]\label{thm:gain}
+Let $\dot N=b\bigl(d\,(R-u_0)^{+}-N\bigr)$, $Q=q_0-cN$, with $N\ge 0$ and a bounded history.
+\begin{enumerate}[label=(\roman*)]
+\item If $G=cd<1$ and $R$ is any fading-memory average of $Q$, then $N(t)\to N^{*}$ and $Q(t)\to Q^{*}$: the crowd settles on the plateau of \cref{prop:plateau}, from every start.
+\item If $G>1$ there is a fading-memory average, a fixed delay longer than $\tau_c$, for which the plateau is unstable.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(ii) is \cref{prop:delay}. For (i), put $\varphi(n)=d\,(q_0-u_0-cn)^{+}$, a decreasing function with $|\varphi(n)-\varphi(n')|\le G\,|n-n'|$. Solutions are bounded: $N\ge0$ gives $Q\le q_0$, so $R$ is bounded above by \eqref{eq:fading}, and then so is $N$. Let $\overline N$ and $\underline N$ be the upper and lower limits of $N$. Since $N$ is an exponentially weighted average of $d(R-u_0)^{+}$, its upper limit is at most that of $d(R-u_0)^{+}$, which by \eqref{eq:fading} is at most $d(q_0-c\underline N-u_0)^{+}=\varphi(\underline N)$. In the same way $\underline N\ge\varphi(\overline N)$. Hence
+\[ \overline N-\underline N\;\le\;\varphi(\underline N)-\varphi(\overline N)\;\le\;G\,(\overline N-\underline N), \]
+and $G<1$ forces $\overline N=\underline N$. The common value satisfies $N=\varphi(N)$, whose only solution is $N^{*}$.
+\end{proof}
+The argument is the small-gain principle of control theory, and it is elementary. Its content here is that $G=1$ is a sharp, universal line: below it no arrangement of reviews, rankings, rumours or reporting lags can make a crowded good cycle, and above it some arrangement always can.
 
 The number of hands the news passes through matters as much as its age. Suppose reputation reaches the crowd through $m$ smoothing stages in a row (experience, word of mouth, rankings), each a first-order lag at rate $b$, the same as entry. The loop then has $n=m+1$ equal lags.
 \begin{proposition}[Hands as well as age]\label{prop:secant}
@@ -204,7 +236,7 @@ Hence one stage ($n=2$) never cycles, two stages ($n=3$) cycle above $G=8$, thre
 \begin{proof}
 The characteristic equation is $(1+\lambda/b)^{n}=-G$, with roots $\lambda_k=b\bigl(-1+G^{1/n}e^{i\pi(2k+1)/n}\bigr)$. The largest real part is $b\bigl(-1+G^{1/n}\cos(\pi/n)\bigr)$, which is negative exactly when $G<\sec^{n}(\pi/n)$. This is the secant condition for cyclic feedback loops \cite{tyson,thron}.
 \end{proof}
-A chain of many quick stages behaves like a pure delay, which is why the bound tends to the threshold $G=1$ of \cref{prop:delay}. Rankings built on reviews built on visits are more destabilizing than any one of them.
+A chain of many quick stages behaves like a pure delay, which is why the bound tends to the threshold $G=1$ of \cref{prop:delay,thm:gain}. Equal speeds are the worst case: with stages of unequal speeds the same inequality still guarantees stability but is no longer necessary \cite{tyson,thron,arcak}. Rankings built on reviews built on visits are more destabilizing than any one of them.
 
 \subsection{The composition channel}
 Now quality depends on who is present. Wanted users $H$ stay only while trust $R$ is high enough; unwanted users $L$ are drawn by trust and are cheap to add:
@@ -222,23 +254,106 @@ At rest $H=F(R)$, $L=mR$ and $R=Q=F/(F+mR)$, which rearranges to the equation. T
 \end{proof}
 For the example $F$, $m^{*}=1.09$ and trust at the tipping point is $0.42$. Below $m^{*}$ there are two positive solutions: the upper is the working channel, and the lower is a tipping line (\cref{fig:fate3}). At $0.8\,m^{*}$, for instance, they are $R=0.55$ and $R=0.29$.
 
+Whether the working channel is stable depends on one more thing: how quickly the unwanted users respond.
+\begin{proposition}[Slow unwanted users tip the channel early]\label{prop:early}
+At a resting point with trust $R>0$ let $P=(1-R)\,RF'(R)/F(R)$, the gain of the loop in which trust keeps wanted users and wanted users keep trust.
+\begin{enumerate}[label=(\roman*)]
+\item If $P\le 1$ the resting point is stable for all speeds $a,b_H,b_L>0$.
+\item If $1<P<2-R$ it is stable when $b_L$ is large and unstable when $b_L$ is small enough; it loses stability through a pair of complex eigenvalues.
+\item If $P>2-R$ it is unstable for all speeds. $P=2-R$ is the tipping point $m^{*}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+At rest $H=F$, $L=mR$, $H+L=F/R$ and $m=F(1-R)/R^2$. The linearization has characteristic polynomial $\lambda^3+c_2\lambda^2+c_1\lambda+c_0$ with
+\[ c_2=a+b_H+b_L,\qquad c_1=ab_H(1-P)+ab_L(2-R)+b_Hb_L,\qquad c_0=ab_Hb_L\,(2-R-P). \]
+If $P>2-R$ then $c_0<0$ and there is a positive root; $c_0=0$ is the condition $\frac{d}{dR}\bigl[F(1-R)/R^2\bigr]=0$ that defines $m^{*}$. If $P\le 1$ every coefficient is positive and $c_2c_1\ge b_H\cdot ab_L(2-R)+b_L\cdot ab_H(1-P)+ab_L^2(2-R)>ab_Hb_L(2-R-P)=c_0$, so the Routh--Hurwitz conditions hold. If $1<P<2-R$ then $c_0>0$ but $c_1\to ab_H(1-P)<0$ as $b_L\to0$, so stability fails for small $b_L$, and since $c_0>0$ no root passes through zero: a complex pair crosses the axis. For large $b_L$, $c_2c_1-c_0$ grows like $b_L^2\bigl(a(2-R)+b_H\bigr)>0$.
+\end{proof}
+For the example $F$ the line $P=1$ is $R=\tfrac12$ exactly, at a pressure of $0.915\,m^{*}$. With $a=b_H=1$ the working channel is stable all the way to $m^{*}$ when $b_L\ge 0.3$, loses stability at $0.971\,m^{*}$ when $b_L=0.1$, and at $0.915\,m^{*}$ in the limit of very slow unwanted users. In simulation the channel then swings and collapses; we found no lasting oscillation. Sluggish spammers, who keep arriving on the strength of trust that has already begun to fall, bring the collapse forward.
+
 \begin{observation}[The dead channel]\label{obs:dead}
 For every $m>0$ the state $R=0$ (nobody trusts the channel, the wanted users have gone) attracts nearby states. Near it $H\approx F(R)$ is of order $R^{k}$ while $L\approx mR$, so $Q\approx F(R)/(mR)$ is far smaller than $R$ and trust keeps falling. Above $m^{*}$ it is the only resting state. Once there, lowering the pressure to any positive level does not bring the channel back: in simulation, pressure raised to $1.6\,m^{*}$ and then cut to $0.05\,m^{*}$ leaves trust at zero, although the same low pressure without the episode supports trust above $0.9$.
 \end{observation}
-\begin{remark}
-The statement needs $m>0$. With unwanted entry cut to exactly zero the model is degenerate at $R=0$, where $Q$ is the ratio of two vanishing numbers: the channel revives if the last unwanted users leave faster than the last wanted ones, and stays dead otherwise. In the simulations of \cref{sec:repro}, zero pressure revives trust when $b_L=b_H$ and does not when $b_L=0.2\,b_H$. Since real pressure is never exactly zero, we read the collapse as irreversible in practice, but the model does not prove it for the limiting case.
-\end{remark}
+The statement needs $m>0$. With unwanted entry cut to exactly zero the model is degenerate at $R=0$, where $Q$ is the ratio of two vanishing numbers, and the outcome is a race.
+\begin{observation}[The revival rule at zero pressure]\label{obs:revive}
+After a collapse, with $m=0$ and $F(R)\approx(R/h)^{k}$ for small $R$, the channel revives if
+\[ \frac{b_L}{k-1}>\min(a,\;b_H-b_L) \]
+and stays dead if the inequality is reversed. When trust adjusts quickly this reads $b_L>(1-1/k)\,b_H$: unwanted users must leave almost as fast as wanted ones did.
+\end{observation}
+The reason is a comparison of rates. With $m=0$ the unwanted users decay as $L=L_0e^{-b_Lt}$. For a given $L$ the tipping line, the trust above which the channel recovers, solves $F(R)(1-R)=RL$, so it is $R_{\rm tip}\approx(h^{k}L)^{1/(k-1)}$ and falls at rate $b_L/(k-1)$. Trust below the line follows $Q\approx H/L$, which falls at rate $b_H-b_L$, but cannot fall faster than $a$. The channel revives when the line falls faster than trust does. This is an argument, not a complete proof; integrating the equations in logarithms (the quantities fall below $10^{-300}$) agrees with it in every one of 120 cases tried, with $k=3,4,6$. Since real pressure is never exactly zero, we read the collapse as irreversible in practice.
 
 \subsection{A substitute venue turns collapse into a chase}
 Give the wanted users somewhere else to go. There are two venues, A and B. Let $x\in[-1,1]$ say where the insiders are ($+1$: all in A; $-1$: all in B), $y\in[-1,1]$ the same for the followers, and $z$ the followers' belief about $x$, which lags the truth:
 \begin{equation}\label{eq:chase}
 \dot x=b_I\bigl(\tanh\beta(\kappa x-\gamma y)-x\bigr),\qquad \dot z=a\,(x-z),\qquad \dot y=b_F\bigl(\tanh(\beta_F z)-y\bigr).
 \end{equation}
-Insiders are drawn to their own kind with strength $\kappa$ and repelled by followers with strength $\gamma$; followers go where they believe insiders are, and move more slowly ($b_F<b_I$).
-\begin{observation}[The chase]\label{obs:chase}
-If aversion is weak, both groups settle in one venue. If it is strong, no venue can hold both: insiders fill a venue, followers arrive, insiders flee to the other, and the pattern repeats without end. With $\kappa=1$, $\beta=\beta_F=3$, $a=b_F=0.3$, $b_I=1$, the chase begins at $\gamma\approx 0.44$. At $\gamma=1$ insiders stay in a venue for $9.1$ time units, and $86\%$ of followers are in that venue at the moment the insiders leave it.
+Insiders are drawn to their own kind with strength $\kappa$ and repelled by followers with strength $\gamma$; followers go where they believe insiders are. All parameters are positive, and $\beta\kappa>1$: left alone, insiders would gather in one venue. The equations are our own; richer models of the same idea are \cite{cowan,caulkins,bakshi}. Numerical examples use $\kappa=1$, $\beta=\beta_F=3$, $b_I=1$ and, unless said otherwise, $a=b_F=0.3$.
+
+Three long-run outcomes are possible, and the first task is to say when each occurs: both groups \emph{settle} in one venue; an endless \emph{chase}; or an \emph{even mix}, with each group split equally and no venue belonging to anyone.
+
+\begin{proposition}[Settled states]\label{prop:rest}
+The resting points of \eqref{eq:chase} are the even mix $x=z=y=0$ and the points $(x,x,\tanh\beta_Fx)$ with $x\ne0$ and
+\[ \gamma=\Gamma(x):=\frac{\kappa x-\beta^{-1}\operatorname{artanh}x}{\tanh\beta_Fx}. \]
+$\Gamma$ is even, $\Gamma(x)\to\gamma_0:=(\beta\kappa-1)/(\beta\beta_F)$ as $x\to0$, and $\Gamma(x)\to-\infty$ as $|x|\to1$. Put $\gamma^{*}=\sup_{0<x<1}\Gamma(x)\ge\gamma_0$. For $\gamma>\gamma^{*}$ the even mix is the only resting point; if $\beta_F^{2}(\beta\kappa-1)>1$ then $\gamma^{*}>\gamma_0$ and settled states exist exactly for $\gamma\le\gamma^{*}$.
+\end{proposition}
+\begin{proof}
+At rest $z=x$ and $y=\tanh\beta_Fx$, and $x=\tanh\beta(\kappa x-\gamma y)$ is $\operatorname{artanh}x=\beta(\kappa x-\gamma\tanh\beta_Fx)$. Expanding at $0$, $\Gamma(x)=\gamma_0\bigl[1+\tfrac13x^2\bigl(\beta_F^2-(\beta\kappa-1)^{-1}\bigr)+\dots\bigr]$, so $\Gamma$ rises from $\gamma_0$ when $\beta_F^{2}(\beta\kappa-1)>1$, and its supremum is then attained inside $(0,1)$. By continuity every value up to $\gamma^{*}$ is taken.
+\end{proof}
+For the example values $\gamma_0=2/9$ and $\gamma^{*}=0.44112$, reached at $x^{*}=0.8077$ (insiders split $90$ to $10$). There $\Gamma$ has a single hump, so there is one pair of settled states (in A or in B) for $\gamma<\gamma_0$, two pairs for $\gamma_0\le\gamma<\gamma^{*}$, and none beyond. \emph{The threshold $\gamma^{*}$ does not depend on any of the speeds $a$, $b_F$, $b_I$.}
+
+\begin{proposition}[The even mix]\label{prop:mix}
+Let $A=b_I(\beta\kappa-1)$ be the rate at which insiders, alone, would leave the even mix. The even mix is stable if and only if
+\[ A<\frac{ab_F}{a+b_F}\qquad\text{and}\qquad \gamma_0<\gamma<\gamma_{\rm mix}:=\gamma_0+\frac{(a+b_F-A)\bigl(ab_F-A(a+b_F)\bigr)}{ab_F\,b_I\beta\beta_F}. \]
+If $\gamma>\gamma_0$ and either $A\ge ab_F/(a+b_F)$ or $\gamma>\gamma_{\rm mix}$, the linearization at the even mix has one real eigenvalue below $-\max(a,b_F)$ and two eigenvalues with positive real part.
+\end{proposition}
+\begin{proof}
+The characteristic polynomial is $p(\lambda)=(\lambda-A)(\lambda+a)(\lambda+b_F)+K$ with $K=ab_Fb_I\beta\beta_F\gamma$, that is $\lambda^3+c_2\lambda^2+c_1\lambda+c_0$ with $c_2=a+b_F-A$, $c_1=ab_F-A(a+b_F)$ and $c_0=ab_Fb_I\beta\beta_F(\gamma-\gamma_0)$. The Routh--Hurwitz conditions $c_2>0$, $c_0>0$, $c_2c_1>c_0$ are the stated ones: $c_2c_1>c_0>0$ needs $c_1>0$, which is $A<ab_F/(a+b_F)$ and implies $c_2>0$. For the second claim, $p(-a)=p(-b_F)=K>0$ and $p(\lambda)\to-\infty$ as $\lambda\to-\infty$, so there is a real root $\lambda_1<-\max(a,b_F)$. The other two roots have product $-c_0/\lambda_1>0$, so they are a conjugate pair or two reals of one sign. They are not on the imaginary axis: zero is excluded by $c_0>0$, and $\pm i\omega$ would need $c_1=\omega^2>0$ and $c_0=c_2c_1$, that is $\gamma=\gamma_{\rm mix}$. They do not both have negative real part, since Routh--Hurwitz fails. So both have positive real part.
+\end{proof}
+The first condition says that followers must be fast: their two lags together, $1/a+1/b_F$, must be shorter than $1/A$. Slow followers can never hold the insiders in an even mix; fast ones can, unless the aversion is strong enough ($\gamma>\gamma_{\rm mix}$) to set the mix swinging. With $a=b_F=r$ in the example, a stable mix needs $r>4$, and $\gamma_{\rm mix}=0.40$, $0.79$, $1.42$, $3.60$ for $r=5$, $7$, $10$, $20$.
+
+\begin{theorem}[The chase]\label{thm:chase}
+Suppose $\gamma>\gamma^{*}$, so that no settled state exists, and that the even mix is unstable in the sense of \cref{prop:mix}. Then:
+\begin{enumerate}[label=(\roman*)]
+\item the even mix is the only resting point, and exactly one curve $W$ of starting points leads to it;
+\item every solution that does not start on $W$ converges to a periodic orbit that is not a point;
+\item on every periodic orbit each of $x$, $z$ and $y$ takes both signs: insiders and followers both change venue, again and again, for ever.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Put $w=-z$. In the variables $(x,w,y)$ the off-diagonal entries of the Jacobian are $\partial\dot x/\partial y<0$, $\partial\dot w/\partial x<0$ and $\partial\dot y/\partial w<0$, with the others zero: the system is competitive and irreducible on $\mathbb R^3$. It is also dissipative, since every solution enters and stays in a neighbourhood of the cube $[-1,1]^3$. For such systems in three dimensions the Poincar\'e--Bendixson theorem holds: a compact limit set that contains no resting point is a periodic orbit \cite{hirsch,smithbook}; system \eqref{eq:chase} is also a monotone cyclic feedback system in the sense of \cite{mps}. We use two sharper results of Smith.
+
+\emph{(A)} \cite[Chapter 3, Theorem 4.2]{smithbook}: if a competitive system in a convex open set $D\subset\mathbb R^3$ has a unique resting point $p$, which is hyperbolic, whose stable manifold is one-dimensional and tangent at $p$ to a vector with all coordinates positive, then every bounded orbit in $D$ that does not start on the stable manifold has a non-trivial periodic orbit as its limit set. Here $p=0$ is unique by \cref{prop:rest}. By \cref{prop:mix} it is hyperbolic with a one-dimensional stable manifold $W$, tangent to the eigenvector $v$ of $\lambda_1$. From the second and third equations, $v_z=a\,v_x/(a+\lambda_1)$ and $v_y=b_F\beta_F\,v_z/(b_F+\lambda_1)$; since $\lambda_1<-\max(a,b_F)$, $v_z$ has the sign opposite to $v_x$ and $v_y$ the same sign as $v_x$. In the variables $(x,w,y)$ all three coordinates of $v$ have one sign. This gives (i) and (ii). (The same route was taken for another cyclic system with one negative loop in \cite{smithhopf}.)
+
+\emph{(B)} \cite{smith86,smithbook}: for a periodic orbit $\Lambda$ of a competitive system in $\mathbb R^3$, call a point \emph{related} to $\Lambda$ if it is coordinatewise $\le$ or $\ge$ some point of $\Lambda$. The points not related to $\Lambda$ form two connected open sets, one bounded and one unbounded, and the closure of the bounded one contains a resting point. Suppose $x\ge0$ along $\Lambda$. Then $x>0$ throughout: at a time with $x=0$ we would have $\dot x=0$, so $y=0$, and $\ddot x=-b_I\beta\gamma\,\dot y=-b_I\beta\gamma\,b_F\tanh(\beta_Fz)<0$, because $z(t)=\int_0^\infty ae^{-as}x(t-s)\,ds>0$; a minimum cannot have $\ddot x<0$. So $x\ge\delta$ and $w=-z\le-\delta$ on $\Lambda$ for some $\delta>0$. No point with $x<\delta$ and $w>-\delta$ is related to $\Lambda$: it is not $\ge$ a point of $\Lambda$ because of its first coordinate, and not $\le$ one because of its second. These points form a connected, unbounded open set containing the origin, so the origin lies in the unbounded set of unrelated points and not in the closure of the bounded one. But the origin is the only resting point: a contradiction. By the symmetry $(x,z,y)\mapsto(-x,-z,-y)$, $x\le0$ along $\Lambda$ is impossible too. Next suppose $z\ge0$ along $\Lambda$. Then $y(t)=\int_0^\infty b_Fe^{-b_Fs}\tanh(\beta_Fz(t-s))\,ds>0$ throughout, and $z>0$ throughout, since at a time with $z=0$ we would have $\dot z=0$, so $x=0$, and $\ddot z=a\dot x=ab_I\tanh(-\beta\gamma y)<0$. So $w\le-\delta$ and $y\ge\delta$ on $\Lambda$, the points with $w>-\delta$ and $y<\delta$ are unrelated to $\Lambda$, and the same contradiction follows; so $z$ takes both signs. Finally suppose $y\ge0$ along $\Lambda$. Since $x$ changes sign, at some time $x=0$ and $\dot x=b_I\tanh(-\beta\gamma y)\ge0$, which forces $y=0$ there. That is a minimum of $y$, so $\dot y=0$ and $z=0$: the orbit passes through the resting point, which is absurd. So $y$ takes negative values, and by symmetry positive ones.
+\end{proof}
+We quote (A) and (B) from secondary sources and from memory of the originals, which we did not have at hand; their exact hypotheses should be checked against \cite{smith86,smithbook} before this theorem is relied on. What the theorem leaves open is whether the periodic orbit is unique. In every simulation there was one, symmetric under exchange of the venues.
+
+With the example values and $\gamma=1$, insiders stay in a venue for $9.1$ time units, and $86\%$ of followers are in that venue at the moment the insiders leave it (\cref{fig:fate4}). Read each switch of venue as a move to the next new thing.
+
+\paragraph{The three regimes.} \Cref{fig:fate5} maps the outcome against aversion and follower speed. Its vertical line is $\gamma^{*}$ and its curve is $\gamma_{\rm mix}$, both from the formulas above; the regions were found by simulation from three starting points.
+\begin{itemize}
+\item \emph{Slow and moderate followers} ($a=b_F\le 2$ here): the two groups settle together for $\gamma<\gamma^{*}$ and chase for $\gamma>\gamma^{*}$. The threshold is exactly the disappearance of the settled states.
+\item \emph{Fast followers} ($a=b_F>4$): above $\gamma_0$ the even mix is stable. Followers who copy almost at once cannot be outrun; the venues stop differing, and the chase gives way to a mix. A chase returns only for $\gamma>\gamma_{\rm mix}$, as a quick, shallow swing about the mix.
+\item \emph{In between, and below $\gamma^{*}$}, two outcomes coexist and history decides: settle or chase (for instance $a=b_F=3$, $\gamma=0.42$), or settle or mix.
+\end{itemize}
+For very slow followers the settled state itself begins to swing just before it disappears (at $\gamma=0.44101$ for $a=b_F=0.03$, against $\gamma^{*}=0.44112$); the window is too narrow to matter.
+
+\begin{observation}[Time in a venue, just past the threshold]\label{obs:snic}
+For slow and moderate followers the chase is born with an arbitrarily long period. As $\gamma\downarrow\gamma^{*}$ the time insiders spend in a venue grows like
+\[ T\approx\frac{C}{\sqrt{\gamma-\gamma^{*}}}+T_0 . \]
+With the example values $C=1.496$ and $T_0\approx16$.
 \end{observation}
-The reason is simple. Where followers have fully arrived, an insider weighs $\kappa$ against $\gamma$; a settled state needs a solution of $x=\tanh\beta(\kappa x-\gamma\tanh\beta_F x)$ with $x>0$, and for $\gamma$ large enough there is none. The threshold is below $\gamma=\kappa$ because insiders are never perfectly concentrated. This is a statement about one small model, found by simulation; it is not a theorem. Read each switch of venue as a move to the next new thing (\cref{fig:fate4}).
+Just past $\gamma^{*}$ the vanished settled state leaves a bottleneck through which the motion crawls, the standard picture of a saddle-node on a cycle. The constant comes from the usual reduction: $C=\pi/\sqrt{\alpha\,\eta/2}$, where $\alpha$ and $\eta$ are the derivative in $\gamma$ and the second derivative along the critical direction of the vector field at the last settled state, each projected on the critical left eigenvector ($\alpha=2.03$, $\eta=4.34$ here). Simulation gives $T-C/\sqrt{\gamma-\gamma^{*}}$ between $14.6$ and $18.2$ for gaps from $10^{-4}$ to $10^{-2}$ (\cref{fig:fate6}a). A venue that only just fails to hold both groups lasts a long time.
+
+\begin{proposition}[Time in a venue, sharp switching]\label{prop:sharp}
+Let choices be sharp ($\beta,\beta_F\to\infty$) and insiders quick ($b_I\to\infty$), so that $x=\operatorname{sign}(\kappa x-\gamma y)$ and $\dot y=b_F(\operatorname{sign}z-y)$. A chase needs $\gamma>\kappa$, and then there is exactly one symmetric cycle in which insiders move once per half-period. The time $T$ they spend in a venue is the unique solution of
+\[ \frac{\kappa}{\gamma}=1-\frac{2e^{-b_FT}}{1+e^{-b_FT}}\Bigl(\frac{2}{1+e^{-aT}}\Bigr)^{b_F/a}. \]
+When the followers' two speeds are equal, $a=b_F=r$,
+\[ T=\frac{2}{r}\,\operatorname{artanh}\sqrt{\kappa/\gamma}\,. \]
+\end{proposition}
+\begin{proof}
+Let insiders be in A ($x=1$) for $0\le t<T$ and leave when $\kappa-\gamma y$ reaches zero, that is when $y=\theta:=\kappa/\gamma<1$. By symmetry $y(0)=-\theta$ and $z(0)=-z(T)$. From $\dot z=a(1-z)$, $z(T)=1-(1+z(T))e^{-aT}$, so $z(T)=\tanh(aT/2)$, and $z$ crosses zero at $t_1$ with $e^{at_1}=1+\tanh(aT/2)=2/(1+e^{-aT})$. Followers drift toward B until $t_1$ and toward A after it: $y(t_1)=-1+(1-\theta)e^{-b_Ft_1}$ and $y(T)=1-(1-y(t_1))e^{-b_F(T-t_1)}$. Setting $y(T)=\theta$ and writing $E=e^{-b_FT}$ gives $(1-\theta)(1+E)=2E\,e^{b_Ft_1}$, which is the stated equation. Its right side, $1-g(T)$, has $g(0)=1$, $g(\infty)=0$ and $\frac{d}{dT}\ln g=-b_F\bigl[(1+e^{-aT})^{-1}-e^{-b_FT}(1+e^{-b_FT})^{-1}\bigr]<0$, so there is exactly one $T$ for each $\theta\in(0,1)$. Before $T$, $y<\theta$ and the insiders do stay. For $a=b_F=r$ the equation is $\theta=1-\operatorname{sech}^2(rT/2)=\tanh^2(rT/2)$.
+\end{proof}
+So the turnover time is set by the followers' speed and by the ratio of attraction to aversion, and it grows without bound, here logarithmically, as $\gamma\downarrow\kappa$. Simulations with $\beta=\beta_F=200$ and $b_I=50$ agree with the formula to within $3\%$ for $\gamma$ from $1.2$ to $6$ (\cref{fig:fate6}b); with the soft choices of the examples ($\beta=3$) the formula is a rough guide only.
 
 \subsection{The four fates}
 \begin{table}[H]
@@ -249,9 +364,9 @@ The reason is simple. Where followers have fully arrived, an insider weighs $\ka
 Channel & Modifier & Fate & Condition & Examples\\
 \midrule
 Headcount & None & Overshoot, then a plateau near the next-best option & Always; overshoot grows with $b/a$ and $G$ & Lounges, parks, published anomalies, late entrants to a scheme, habitat choice\\
-Headcount & Stale information & Permanent cycle & $G>1$ and delay above $\tau_c$ & Fast lane, navigation shortcuts, college majors, commodity cycles, predator and prey\\
-Composition & Cheap entry for unwanted users & Collapse that does not reverse & Pressure above $m^{*}$ & Unknown calls, email, ratings, warning colors and mimics\\
-Composition & A substitute venue & Chase & Strong aversion, lagging followers & Social platforms, baby names, fashion, slang, neighborhoods, euphemisms\\
+Headcount & Stale information & Permanent cycle & $G>1$ and delay above $\tau_c$; never if $G<1$ & Fast lane, navigation shortcuts, college majors, commodity cycles, predator and prey\\
+Composition & Cheap entry for unwanted users & Collapse that does not reverse & Pressure above $m^{*}$, or less if unwanted users are slow & Unknown calls, email, ratings, warning colors and mimics\\
+Composition & A substitute venue & Chase (or, with very fast followers, an even mix) & $\gamma>\gamma^{*}$ and followers not too fast & Social platforms, baby names, fashion, slang, neighborhoods, euphemisms\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -271,14 +386,23 @@ Each figure integrates the equations above with illustrative parameters; none is
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/fate4.pdf}
 \caption{Fate 4: the chase. (a) Shares of insiders and followers in venue A at $\gamma=1$. (b) The time insiders spend in a venue against their aversion to followers; below $\gamma\approx0.44$ both groups settle in one venue.}\label{fig:fate4}\end{figure}
 
+\begin{figure}[H]\centering\includegraphics[width=0.82\textwidth]{figures/fate5.pdf}
+\caption{The chase model's three regimes, by simulation from three starting points for each of 1750 parameter pairs ($a=b_F$, other values as in the text). Vertical line: $\gamma^{*}$ (dotted: $\gamma_0$). Curve: $\gamma_{\rm mix}$, which exists for follower speeds above $4$ (dotted). Where two outcomes are named, both occur and the start decides.}\label{fig:fate5}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/fate6.pdf}
+\caption{Time insiders spend in a venue. (a) Just past the threshold it follows the square-root law of \cref{obs:snic}. (b) The closed form of \cref{prop:sharp} against simulations with sharp and with soft choices ($a=b_F=0.3$).}\label{fig:fate6}\end{figure}
+
 \section{What may be new, and how to test it}\label{sec:new}
-The candidate contribution is the classification, not any single mechanism. Five claims may be new. Each needs a targeted search for prior work before it is asserted, and the delay threshold and the secant condition are textbook mathematics; only their use as a classifier may be original.
+The candidate contribution is the classification, not any single mechanism. The claims below may be new. Each needs a targeted search for prior work before it is asserted. The mathematics behind several of them is standard: the delay threshold and the secant condition are textbook results, \cref{thm:gain} is the small-gain principle, and \cref{thm:chase} applies known theorems on competitive systems. What may be original is their use to sort crowded goods, and the statements about these particular models.
 \begin{enumerate}
 \item \textbf{Two channels, two modifiers.} Whether the crowd damages through headcount or composition, and whether information is stale or a substitute exists, determines the fate (\cref{tab:cond}).
-\item \textbf{The gain threshold.} Staleness alone never causes cycles. The feedback gain must exceed one first, so weakly congestible goods settle however old the news is (\cref{prop:delay}).
+\item \textbf{The gain rule.} Below a feedback gain of one, a crowded good settles under every information structure; above one, some delay always makes it cycle (\cref{thm:gain}). Staleness alone never causes cycles.
 \item \textbf{Hands as well as age.} Reputation smoothed through one stage cannot cycle; through two or more it can, at a gain that falls with each added stage (\cref{prop:secant}).
-\item \textbf{The overshoot rule and its ceiling.} A fresh good's crowd overshoots when the system rings or $b(1+2G)>a$, never exceeds $1+G$ times its sustainable level, and quality can sit below the alternative while reputation catches up (\cref{prop:over}).
-\item \textbf{Cheap entry decides collapse.} A channel dies when pressure passes a threshold $m^{*}$ set by how tolerant the wanted users are, and it stays dead when the pressure eases (\cref{prop:comp,obs:dead}).
+\item \textbf{The overshoot rule, the peak and the ceiling.} A fresh good's crowd overshoots when entry is faster than belief or the approach rings. The peak is $1+\sqrt{Gb/a}\,e^{-\sigma t_p}$ times the lasting crowd, never more than $1+G$ times, and quality dips below the alternative exactly when the overshoot exceeds $1/G$ (\cref{prop:over,prop:peak}).
+\item \textbf{Cheap entry decides collapse, and slow spammers hasten it.} A channel dies when pressure passes $m^{*}$, set by how tolerant the wanted users are, and it stays dead when the pressure eases. If unwanted users respond slowly it dies sooner, once the loop gain $P$ passes one (\cref{prop:comp,prop:early,obs:dead}). At exactly zero pressure, revival is decided by the race in \cref{obs:revive}.
+\item \textbf{Three regimes of pursuit.} Whether a settled state exists depends only on tastes ($\gamma^{*}$, free of all speeds). What replaces it depends on the followers' speed: slow followers give an endless chase, and followers who copy almost at once give an even mix in which the venues no longer differ (\cref{prop:rest,prop:mix}, \cref{fig:fate5}).
+\item \textbf{The chase is a true cycle.} Past $\gamma^{*}$, with the mix unstable, every path but one curve of them ends on a periodic orbit along which both groups keep changing venue (\cref{thm:chase}).
+\item \textbf{How long a venue lasts.} Just past the threshold, like $C/\sqrt{\gamma-\gamma^{*}}$; with sharp choices, $T=(2/r)\operatorname{artanh}\sqrt{\kappa/\gamma}$ (\cref{obs:snic,prop:sharp}).
 \end{enumerate}
 
 \paragraph{Testable predictions.}
@@ -290,6 +414,8 @@ Faster adoption gives a larger overshoot and a larger fall & First names, apps, 
 A small rise in the cost of unwanted entry rescues a channel only before the tipping point & Caller authentication, paid messaging, verification rules\\
 Platforms with no substitute decay to a plateau; those with one are abandoned & Regional or professional networks against general social apps\\
 Published trading edges decay faster where entry is cheaper & Predictor decay by trading cost, extending \cite{mclean}\\
+Where imitation is nearly instant, insiders stop moving and the venues stop differing & Fast-fashion copies of runway styles; features copied across apps within weeks\\
+A venue that only just fails to hold both groups lasts longest; turnover quickens as aversion grows & Lifetimes of slang, names and platforms against measures of how strongly early users avoid late ones\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -299,17 +425,17 @@ Published trading edges decay faster where entry is cheaper & Predictor decay by
 \item The models are deterministic and use aggregate quantities; real crowds are noisy and networked.
 \item Operators respond. Lounges add capacity and raise fees, which the base model omits and \cite{vanackere} include.
 \item Many goods first improve with users before they worsen. A hump-shaped quality curve would add a growth phase.
-\item The chase alternates between two venues and does not yet generate a sequence of new ones.
+\item The chase alternates between two venues and does not yet generate a sequence of new ones. Uniqueness of its cycle is not proved, and \cref{thm:chase} rests on two theorems quoted at second hand.
 \item Agents here follow rules of thumb. Forward-looking agents would dampen some of these dynamics.
-\item The collapse is irreversible for any remaining pressure, but the model is degenerate when pressure is exactly zero (the remark after \cref{obs:dead}).
+\item The collapse is irreversible for any remaining pressure, but the model is degenerate when pressure is exactly zero, and the rule for that case (\cref{obs:revive}) is argued and computed, not proved. That every path above $m^{*}$ ends in collapse is also a finding of simulation only.
 \item Nothing here has been fitted to data or reviewed by an economist.
 \end{itemize}
 
-\paragraph{Next steps.} Search for prior work on the five claims, beginning with the multi-stage reputation result. Add a hump-shaped quality curve and an operator who adjusts capacity or price. Extend the chase to an open-ended sequence of venues with fading stigma. Fit one fate to data: first names for the chase, or lane speeds for the cycle.
+\paragraph{Next steps.} Search for prior work on these claims, beginning with the multi-stage reputation result and the three regimes of pursuit. Check \cref{thm:chase} against the original statements of the theorems it uses, and settle whether its cycle is unique. Add a hump-shaped quality curve and an operator who adjusts capacity or price. Extend the chase to an open-ended sequence of venues with fading stigma. Fit one fate to data: first names for the chase, or lane speeds for the cycle.
 
 \appendix
 \section{Reproducing the numbers}\label{sec:repro}
-The scripts are in the folder \texttt{docs/papers/crowding/compute} of the site's source. \texttt{crowd.py} defines the four models and checks the numbers quoted in this paper: the plateau, the peak of \cref{fig:fate1}, the overshoot ratio at $b/a=10$, the overshoot rule of \cref{prop:over} on 150 random parameter sets, the critical delays, the absence of cycles at $G=0.8$ with a delay of fifty entry times, the secant bounds and simulations on both sides of them, $m^{*}$ and the tipping trust, the ramp of \cref{fig:fate3} with three variations of the final pressure, and the chase threshold. \texttt{figures.py} draws the figures from the same functions. Integration is by the fourth-order Runge--Kutta method for \eqref{eq:head} and by Euler's method with a small step for the others.
+The scripts are in the folder \texttt{docs/papers/crowding/compute} of the site's source. \texttt{crowd.py} defines the four models and checks the numbers quoted in this paper: the plateau, the peak of \cref{fig:fate1}, the overshoot ratio at $b/a=10$, the overshoot rule of \cref{prop:over} on 150 random parameter sets, the critical delays, the absence of cycles at $G=0.8$ with a delay of fifty entry times, the secant bounds and simulations on both sides of them, $m^{*}$ and the tipping trust, the ramp of \cref{fig:fate3} with three variations of the final pressure, and the chase threshold. \texttt{figures.py} draws \cref{fig:fate1,fig:fate2,fig:fate3,fig:fate4} from the same functions. \texttt{deep.py} checks the results added in the revision of 2026-11-30: the peak formula against simulation in 60 random cases, the gain rule under delays redrawn at random, the early tipping levels, the revival rule in 120 cases, $\gamma_0$, $\gamma^{*}$ and $\gamma_{\rm mix}$, the regimes at four follower speeds, the square-root law and the sharp-switching formula; and it draws \cref{fig:fate5,fig:fate6}. Integration is by the fourth-order Runge--Kutta method for \eqref{eq:head} and by Euler's method with a small step for the others.
 
 \begin{thebibliography}{99}\small
 \bibitem{wardrop} J. G. Wardrop, ``Some theoretical aspects of road traffic research'', \emph{Proceedings of the Institution of Civil Engineers} (1952). \href{https://doi.org/10.1680/ipeds.1952.11259}{doi:10.1680/ipeds.1952.11259}
@@ -349,8 +475,16 @@ The scripts are in the folder \texttt{docs/papers/crowding/compute} of the site'
 \bibitem{kiene} C. Kiene, A. Monroy-Hernández and B. M. Hill, ``Surviving an `Eternal September': how an online community managed a surge of newcomers'', \emph{Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems} (2016). \href{https://doi.org/10.1145/2858036.2858356}{doi:10.1145/2858036.2858356}
 \bibitem{mclean} R. D. McLean and J. Pontiff, ``Does academic research destroy stock return predictability?'', \emph{Journal of Finance} (2016). \href{https://doi.org/10.1111/jofi.12365}{doi:10.1111/jofi.12365}
 \bibitem{hanson} S. G. Hanson and A. Sunderam, ``The growth and limits of arbitrage: evidence from short interest'', \emph{Review of Financial Studies} (2014). \href{https://doi.org/10.1093/rfs/hht066}{doi:10.1093/rfs/hht066}
-\bibitem{hayes} N. D. Hayes, ``Roots of the transcendental equation associated with a certain difference-differential equation'', \emph{Journal of the London Mathematical Society} (1950).
-\bibitem{tyson} J. J. Tyson and H. G. Othmer, ``The dynamics of feedback control circuits in biochemical pathways'', \emph{Progress in Theoretical Biology} 5 (1978).
-\bibitem{thron} C. D. Thron, ``The secant condition for instability in biochemical feedback control'', \emph{Bulletin of Mathematical Biology} (1991).
+\bibitem{hayes} N. D. Hayes, ``Roots of the transcendental equation associated with a certain difference-differential equation'', \emph{Journal of the London Mathematical Society} (1950). \href{https://doi.org/10.1112/jlms/s1-25.3.226}{doi:10.1112/jlms/s1-25.3.226}
+\bibitem{tyson} J. J. Tyson and H. G. Othmer, ``The dynamics of feedback control circuits in biochemical pathways'', \emph{Progress in Theoretical Biology} 5 (1978). \href{https://doi.org/10.1016/B978-0-12-543105-7.50008-7}{doi:10.1016/B978-0-12-543105-7.50008-7}
+\bibitem{thron} C. D. Thron, ``The secant condition for instability in biochemical feedback control. I: The role of cooperativity and saturability'', \emph{Bulletin of Mathematical Biology} (1991). \href{https://doi.org/10.1007/BF02460724}{doi:10.1007/BF02460724}
+\bibitem{arcak} M. Arcak and E. D. Sontag, ``Diagonal stability of a class of cyclic systems and its connection with the secant criterion'', \emph{Automatica} (2006). \href{https://doi.org/10.1016/j.automatica.2006.04.009}{doi:10.1016/j.automatica.2006.04.009}
+\bibitem{hadeler} K. P. Hadeler and J. Tomiuk, ``Periodic solutions of difference-differential equations'', \emph{Archive for Rational Mechanics and Analysis} (1977). \href{https://doi.org/10.1007/BF00289359}{doi:10.1007/BF00289359}
+\bibitem{mpsell} J. Mallet-Paret and G. R. Sell, ``The Poincar\'e--Bendixson theorem for monotone cyclic feedback systems with delay'', \emph{Journal of Differential Equations} (1996). \href{https://doi.org/10.1006/jdeq.1996.0037}{doi:10.1006/jdeq.1996.0037}
+\bibitem{hirsch} M. W. Hirsch, ``Systems of differential equations that are competitive or cooperative. IV: Structural stability in three-dimensional systems'', \emph{SIAM Journal on Mathematical Analysis} (1990). \href{https://doi.org/10.1137/0521067}{doi:10.1137/0521067}
+\bibitem{smith86} H. L. Smith, ``Periodic orbits of competitive and cooperative systems'', \emph{Journal of Differential Equations} (1986). \href{https://doi.org/10.1016/0022-0396(86)90024-0}{doi:10.1016/0022-0396(86)90024-0}
+\bibitem{smithbook} H. L. Smith, \emph{Monotone Dynamical Systems: An Introduction to the Theory of Competitive and Cooperative Systems}, American Mathematical Society (1995). \href{https://doi.org/10.1090/surv/041}{doi:10.1090/surv/041}
+\bibitem{smithhopf} H. L. Smith, ``Global dynamics of the smallest chemical reaction system with Hopf bifurcation'', \emph{Journal of Mathematical Chemistry} (2011). \href{https://doi.org/10.1007/s10910-011-9946-9}{doi:10.1007/s10910-011-9946-9}
+\bibitem{mps} J. Mallet-Paret and H. L. Smith, ``The Poincar\'e--Bendixson theorem for monotone cyclic feedback systems'', \emph{Journal of Dynamics and Differential Equations} (1990). \href{https://doi.org/10.1007/BF01054041}{doi:10.1007/BF01054041}
 \end{thebibliography}
 \end{document}

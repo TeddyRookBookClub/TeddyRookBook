@@ -64,20 +64,32 @@
   };
 
   // 4. chase: x' = tanh(3(x - gamma y)) - x, z' = a(x - z), y' = bF(tanh(3 z) - y)
-  M.fate4 = function (gamma, a, T, dt) {
-    var n = Math.round(T / dt), x = new Float64Array(n + 1), y = new Float64Array(n + 1), z = 0, bF = 0.3; x[0] = 0.2;
+  M.fate4 = function (gamma, a, bF, T, dt, start) {
+    var n = Math.round(T / dt), x = new Float64Array(n + 1), y = new Float64Array(n + 1), z = start ? start[1] : 0; x[0] = start ? start[0] : 0.2; y[0] = start ? start[2] : 0;
     for (var i = 0; i < n; i++) {
       x[i + 1] = x[i] + dt * (Math.tanh(3 * (x[i] - gamma * y[i])) - x[i]);
       y[i + 1] = y[i] + dt * bF * (Math.tanh(3 * z) - y[i]); z += dt * a * (x[i] - z);
     }
     return { x: x, y: y, dt: dt };
   };
-  M.chaseStats = function (gamma, a) {
-    var r = M.fate4(gamma, a, 400, 0.01), n = r.x.length, flips = [], ys = [];
-    for (var i = n >> 1; i < n - 1; i++) if ((r.x[i] > 0) !== (r.x[i + 1] > 0)) { flips.push((i + 1) * r.dt); ys.push(Math.abs(r.y[i + 1])); }
-    if (flips.length < 4) return { chase: false, x: r.x[n - 1], y: r.y[n - 1] };
+  M.chaseStats = function (gamma, a, bF, start) {
+    var slow = Math.min(a, bF, 1), r = M.fate4(gamma, a, bF, Math.max(400, 220 / slow), 0.01, start), n = r.x.length, flips = [], ys = [], lo = 9, hi = -9;
+    for (var i = Math.floor(0.6 * n); i < n - 1; i++) { if (r.x[i] < lo) lo = r.x[i]; if (r.x[i] > hi) hi = r.x[i]; if ((r.x[i] > 0) !== (r.x[i + 1] > 0)) { flips.push((i + 1) * r.dt); ys.push(Math.abs(r.y[i + 1])); } }
+    if (hi - lo < 2e-3) return { kind: Math.abs(hi) < 0.02 ? 'M' : 'S', chase: false, x: r.x[n - 1], y: r.y[n - 1] };
+    if (flips.length < 3) return { kind: 'S', chase: false, x: r.x[n - 1], y: r.y[n - 1] };
     var s = 0, f = 0; for (i = 1; i < flips.length; i++) s += flips[i] - flips[i - 1]; for (i = 0; i < ys.length; i++) f += ys[i];
-    return { chase: true, stay: s / (flips.length - 1), atExit: (1 + f / ys.length) / 2 };
+    return { kind: 'C', chase: true, stay: s / (flips.length - 1), atExit: (1 + f / ys.length) / 2, amp: (hi - lo) / 2 };
+  };
+  // settled states exist up to gamma*, the largest value of (x - artanh(x)/3) / tanh(3x); the even mix is stable between gamma0 and gammaMix
+  M.gamma0 = 2 / 9;
+  M.gammaStar = (function () { var best = 0; for (var i = 1; i < 200000; i++) { var x = i / 200000, v = (x - 0.5 * Math.log((1 + x) / (1 - x)) / 3) / Math.tanh(3 * x); if (v > best) best = v; } return best; })();
+  M.gammaMix = function (a, bF) { var A = 2; if (A >= a * bF / (a + bF)) return null; return M.gamma0 + (a + bF - A) * (a * bF - A * (a + bF)) / (9 * a * bF); };
+  // peak crowd / long-run crowd from a fresh start (1 if there is no overshoot)
+  M.peak = function (a, b, G) {
+    var sg = (a + b) / 2, w2 = a * b * (1 + G) - sg * sg, tp;
+    if (w2 > 0) { var w = Math.sqrt(w2); tp = Math.atan2(2 * w, b - a) / w; }
+    else { if (b <= a) return 1; var nu = Math.sqrt(-w2), q = 2 * nu / (b - a); tp = nu > 1e-9 ? 0.5 * Math.log((1 + q) / (1 - q)) / nu : 2 / (b - a); }
+    return 1 + Math.sqrt(G * b / a) * Math.exp(-sg * tp);
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
@@ -110,7 +122,8 @@
       var i, v;
       c.textAlign = 'right'; c.textBaseline = 'middle';
       var ty = ticks(o.y0, o.y1), tx = ticks(o.x0, o.x1);
-      ty.v.forEach(function (v) { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - Rr, Y(v)); c.stroke(); c.fillText(fmt(v, ty.d), L - 6, Y(v)); });
+      if (o.yt) o.yt.forEach(function (k) { c.beginPath(); c.moveTo(L, Y(k[0])); c.lineTo(w - Rr, Y(k[0])); c.stroke(); c.fillText(k[1], L - 6, Y(k[0])); });
+      else ty.v.forEach(function (v) { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - Rr, Y(v)); c.stroke(); c.fillText(fmt(v, ty.d), L - 6, Y(v)); });
       c.textAlign = 'center'; c.textBaseline = 'top';
       tx.v.forEach(function (v) { c.fillText(fmt(v, tx.d), Math.min(X(v), w - 14), h - B + 5); });
       c.fillText(o.xl || '', L + pw / 2, h - 15);
@@ -258,21 +271,35 @@
 
   // ------------------------------------------------------------------ fate 4
   function sim4(host) {
-    var s = shell(host), ga, a;
-    ga = slider(s.ctl, 'How much insiders dislike sharing a venue with followers', 0, 2, 0.02, 1, function (v) { return fmt(v, 2); }, run);
-    a = slider(s.ctl, 'How fast followers learn where insiders are', 0.05, 1, 0.05, 0.3, function (v) { return fmt(v, 2); }, run);
-    presets(s.ctl, [['They don’t mind much', [0.3, 0.3]], ['The paper’s example', [1, 0.3]], ['Strong dislike', [1.8, 0.3]], ['Followers hear late', [1, 0.05]]], function (v) { ga.set(v[0]); a.set(v[1]); run(); });
-    var ch = chart(s.plot, 0.45);
-    legend(s.plot, [['crowd', 'Insiders in venue A'], ['rep', 'Followers in venue A']]);
+    var s = shell(host), ga, sp, from = 'mixed';
+    ga = slider(s.ctl, 'How much insiders dislike sharing a venue with followers', 0, 3, 0.02, 1, function (v) { return fmt(v, 2); }, run);
+    sp = slider(s.ctl, 'How fast followers follow', -1.5, 1.3, 0.001, Math.log(0.3) / Math.LN10, function (v) { var r = Math.pow(10, v); return fmt(r, r < 1 ? 2 : 1) + (r > 4 ? ' (very fast)' : r < 0.1 ? ' (very slow)' : ''); }, run);
+    var tabs = el('div', 'cr-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Where everyone starts');
+    [['mixed', 'Start: spread over both venues'], ['together', 'Start: all together in A']].forEach(function (m) { var b = el('button', null, m[1]); b.type = 'button'; b.setAttribute('aria-pressed', m[0] === from); b.addEventListener('click', function () { from = m[0]; [].forEach.call(tabs.children, function (x) { x.setAttribute('aria-pressed', x === b); }); run(); }); tabs.appendChild(b); });
+    s.ctl.appendChild(tabs);
+    function lg(r) { return Math.log(r) / Math.LN10; }
+    presets(s.ctl, [['They don’t mind much', [0.3, 0.3]], ['The paper’s example', [1, 0.3]], ['Strong dislike', [1.8, 0.3]], ['Slow followers', [1, 0.05]], ['Followers copy at once', [1, 12]], ['History decides', [0.42, 3]]], function (v) { ga.set(v[0]); sp.set(lg(v[1])); run(); });
+    var two = el('div', 'cr-two'), p1 = el('div'), p2 = el('div'); two.appendChild(p1); two.appendChild(p2); s.plot.appendChild(two);
+    var ch = chart(p1, 0.62), map = chart(p2, 0.62);
+    legend(p1, [['crowd', 'Insiders in venue A'], ['rep', 'Followers in venue A']]);
+    p2.appendChild(el('p', 'cr-cap', 'The map: follower speed (up) against dislike (across). Left of the upright line the two groups can settle together. Right of it: a chase, unless followers are fast enough to sit above the curve, where both groups end up evenly mixed. Your setting is the dot.'));
+    var mx = [], my = []; for (var q = 4.02; q <= 20.01; q *= 1.02) { mx.push(Math.min(M.gammaMix(q, q), 3.2)); my.push(lg(q)); }
+    var S0 = { mixed: [0.05, 0, 0], together: [0.95, 0.95, 0.99] };
     function run() {
-      var g = ga.get(), r = M.fate4(g, a.get(), 150, 0.01), n = r.x.length, xs = new Float64Array(n), ys = new Float64Array(n);
-      for (var i = 0; i < n; i++) { xs[i] = (1 + r.x[i]) / 2; ys[i] = (1 + r.y[i]) / 2; }
-      ch.set({ x0: 0, x1: 150, y0: 0, y1: 1, xl: 'time', s: [{ y: xs, c: 'crowd' }, { y: ys, c: 'rep' }], h: [{ y: 0.5 }] });
-      var st = M.chaseStats(g, a.get()), msg;
-      if (st.chase) msg = '<b>An endless chase.</b> Insiders stay about <b>' + fmt(st.stay, 1) + '</b> time units in a venue. At the moment they leave, <b>' + fmt(100 * st.atExit, 0) + '%</b> of the followers have arrived there.';
-      else msg = '<b>Both groups settle in one venue.</b> The insiders’ dislike is too weak to drive them out: ' + fmt(50 * (1 + Math.abs(st.x)), 0) + '% of insiders and ' + fmt(50 * (1 + Math.abs(st.y)), 0) + '% of followers end up together.';
+      var g = ga.get(), r = +Math.pow(10, sp.get()).toPrecision(3), T = Math.max(150, 45 / r);
+      var sim = M.fate4(g, r, r, T, 0.01, S0[from]), n = sim.x.length, xs = new Float64Array(n), ys = new Float64Array(n);
+      for (var i = 0; i < n; i++) { xs[i] = (1 + sim.x[i]) / 2; ys[i] = (1 + sim.y[i]) / 2; }
+      ch.set({ x0: 0, x1: T, y0: 0, y1: 1, xl: 'time', s: [{ y: xs, c: 'crowd' }, { y: ys, c: 'rep' }], h: [{ y: 0.5 }] });
+      var st = M.chaseStats(g, r, r, S0[from]), other = M.chaseStats(g, r, r, S0[from === 'mixed' ? 'together' : 'mixed']), msg;
+      if (st.kind === 'C') msg = '<b>An endless chase.</b> Insiders stay about <b>' + fmt(st.stay, 1) + '</b> time units in a venue. At the moment they leave, <b>' + fmt(100 * st.atExit, 0) + '%</b> of the followers have arrived there.' + (st.amp < 0.7 ? ' It is a shallow chase: followers are so quick that insiders never gather fully before they are found.' : '');
+      else if (st.kind === 'M') msg = '<b>An even mix.</b> Followers copy so fast that insiders cannot get away from them. Both groups end up split half and half, and neither venue belongs to anyone.';
+      else msg = '<b>Both groups settle in one venue.</b> ' + fmt(50 * (1 + Math.abs(st.x)), 0) + '% of insiders and ' + fmt(50 * (1 + Math.abs(st.y)), 0) + '% of followers end up together.';
+      if (other.kind !== st.kind) msg += ' <b>History decides here:</b> from the other start the outcome is ' + (other.kind === 'C' ? 'a chase' : other.kind === 'M' ? 'an even mix' : 'settling together') + '. Press the other Start button to see it.';
+      var col = st.kind === 'C' ? 'bad' : st.kind === 'M' ? 'qual' : 'crowd';
+      map.set({ x0: 0, x1: 3, y0: -1.5, y1: 1.3, xl: 'dislike', yt: [[-1, '0.1'], [0, '1'], [1, '10']], s: [{ x: mx, y: my, c: 'qual' }], v: [{ x: M.gammaStar }], dots: [{ x: g, y: lg(r), c: col }], txt: [{ x: 0.03, y: -1.25, t: 'settle', c: 'crowd', al: 'left' }, { x: 1.7, y: -0.5, t: 'chase', c: 'bad' }, { x: 1.2, y: 1.12, t: 'even mix', c: 'qual' }] });
       s.out.innerHTML = '<p>' + msg + '</p>';
       ch.label('Shares of insiders and followers in venue A over time. ' + msg.replace(/<[^>]+>/g, ''));
+      map.label('Map of outcomes by dislike and follower speed. Settled states exist for a dislike below ' + fmt(M.gammaStar, 2) + '. Beyond it there is a chase, except above a curve at follower speeds over 4, where both groups mix evenly.');
     }
     run();
   }

@@ -11,7 +11,7 @@
   (dict "id" "plateau" "name" "A plateau" "line" "The crowd grows, usually too far, then settles at a level where the thing is only a little better than the next-best choice.")
   (dict "id" "cycle" "name" "A cycle that never ends" "line" "If the crowd spoils it strongly enough and the news is old enough, people keep arriving after it has filled and staying away after it has emptied.")
   (dict "id" "collapse" "name" "A collapse that does not reverse" "line" "Once unwanted users pass a tipping level, the wanted ones leave, trust drains to nothing, and easing the pressure afterwards does not bring it back.")
-  (dict "id" "chase" "name" "An endless chase" "line" "The people who made it good move on, the crowd follows them, and they move again.") -}}
+  (dict "id" "chase" "name" "An endless chase" "line" "The people who made it good move on, the crowd follows them, and they move again. If the crowd copies almost at once, there is no getting away, and the two places simply stop differing.") -}}
 <article class="cr">
   <nav class="cr-crumbs" aria-label="Breadcrumbs"><a href="{{ "economics/" | relURL }}">Economics Ladder</a> <span aria-hidden="true">›</span> <span>Crowding Out the Good</span></nav>
   <header class="cr-head">
@@ -44,9 +44,12 @@
     <p>How little? One number decides it: the <b>gain</b>, written <i>G</i>. It measures how much a rise in reputation, through the crowd it draws, lowers quality. The thing keeps 1/(1 + <i>G</i>) of the advantage it started with. At a gain of 5, a lounge that started 0.80 better than the gate ends 0.13 better.</p>
     <div class="cr-sim" data-sim="1"><noscript><img src="{{ "crowding/fate1.webp" | relURL }}" alt="Left: over time the crowd rises to a peak and falls back to a steady level; reputation falls slowly; true quality dips below the next-best option and recovers a little. Right: the peak crowd, as a multiple of the long-run crowd, rises toward 1 + G as people enter faster." width="785" height="313" loading="lazy"></noscript></div>
     <p><b>What to look for.</b> If people pile in faster than word of the real quality spreads, the crowd overshoots: a boom, then a hangover. For a while, true quality can sit <i>below</i> the next-best option, and people still come, because the reputation has not caught up. Late arrivals get the worst of it.</p>
+    <p><b>How big is the boom?</b> There is an exact formula. When people pile in exactly as fast as word spreads, the peak crowd is 1 + √<i>G</i> · e<sup>−π/(2√<i>G</i>)</sup> times the lasting crowd: 1.47 times at a gain of 2, and 2.11 times at a gain of 5. And quality dips below the next-best option exactly when the overshoot is more than 1/<i>G</i> of the lasting crowd.</p>
     <details class="cr-math"><summary>The math</summary>
       <p class="cr-eq">Q = q₀ − cN, &nbsp; R′ = a(Q − R), &nbsp; N′ = b(d·max(R − u₀, 0) − N), &nbsp; G = cd</p>
-      <p><i>N</i> is the crowd, <i>Q</i> the true quality, <i>R</i> the reputation, <i>u₀</i> the value of the next-best option. The resting point is always stable. The approach swings back and forth when (<i>a</i> − <i>b</i>)² &lt; 4<i>abG</i>. Starting from an empty, well-regarded thing, the crowd overshoots exactly when it swings or <i>b</i>(1 + 2<i>G</i>) &gt; <i>a</i>, and it can never exceed 1 + <i>G</i> times its long-run size. Proofs are in the paper, Propositions 1 to 3.</p></details>
+      <p><i>N</i> is the crowd, <i>Q</i> the true quality, <i>R</i> the reputation, <i>u₀</i> the value of the next-best option. Every path ends at the same resting point, wherever it starts. The approach swings back and forth when (<i>a</i> − <i>b</i>)² &lt; 4<i>abG</i>. Starting from an empty, well-regarded thing, the crowd overshoots exactly when it swings or <i>b</i> &gt; <i>a</i>, and it can never exceed 1 + <i>G</i> times its long-run size.</p>
+      <p class="cr-eq">peak ÷ lasting crowd = 1 + √(Gb/a) · e<sup>−(a+b)t/2</sup>, &nbsp; where tan(ωt) = 2ω/(b − a), &nbsp; ω² = ab(1 + G) − (a + b)²/4</p>
+      <p>That is the peak when the approach swings; the paper gives the other case. Proofs are in the paper, Propositions 1 to 4.</p></details>
     <p class="cr-egs">Examples: airport lounges, national parks, “hidden gem” restaurants, published stock-market edges, late entrants to a gold rush, animals spreading over feeding grounds.</p>
   </section>
 
@@ -55,11 +58,11 @@
     <h2>The cycle: surge, empty, surge</h2>
     <p>Now suppose people cannot see how crowded the thing is today. They act on last week's traffic report, last season's reviews, or the salaries that graduates earned four years ago. They arrive after it has filled and stay away after it has emptied. If two conditions both hold, it never settles.</p>
     <div class="cr-sim" data-sim="2"><noscript><img src="{{ "crowding/fate2.webp" | relURL }}" alt="Three charts. With a delay below the critical value the crowd's swings die out, and above it they continue. A map shows that cycles need both a gain above 1 and a long enough delay. A third shows the gain needed for cycles falling as news passes through more stages." width="798" height="290" loading="lazy"></noscript></div>
-    <p><b>What to look for.</b> Old news is not enough. If the gain is 1 or less, the crowd settles <i>however</i> old the news is: try “Weak crowding, very old news”. Above a gain of 1, there is a critical delay, and it gets shorter as the gain rises. At a gain of 2 it is 1.21 entry times; at 5 it is 0.36.</p>
+    <p><b>What to look for.</b> Old news is not enough. If the gain is 1 or less, the crowd settles <i>however</i> old the news is: try “Weak crowding, very old news”. This turns out to be a general rule. Below a gain of 1, <i>no</i> arrangement of late reports, reviews, rankings or rumors can make the crowd cycle, and it settles from any starting point. Above a gain of 1, some delay always can. Above a gain of 1, there is a critical delay, and it gets shorter as the gain rises. At a gain of 2 it is 1.21 entry times; at 5 it is 0.36.</p>
     <p>Then press <b>News is passed along</b>. Here the news is not late so much as second-hand: visits become reviews, reviews become rankings, rankings become talk. Through one such stage the crowd always settles. Through two it cycles above a gain of 8; through three, above 4; through four, above 2.89. Every extra pair of hands makes a cycle easier.</p>
     <details class="cr-math"><summary>The math</summary>
       <p class="cr-eq">N′(t) = b(d·max(Q(t − τ) − u₀, 0) − N(t)), &nbsp; τ<sub>c</sub> = arccos(−1/G) / (b√(G² − 1))</p>
-      <p>The resting point is stable for every delay when <i>G</i> ≤ 1, and for delays below τ<sub>c</sub> when <i>G</i> &gt; 1. With <i>n</i> equal lags in the loop it is stable exactly when <i>G</i> &lt; sec<sup><i>n</i></sup>(π/<i>n</i>). Both are classical results about feedback loops (Hayes 1950; Tyson and Othmer 1978); what may be new is using them to sort crowded goods. Paper, Propositions 4 and 5.</p></details>
+      <p>The resting point is stable for every delay when <i>G</i> ≤ 1, and for delays below τ<sub>c</sub> when <i>G</i> &gt; 1. With <i>n</i> equal lags in the loop it is stable exactly when <i>G</i> &lt; sec<sup><i>n</i></sup>(π/<i>n</i>). Both are classical results about feedback loops (Hayes 1950; Tyson and Othmer 1978); what may be new is using them to sort crowded goods. The general rule for gains below 1 is a short argument of the kind engineers call “small gain”: if the highest and lowest values the crowd keeps returning to were different, each trip round the loop would shrink the gap between them by the factor <i>G</i>. Paper, Propositions 5 and 7 and Theorem 6.</p></details>
     <p class="cr-egs">Examples: the fast lane, navigation-app shortcuts, college majors and the jobs they lead to, crop and commodity cycles, predators and prey.</p>
   </section>
 
@@ -70,22 +73,31 @@
     <p>The model has a <b>tipping level</b> of pressure from unwanted users. Below it the channel works, a little degraded. Above it there is no working state at all: trust runs down to zero.</p>
     <div class="cr-sim" data-sim="3"><noscript><img src="{{ "crowding/fate3.webp" | relURL }}" alt="Left: the levels where trust can rest at each pressure; a working branch that ends at the tipping level, a dashed tipping line beneath it, and the dead channel along the bottom. Right: pressure rises past the tipping level and trust collapses; pressure is then cut to a low level and trust does not return." width="785" height="313" loading="lazy"></noscript></div>
     <p><b>What to look for.</b> Run “A scare that passes”, then “Past the tipping point”. In the second, pressure ends at the same low level as in the first, but the channel is dead. The same pressure supports two outcomes, and which one you get depends on history. That is why a fix that would have saved the channel early does nothing late.</p>
-    <p><b>One honest edge case.</b> In this model, any pressure above zero keeps a dead channel dead. At <i>exactly</i> zero the model sits on a knife edge: the channel revives if the last unwanted users leave before the last wanted ones, and stays dead if they are slow to go. Try “Past it, then exactly zero” with the box ticked and unticked. Real pressure is never exactly zero, so we read the collapse as permanent in practice, but the model does not prove it for that one case.</p>
+    <p><b>One honest edge case.</b> In this model, any pressure above zero keeps a dead channel dead. At <i>exactly</i> zero the outcome is a race. The level of trust needed for recovery shrinks as the unwanted users drain away, and trust itself is shrinking too; the channel revives only if the first shrinks faster. With the curve used here that means the unwanted users must leave at least three quarters as fast as the wanted users did. Try “Past it, then exactly zero” with the box ticked and unticked. Real pressure is never exactly zero, so we read the collapse as permanent in practice.</p>
+    <p><b>Slow spammers make it worse.</b> The tipping level shown assumes unwanted users respond quickly to changes in trust. If they are slow, they keep arriving on the strength of trust that has already started to fall, and the channel fails sooner: at 97% of the tipping level when they respond a tenth as fast as everyone else, and at 91.5% in the limit. Above a trust of one half, this channel is safe at any speeds; that part is proved.</p>
     <details class="cr-math"><summary>The math</summary>
       <p class="cr-eq">Q = H/(H + L), &nbsp; R′ = a(Q − R), &nbsp; H′ = b<sub>H</sub>(F(R) − H), &nbsp; L′ = b<sub>L</sub>(mR − L)</p>
-      <p><i>H</i> is the wanted users, <i>L</i> the unwanted, <i>R</i> trust, <i>m</i> the pressure, and <i>F</i>(<i>R</i>) the share of wanted users who stay at trust <i>R</i>. A working channel must satisfy <i>mR</i>² = <i>F</i>(<i>R</i>)(1 − <i>R</i>), which has a solution only up to a largest pressure <i>m</i>*. With the curve used here, <i>m</i>* = 1.09, reached at a trust of 0.42. Paper, Proposition 6 and Observation 7.</p></details>
+      <p><i>H</i> is the wanted users, <i>L</i> the unwanted, <i>R</i> trust, <i>m</i> the pressure, and <i>F</i>(<i>R</i>) the share of wanted users who stay at trust <i>R</i>. A working channel must satisfy <i>mR</i>² = <i>F</i>(<i>R</i>)(1 − <i>R</i>), which has a solution only up to a largest pressure <i>m</i>*. With the curve used here, <i>m</i>* = 1.09, reached at a trust of 0.42. At zero pressure the channel revives when <i>b<sub>L</sub></i>/(<i>k</i> − 1) is more than the smaller of <i>a</i> and <i>b<sub>H</sub></i> − <i>b<sub>L</sub></i>, where <i>k</i> = 4 is the steepness of <i>F</i>; that rule is argued and checked by computer, not proved. Paper, Propositions 8 and 9 and Observations 10 and 11.</p></details>
     <p class="cr-egs">Examples: calls from unknown numbers, email and door-knocking, five-star ratings, warning colors diluted by harmless mimics.</p>
   </section>
 
   <section class="cr-sec" id="chase">
     <p class="cr-kicker">Fate 4 · Make-up, with somewhere else to go</p>
     <h2>The chase: the next new thing</h2>
-    <p>Give the wanted users an exit and the story changes again. Take two venues, A and B, and two groups. <b>Insiders</b> like being with other insiders and dislike being with followers. <b>Followers</b> go wherever they believe the insiders are, and they find out late.</p>
+    <p>Give the wanted users an exit and the story changes again. Take two venues, A and B, and two groups. <b>Insiders</b> like being with other insiders and dislike being with followers. <b>Followers</b> go wherever they believe the insiders are, and it takes them a while to find out and to move.</p>
     <div class="cr-sim" data-sim="4"><noscript><img src="{{ "crowding/fate4.webp" | relURL }}" alt="Left: the share of insiders in venue A flips back and forth between nearly all and nearly none, and the share of followers trails behind it. Right: the time insiders spend in a venue gets shorter as their dislike of followers grows; below a dislike of about 0.44 both groups settle in one venue." width="785" height="290" loading="lazy"></noscript></div>
-    <p><b>What to look for.</b> When the insiders' dislike is weak, everybody ends up in one venue and stays. Past a threshold (about 0.44 with these settings), no venue can hold both groups. Insiders fill a venue, followers arrive, insiders leave for the other, and it goes on for good. Read each switch as a move to the <i>next</i> new place. The stronger the dislike, the faster the turnover.</p>
+    <p><b>What to look for.</b> Three things can happen.</p>
+    <ul class="cr-list">
+      <li><b>They settle together.</b> When the insiders' dislike is weak, everybody ends up in one venue and stays. A settled state exists up to a dislike of exactly 0.441 with these settings, and that number depends only on tastes. No speed changes it.</li>
+      <li><b>An endless chase.</b> Past that point no venue can hold both groups. Insiders fill a venue, followers arrive, insiders leave for the other, and it goes on for good. Read each switch as a move to the <i>next</i> new place. This is now a theorem: every starting point, apart from one curve of them, leads to a repeating cycle in which both groups keep changing venue.</li>
+      <li><b>An even mix.</b> Try “Followers copy at once”. If followers are fast enough, insiders cannot get away at all. Both groups end up split half and half, and the two venues stop meaning anything. Being copied instantly ends the chase by ending the difference.</li>
+    </ul>
+    <p>In between there is a zone where <b>history decides</b>: the same tastes and speeds give a settled pair of groups or a chase, depending on where things start.</p>
+    <p><b>How long does a venue last?</b> Just past the threshold, a very long time: the stay grows like 1.5 divided by the square root of the distance past 0.441. A venue that only just fails to hold both groups can look stable for ages. With all-or-nothing choices there is an exact formula: the stay is (2/<i>r</i>) · artanh √(κ/γ), where <i>r</i> is the followers' speed, κ the pull insiders feel toward each other and γ their dislike of followers. Twice the dislike does not halve the stay; slower followers lengthen it in direct proportion.</p>
     <details class="cr-math"><summary>The math</summary>
       <p class="cr-eq">x′ = tanh(β(κx − γy)) − x, &nbsp; z′ = a(x − z), &nbsp; y′ = b<sub>F</sub>(tanh(βz) − y)</p>
-      <p><i>x</i> and <i>y</i> run from −1 (everyone in B) to +1 (everyone in A) for insiders and followers; <i>z</i> is what followers believe about <i>x</i>; γ is the insiders' dislike of followers. This small model is our own, and its threshold was found by simulation; it is not a theorem. Earlier and richer models of the same idea are listed below. Paper, Observation 9.</p></details>
+      <p><i>x</i> and <i>y</i> run from −1 (everyone in B) to +1 (everyone in A) for insiders and followers; <i>z</i> is what followers believe about <i>x</i>; γ is the insiders' dislike of followers. Here β = 3, κ = 1, and the simulator sets <i>a</i> = <i>b<sub>F</sub></i> = the follower speed. Settled states exist exactly while γ is at most the largest value of (κ<i>x</i> − artanh(<i>x</i>)/β) / tanh(β<i>x</i>), which is 0.44112. The even mix is stable only for follower speeds above 4, and then only up to the curve on the map.</p>
+      <p>This small model is our own; earlier and richer models of the same idea are listed below. The proof that the chase is a true cycle uses known theorems about “competitive” systems of three equations (Hirsch; Smith). We quote two of them at second hand, so that proof should be checked against the originals before it is relied on. Whether the cycle is the only one is not proved. Paper, Propositions 12, 13 and 16, Theorem 14 and Observation 15.</p></details>
     <p class="cr-egs">Examples: social platforms, baby names, fashion, slang, music scenes, gentrifying neighborhoods, polite words that pick up a stigma and are replaced.</p>
   </section>
 
@@ -104,15 +116,18 @@
 
   <section class="cr-sec" id="new">
     <h2>What may be new</h2>
-    <p>The pieces are not new, and some of the math is in textbooks. Five things may be, and each still needs a careful search for earlier work before anyone should claim it.</p>
+    <p>The pieces are not new, and much of the math uses standard tools. Eight things may be new, and each still needs a careful search for earlier work before anyone should claim it.</p>
     <ol class="cr-list">
       <li><b>The table itself.</b> Size or make-up, with or without a twist, decides the fate.</li>
-      <li><b>Old news alone never causes cycles.</b> The gain must be above 1 first. Things that crowding spoils only mildly settle, however stale the news.</li>
+      <li><b>The gain rule.</b> Below a gain of 1, a crowded thing settles however its news travels. Above 1, some delay always makes it cycle. Old news alone never causes cycles.</li>
       <li><b>Hands matter as well as age.</b> News smoothed through one stage cannot cause a cycle. Through two or more it can, and each added stage lowers the gain needed.</li>
-      <li><b>The overshoot rule and its ceiling.</b> A new thing's crowd overshoots when the system swings or <i>b</i>(1 + 2<i>G</i>) &gt; <i>a</i>. It never passes 1 + <i>G</i> times its lasting size, and quality can sit below the alternative while reputation catches up.</li>
-      <li><b>Cheap entry decides collapse.</b> A channel dies when pressure passes a level set by how tolerant its wanted users are, and it stays dead when the pressure eases.</li>
+      <li><b>The overshoot rule, the peak and the ceiling.</b> A new thing's crowd overshoots when people enter faster than word spreads, or when the approach swings. The peak has an exact formula, never passes 1 + <i>G</i> times the lasting crowd, and quality dips below the alternative exactly when the overshoot is more than 1/<i>G</i>.</li>
+      <li><b>Cheap entry decides collapse, and slow spammers hasten it.</b> A channel dies when pressure passes a level set by how tolerant its wanted users are, sooner if the unwanted users are slow to respond, and it stays dead when the pressure eases.</li>
+      <li><b>Three kinds of pursuit.</b> Whether the two groups can settle together depends only on tastes. What happens when they cannot depends on the followers' speed: slow followers give an endless chase, and followers who copy at once give an even mix.</li>
+      <li><b>The chase is a true cycle.</b> Past the threshold, practically every starting point leads to a repeating cycle in which both groups keep changing venue.</li>
+      <li><b>How long a venue lasts.</b> A square-root law just past the threshold, and an exact formula when choices are all-or-nothing.</li>
     </ol>
-    <h3>Five predictions that could be tested</h3>
+    <h3>Seven predictions that could be tested</h3>
     <div class="cr-wrap"><table class="cr-t">
       <thead><tr><th scope="col">If the theory is right</th><th scope="col">Where to look</th></tr></thead>
       <tbody>
@@ -121,6 +136,8 @@
         <tr><td>A small rise in the cost of unwanted entry saves a channel only before the tipping point</td><td>Caller authentication, paid messaging, verification rules</td></tr>
         <tr><td>Platforms with no substitute decay to a plateau; those with one are abandoned</td><td>Regional or professional networks against general social apps</td></tr>
         <tr><td>Published trading edges decay faster where entry is cheaper</td><td>How fast each edge faded, by trading cost</td></tr>
+        <tr><td>Where copying is nearly instant, insiders stop moving and the venues stop differing</td><td>Fast-fashion copies of runway styles; features copied between apps within weeks</td></tr>
+        <tr><td>A venue that only just fails to hold both groups lasts longest, and turnover quickens as dislike grows</td><td>Lifetimes of slang, names and platforms, against how strongly early users avoid late ones</td></tr>
       </tbody>
     </table></div>
     <h3>Limits</h3>
@@ -128,7 +145,8 @@
       <li>The models have no randomness and treat the crowd as one quantity. Real crowds are noisy and connected in networks.</li>
       <li>Owners respond. Lounges add seats and raise fees; the basic model leaves that out.</li>
       <li>Many things get <i>better</i> with users before they get worse. That growth phase is missing.</li>
-      <li>The chase swaps between two venues. It does not yet produce a string of new ones.</li>
+      <li>The chase swaps between two venues. It does not yet produce a string of new ones. Whether its cycle is the only one is not proved, and the proof that it is a cycle leans on two theorems we quote at second hand.</li>
+      <li>That every path above the tipping level ends in collapse, and the rule for exactly zero pressure, come from computer runs and a rate argument, not from proofs.</li>
       <li>People here follow rules of thumb. People who look ahead would calm some of these swings.</li>
       <li>Nothing has been fitted to data.</li>
     </ul>
@@ -145,9 +163,11 @@
   <section class="cr-sec" id="paper">
     <h2>The paper</h2>
     <div class="cr-paperbox">
-      <p><b>Crowding Out the Good: Toward a Unified Theory of Self-Defeating Popularity</b>, by Teddy Rook. A working paper of 16 pages with the catalogue, the earlier work, the equations, the proofs and the figures.</p>
+      <p><b>Crowding Out the Good: Toward a Unified Theory of Self-Defeating Popularity</b>, by Teddy Rook. A working paper of {{ with site.GetPage "/economics/crowding/paper" }}{{ index (split .Params.pdf_size " ") 0 }}{{ end }} pages with the catalogue, the earlier work, the equations, the proofs and the figures.</p>
       <p class="cr-btns"><a class="cr-btn cr-pri" href="{{ $pdf }}" download>⬇ Download the PDF</a><a class="cr-btn" href="{{ $paper }}">About the paper</a></p>
     </div>
+    <h3>The infographic</h3>
+    <a class="cr-ig" href="{{ "infographics/crowding-out-the-good/" | relURL }}"><img src="{{ "img/infographics/crowding-out-the-good-thumb.jpg" | relURL }}" alt="The infographic Crowding Out the Good: the four fates, the rule behind each, forty examples and seven predictions." width="520" height="1917" loading="lazy"><span>The whole idea on one poster: the four fates, the rule behind each, forty examples and seven things to test. Open it full size.</span></a>
     <p class="cr-more">More on this site: <a href="{{ "business/game-theory/" | relURL }}">Game Theory</a>, <a href="{{ "business/econometrics/" | relURL }}">Econometrics</a> and the <a href="{{ "economics/" | relURL }}">Economics Ladder</a>.</p>
   </section>
 </article>
