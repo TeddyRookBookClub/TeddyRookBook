@@ -426,6 +426,26 @@ theorem composition_slow_unwanted {a bH bL P R : ℝ}
     mul_nonpos_of_nonneg_of_nonpos h2.le hc1
   linarith
 
+/-- **Proposition 9 (ii), the stable half.** If `1 < P < 2 - R` and the unwanted users are fast enough,
+`(a + bH) a bH (P - 1) ≤ bL (a² (2 - R) + 2 a bH + bH²)`, every root has negative real part. -/
+theorem composition_fast_unwanted {a bH bL P R : ℝ} (ha : 0 < a) (hbH : 0 < bH) (hbL : 0 < bL)
+    (hPR : P < 2 - R) (hR : R < 1)
+    (hfast : (a + bH) * a * bH * (P - 1) ≤ bL * (a ^ 2 * (2 - R) + 2 * a * bH + bH ^ 2)) (z : ℂ)
+    (hz : cubicC (a + bH + bL) (a * bH * (1 - P) + a * bL * (2 - R) + bH * bL)
+      (a * bH * bL * (2 - R - P)) z = 0) : z.re < 0 := by
+  refine cubic_roots_left (by positivity) ?_ ?_ z hz
+  · have : 0 < 2 - R - P := by linarith
+    positivity
+  · have hK : 0 < a * (2 - R) + bH := by
+      have : 0 < 2 - R := by linarith
+      positivity
+    have key : (a + bH + bL) * (a * bH * (1 - P) + a * bL * (2 - R) + bH * bL)
+        - a * bH * bL * (2 - R - P)
+        = (a * (2 - R) + bH) * bL ^ 2
+          + (bL * (a ^ 2 * (2 - R) + 2 * a * bH + bH ^ 2) - (a + bH) * a * bH * (P - 1)) := by ring
+    have h1 : 0 < (a * (2 - R) + bH) * bL ^ 2 := by positivity
+    linarith
+
 /-- The even mix of the chase model. Variables `(x, z, y)`; `A = bI (βκ - 1)`, `g = bI β γ`, `h = bF βF`.
 The determinant of `λ I - J`: -/
 theorem mix_charpoly_det (l A a bF g h : ℝ) :
