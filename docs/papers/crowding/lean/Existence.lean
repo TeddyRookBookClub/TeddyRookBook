@@ -6,8 +6,9 @@ Every theorem in the other files that starts "take any solution" is about someth
 - `global_solution`: if the right-hand side of x' = v(x) is Lipschitz, there is a solution through every point,
   defined for all real times. Mathlib has the local theorem (Picard-Lindelöf); here the local solutions, which
   for a Lipschitz right-hand side all last at least 1/(K+1), are joined end to end.
-- `chase_solution_exists`, `headcount_solution_exists`: the chase equations and the headcount equations have a
-  solution for all time from every start, for all values of the parameters.
+- `chase_solution_exists`, `headcount_solution_exists`, `direct_solution_exists`, `two_stage_solution_exists`:
+  the chase equations, the headcount equations and the two other versions of the headcount model used for the
+  gain rule have a solution for all time from every start, for all values of the parameters.
 - `delay_solution_exists`: so does the equation with delayed reputation (Proposition 5), from every continuous
   history, by the method of steps.
 
@@ -368,6 +369,90 @@ theorem headcount_solution_exists (a b c d q0 u0 R0 N0 : ℝ) :
   refine ⟨fun t => g t 0, fun t => g t 1, by simp [hg0], by simp [hg0], fun t => ?_, fun t => ?_⟩
   · exact (hasDerivAt_pi.mp (hg t)) 0
   · exact (hasDerivAt_pi.mp (hg t)) 1
+
+/-- **The equation with no lag in reputation has a solution for all time from every start** (the first case of
+the gain rule). -/
+theorem direct_solution_exists (b c d q0 u0 N0 : ℝ) :
+    ∃ N : ℝ → ℝ, N 0 = N0 ∧
+      ∀ t, HasDerivAt N (b * (d * max ((q0 - c * N t) - u0) 0 - N t)) t := by
+  have hC : 0 ≤ |b| * (|d| * |c| + 1) := by positivity
+  have hK : LipschitzWith (Real.toNNReal (|b| * (|d| * |c| + 1)))
+      (fun N : ℝ => b * (d * max ((q0 - c * N) - u0) 0 - N)) := by
+    refine LipschitzWith.of_dist_le_mul fun p q => ?_
+    rw [Real.coe_toNNReal _ hC, Real.dist_eq, Real.dist_eq]
+    have h1 := abs_max_sub_max_le_abs ((q0 - c * p) - u0) ((q0 - c * q) - u0) 0
+    have e1 : q0 - c * p - u0 - (q0 - c * q - u0) = -c * (p - q) := by ring
+    rw [e1, abs_mul, abs_neg] at h1
+    have h2 := abs_lin (k1 := d) (k2 := 1) h1 (le_refl |p - q|)
+    rw [abs_one] at h2
+    have h4 := abs_lin (k1 := b) (k2 := 0) (w := 0) (D2 := 0) h2 (by simp)
+    have e2 : b * (d * max (q0 - c * p - u0) 0 - p) - b * (d * max (q0 - c * q - u0) 0 - q)
+        = b * (d * (max (q0 - c * p - u0) 0 - max (q0 - c * q - u0) 0) - 1 * (p - q)) - 0 * 0 := by
+      ring
+    rw [e2]
+    nlinarith
+  obtain ⟨g, hg0, hg⟩ := global_solution hK N0
+  exact ⟨g, hg0, hg⟩
+
+/-- The right-hand side of the equations with two stages of reputation, on triples `(R₁, R₂, N)`. -/
+noncomputable def twoStageField (a1 a2 b c d q0 u0 : ℝ) (p : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  ![a1 * ((q0 - c * p 2) - p 0), a2 * (p 0 - p 1), b * (d * max (p 1 - u0) 0 - p 2)]
+
+theorem twoStageField_lipschitz (a1 a2 b c d q0 u0 : ℝ) :
+    ∃ K : ℝ≥0, LipschitzWith K (twoStageField a1 a2 b c d q0 u0) := by
+  have hC : 0 ≤ |a1| * (|c| + 1) + |a2| * 2 + |b| * (|d| + 1) := by positivity
+  refine ⟨Real.toNNReal (|a1| * (|c| + 1) + |a2| * 2 + |b| * (|d| + 1)),
+    LipschitzWith.of_dist_le_mul fun p q => ?_⟩
+  rw [Real.coe_toNNReal _ hC]
+  have hD : 0 ≤ dist p q := dist_nonneg
+  have hd : ∀ i, |p i - q i| ≤ dist p q := fun i => by
+    rw [← Real.dist_eq]; exact dist_le_pi_dist p q i
+  have t1 : 0 ≤ |a1| * (|c| + 1) * dist p q := by positivity
+  have t2 : 0 ≤ |a2| * 2 * dist p q := by positivity
+  have t3 : 0 ≤ |b| * (|d| + 1) * dist p q := by positivity
+  rw [dist_pi_le_iff (mul_nonneg hC hD)]
+  intro i
+  rw [Real.dist_eq]
+  fin_cases i
+  · show |a1 * ((q0 - c * p 2) - p 0) - a1 * ((q0 - c * q 2) - q 0)| ≤ _
+    have h2 := abs_lin (k1 := c) (k2 := -1) (hd 2) (hd 0)
+    rw [abs_neg, abs_one] at h2
+    have h4 := abs_lin (k1 := -a1) (k2 := 0) (w := 0) (D2 := 0) h2 (by simp)
+    have e2 : a1 * ((q0 - c * p 2) - p 0) - a1 * ((q0 - c * q 2) - q 0)
+        = -a1 * (c * (p 2 - q 2) - -1 * (p 0 - q 0)) - 0 * 0 := by ring
+    rw [e2]
+    rw [abs_neg] at h4
+    nlinarith
+  · show |a2 * (p 0 - p 1) - a2 * (q 0 - q 1)| ≤ _
+    have h4 := abs_lin (k1 := a2) (k2 := a2) (hd 0) (hd 1)
+    have e2 : a2 * (p 0 - p 1) - a2 * (q 0 - q 1) = a2 * (p 0 - q 0) - a2 * (p 1 - q 1) := by ring
+    rw [e2]
+    nlinarith
+  · show |b * (d * max (p 1 - u0) 0 - p 2) - b * (d * max (q 1 - u0) 0 - q 2)| ≤ _
+    have h1 := abs_max_sub_max_le_abs (p 1 - u0) (q 1 - u0) 0
+    have e1 : p 1 - u0 - (q 1 - u0) = p 1 - q 1 := by ring
+    rw [e1] at h1
+    have h2 := abs_lin (k1 := d) (k2 := 1) (le_trans h1 (hd 1)) (hd 2)
+    rw [abs_one] at h2
+    have h4 := abs_lin (k1 := b) (k2 := 0) (w := 0) (D2 := 0) h2 (by simp)
+    have e2 : b * (d * max (p 1 - u0) 0 - p 2) - b * (d * max (q 1 - u0) 0 - q 2)
+        = b * (d * (max (p 1 - u0) 0 - max (q 1 - u0) 0) - 1 * (p 2 - q 2)) - 0 * 0 := by ring
+    rw [e2]
+    nlinarith
+
+/-- **The equations with two stages of reputation have a solution for all time from every start.** -/
+theorem two_stage_solution_exists (a1 a2 b c d q0 u0 r1 r2 N0 : ℝ) :
+    ∃ R1 R2 N : ℝ → ℝ, R1 0 = r1 ∧ R2 0 = r2 ∧ N 0 = N0 ∧
+      (∀ t, HasDerivAt R1 (a1 * ((q0 - c * N t) - R1 t)) t) ∧
+      (∀ t, HasDerivAt R2 (a2 * (R1 t - R2 t)) t) ∧
+      (∀ t, HasDerivAt N (b * (d * max (R2 t - u0) 0 - N t)) t) := by
+  obtain ⟨K, hK⟩ := twoStageField_lipschitz a1 a2 b c d q0 u0
+  obtain ⟨g, hg0, hg⟩ := global_solution hK ![r1, r2, N0]
+  refine ⟨fun t => g t 0, fun t => g t 1, fun t => g t 2, by simp [hg0], by simp [hg0],
+    by simp [hg0], fun t => ?_, fun t => ?_, fun t => ?_⟩
+  · exact (hasDerivAt_pi.mp (hg t)) 0
+  · exact (hasDerivAt_pi.mp (hg t)) 1
+  · exact (hasDerivAt_pi.mp (hg t)) 2
 
 /-! ## News that arrives late: the delay equation -/
 

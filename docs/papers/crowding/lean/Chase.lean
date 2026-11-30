@@ -23,6 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Artanh
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Topology.Order.Compact
 import Mathlib.Algebra.Field.Periodic
 import Mathlib.Tactic.Linarith
@@ -943,5 +944,113 @@ theorem sharp_cycle_exists {a b θ : ℝ} (ha : 0 < a) (hb : 0 < b) (hθ0 : 0 < 
     linarith
   · exact sharp_insiders_stay hb hθ0 hθ1 hyc.continuousOn (fun t _ ht => hy1 t ht)
       (fun t ht _ => hy2 t ht) hy0 hyT
+
+/-- The right side of the venue-time equation falls as the half-period grows: with
+`g(T) = 2 e^{-bT} / (1 + e^{-bT}) · e^{b t₁(T)}` and `t₁(T) = log (2 / (1 + e^{-aT})) / a`, `g` is strictly
+decreasing on `T ≥ 0`. -/
+theorem sharp_rhs_strictAnti {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    StrictAntiOn (fun T : ℝ => 2 * Real.exp (-(b * T)) / (1 + Real.exp (-(b * T)))
+      * Real.exp (b * (Real.log (2 / (1 + Real.exp (-(a * T)))) / a))) (Ici 0) := by
+  set Λ : ℝ → ℝ := fun T => Real.log 2 - b * T - Real.log (1 + Real.exp (-(b * T)))
+    + b * ((Real.log 2 - Real.log (1 + Real.exp (-(a * T)))) / a) with hΛ
+  have hpos : ∀ k T : ℝ, 0 < 1 + Real.exp (-(k * T)) := fun k T => by
+    have := Real.exp_pos (-(k * T)); linarith
+  have hEd : ∀ k T : ℝ, HasDerivAt (fun s : ℝ => Real.exp (-(k * s))) (Real.exp (-(k * T)) * (-(k * 1))) T :=
+    fun k T => (((hasDerivAt_id T).const_mul k).neg).exp
+  have hLd : ∀ k T : ℝ, HasDerivAt (fun s : ℝ => Real.log (1 + Real.exp (-(k * s))))
+      (Real.exp (-(k * T)) * (-(k * 1)) / (1 + Real.exp (-(k * T)))) T :=
+    fun k T => ((hEd k T).const_add 1).log (hpos k T).ne'
+  have hΛd : ∀ T : ℝ, HasDerivAt Λ
+      (0 - b * 1 - Real.exp (-(b * T)) * (-(b * 1)) / (1 + Real.exp (-(b * T)))
+        + b * ((0 - Real.exp (-(a * T)) * (-(a * 1)) / (1 + Real.exp (-(a * T)))) / a)) T := by
+    intro T
+    exact (((hasDerivAt_const T (Real.log 2)).sub ((hasDerivAt_id T).const_mul b)).sub (hLd b T)).add
+      ((((hasDerivAt_const T (Real.log 2)).sub (hLd a T)).div_const a).const_mul b)
+  have hanti : StrictAntiOn Λ (Ici 0) := by
+    apply strictAntiOn_of_deriv_neg (convex_Ici 0)
+    · exact fun T _ => (hΛd T).continuousAt.continuousWithinAt
+    · intro T hT
+      rw [interior_Ici] at hT
+      rw [(hΛd T).deriv]
+      have hA0 : 0 < Real.exp (-(a * T)) := Real.exp_pos _
+      have hB0 : 0 < Real.exp (-(b * T)) := Real.exp_pos _
+      have hA1 : Real.exp (-(a * T)) < 1 := by
+        have : Real.exp (-(a * T)) < Real.exp 0 :=
+          Real.exp_lt_exp.mpr (by have := mul_pos ha hT; linarith)
+        rwa [Real.exp_zero] at this
+      have hB1 : Real.exp (-(b * T)) < 1 := by
+        have : Real.exp (-(b * T)) < Real.exp 0 :=
+          Real.exp_lt_exp.mpr (by have := mul_pos hb hT; linarith)
+        rwa [Real.exp_zero] at this
+      have e : 0 - b * 1 - Real.exp (-(b * T)) * (-(b * 1)) / (1 + Real.exp (-(b * T)))
+          + b * ((0 - Real.exp (-(a * T)) * (-(a * 1)) / (1 + Real.exp (-(a * T)))) / a)
+          = b * (Real.exp (-(a * T)) * Real.exp (-(b * T)) - 1)
+            / ((1 + Real.exp (-(a * T))) * (1 + Real.exp (-(b * T)))) := by
+        have := (hpos a T).ne'
+        have := (hpos b T).ne'
+        field_simp
+        ring
+      rw [e]
+      apply div_neg_of_neg_of_pos _ (mul_pos (hpos a T) (hpos b T))
+      have : Real.exp (-(a * T)) * Real.exp (-(b * T)) < 1 := by nlinarith
+      nlinarith
+  have hG : ∀ T : ℝ, 2 * Real.exp (-(b * T)) / (1 + Real.exp (-(b * T)))
+      * Real.exp (b * (Real.log (2 / (1 + Real.exp (-(a * T)))) / a)) = Real.exp (Λ T) := by
+    intro T
+    have h2 : (0 : ℝ) < 2 := two_pos
+    show _ = Real.exp (Real.log 2 - b * T - Real.log (1 + Real.exp (-(b * T)))
+      + b * ((Real.log 2 - Real.log (1 + Real.exp (-(a * T)))) / a))
+    rw [Real.exp_add, Real.exp_sub, Real.exp_sub, Real.exp_log h2, Real.exp_log (hpos b T),
+      ← Real.log_div h2.ne' (hpos a T).ne', Real.exp_neg]
+    have e : Real.exp (b * T) ≠ 0 := (Real.exp_pos _).ne'
+    have := (hpos b T).ne'
+    rw [Real.exp_neg] at this
+    field_simp
+  intro T hT T' hT' hlt
+  show 2 * Real.exp (-(b * T')) / (1 + Real.exp (-(b * T')))
+      * Real.exp (b * (Real.log (2 / (1 + Real.exp (-(a * T')))) / a))
+    < 2 * Real.exp (-(b * T)) / (1 + Real.exp (-(b * T)))
+      * Real.exp (b * (Real.log (2 / (1 + Real.exp (-(a * T)))) / a))
+  rw [hG T, hG T']
+  exact Real.exp_lt_exp.mpr (hanti hT hT' hlt)
+
+/-- **The half-period of Proposition 16 is unique.** Two half-periods of the kind described in
+`sharp_half_period`, with the same `θ` and the same speeds, have the same length and the same moment at which
+belief crosses zero. -/
+theorem sharp_half_period_unique {a b θ T t1 T' t1' : ℝ} {z y z' y' : ℝ → ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hT : 0 ≤ T) (hT' : 0 ≤ T')
+    (h0 : 0 ≤ t1) (h1 : t1 ≤ T) (hzc : ContinuousOn z (Icc 0 T))
+    (hz : ∀ t, 0 < t → t < T → HasDerivAt z (a * (1 - z t)) t) (hsym : z T = -z 0) (hz1 : z t1 = 0)
+    (hyc : ContinuousOn y (Icc 0 T)) (hy1 : ∀ t, 0 < t → t < t1 → HasDerivAt y (b * (-1 - y t)) t)
+    (hy2 : ∀ t, t1 < t → t < T → HasDerivAt y (b * (1 - y t)) t) (hy0 : y 0 = -θ) (hyT : y T = θ)
+    (h0' : 0 ≤ t1') (h1' : t1' ≤ T') (hzc' : ContinuousOn z' (Icc 0 T'))
+    (hz' : ∀ t, 0 < t → t < T' → HasDerivAt z' (a * (1 - z' t)) t) (hsym' : z' T' = -z' 0)
+    (hz1' : z' t1' = 0)
+    (hyc' : ContinuousOn y' (Icc 0 T')) (hy1' : ∀ t, 0 < t → t < t1' → HasDerivAt y' (b * (-1 - y' t)) t)
+    (hy2' : ∀ t, t1' < t → t < T' → HasDerivAt y' (b * (1 - y' t)) t) (hy0' : y' 0 = -θ)
+    (hyT' : y' T' = θ) :
+    T = T' ∧ t1 = t1' := by
+  obtain ⟨hA, hB⟩ := sharp_half_period h0 h1 hzc hz hsym hz1 hyc hy1 hy2 hy0 hyT
+  obtain ⟨hA', hB'⟩ := sharp_half_period h0' h1' hzc' hz' hsym' hz1' hyc' hy1' hy2' hy0' hyT'
+  have ht : ∀ {T t1 : ℝ}, Real.exp (a * t1) = 2 / (1 + Real.exp (-(a * T))) →
+      b * t1 = b * (Real.log (2 / (1 + Real.exp (-(a * T)))) / a) := by
+    intro T t1 h
+    rw [← h, Real.log_exp]
+    field_simp
+  rw [ht hA] at hB
+  rw [ht hA'] at hB'
+  have hanti := sharp_rhs_strictAnti ha hb
+  have hTT : T = T' := by
+    apply hanti.injOn (mem_Ici.mpr hT) (mem_Ici.mpr hT')
+    show 2 * Real.exp (-(b * T)) / (1 + Real.exp (-(b * T)))
+        * Real.exp (b * (Real.log (2 / (1 + Real.exp (-(a * T)))) / a))
+      = 2 * Real.exp (-(b * T')) / (1 + Real.exp (-(b * T')))
+        * Real.exp (b * (Real.log (2 / (1 + Real.exp (-(a * T')))) / a))
+    linarith
+  refine ⟨hTT, ?_⟩
+  rw [← hTT] at hA'
+  have h3 : Real.exp (a * t1) = Real.exp (a * t1') := by rw [hA, hA']
+  have h4 := Real.exp_injective h3
+  exact mul_left_cancel₀ ha.ne' h4
 
 end Crowding
