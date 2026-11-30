@@ -6,8 +6,9 @@ For a real cubic  p(λ) = λ³ + c2 λ² + c1 λ + c0  (the characteristic polyn
   every complex root has negative real part   ⇔   c2 > 0,  c0 > 0  and  c0 < c2 c1      (Routh-Hurwitz).
 
 Also: what happens on each way the test can fail, the characteristic polynomials of the two linearizations in
-the paper computed as determinants, and the paper's stability statements (Propositions 9 and 13) as statements
-about the roots.
+the paper computed as determinants, the paper's stability statements (Propositions 9 and 13) as statements
+about the roots, the same test for two equations with the ringing rule (Proposition 2), and three and four
+equal stages (Proposition 7; `Stages.lean` treats any number).
 
 Not proved here: that the roots decide the stability of the full (nonlinear) equations near a resting point.
 That is the linearization theorem of the textbooks.

@@ -4,12 +4,16 @@ Crowding Out the Good: a beginning on the outside theorems behind the chase (The
 Parts (ii) and (iv) of Theorem 14 rest on two published theorems about three-dimensional systems (Katz,
 Giordano and Margaliot 2024; Zhu and Smith 1994). Those theorems are not formalized here. What this file does:
 
-  1. proves, for the chase equations, the conditions those theorems ask for that can be stated without them:
-     the sign pattern of the Jacobian, the resting points, the invariant box, and the sign of the determinant
-     at the resting point;
-  2. proves the paper's own step in part (ii): a solution that never has insiders and the followers' belief
-     strictly on the same side tends to the resting point;
-  3. states exactly what is taken from the outside theorem (`OutsideTheorem`) and proves that part (ii)
+  1. proves, for the chase equations, the conditions those theorems ask for: smoothness and analyticity, the
+     sign pattern of the Jacobian, the resting points, uniqueness of solutions, the invariant box, and the
+     sign of the determinant at the resting point;
+  2. proves the first step of the first theorem directly: a solution outside both of two excluded octants
+     stays outside both (`six_octants_invariant`);
+  3. proves the order of moves: insiders reach the line first, then the followers' belief, then the
+     followers (`insiders_move_first`, `belief_moves_second`, `followers_move_last`);
+  4. proves the paper's own step in part (ii): a solution that never has insiders and the followers' belief
+     strictly on the same side tends to the resting point (`trapped_tends_to_rest`);
+  5. states exactly what is taken from the outside theorem (`OutsideTheorem`) and proves that part (ii)
      follows from that statement (`chase_dichotomy`).
 
 The chase equations are

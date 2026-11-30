@@ -10,12 +10,12 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `Dynamics.lean` | The gain rule (Theorem 6 (i)) from the equations of motion | 12 |
 | `Stability.lean` | The stability rules for two and three equations (Routh-Hurwitz), and Propositions 2, 7 (three and four stages), 8 (first part), 9 and 13 as statements about roots | 32 |
 | `Stages.lean` | Hands as well as age (Proposition 7) for any number of stages, as a statement about roots | 6 |
-| `Delay.lean` | Old news (Proposition 5) at the level of the characteristic equation | 5 |
-| `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion | 16 |
+| `Delay.lean` | Old news (Proposition 5) at the level of the characteristic equation, in full | 7 |
+| `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion; the venue-time formula of Proposition 16 | 18 |
 | `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the six octants that solutions never leave, the order of moves, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 61 |
 | `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement; and that statement's conditions, checked | 4 |
 
-That is 187 theorems, 175 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each file except the last can be checked alone.
+That is 191 theorems, 179 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each file except the last can be checked alone.
 
 ## `Crowding.lean`: the algebra
 
@@ -87,8 +87,9 @@ With news late by a fixed delay `τ`, deviations from the plateau grow or die li
 - `critical_delay_root`: if `G > 1`, then at the delay `τc = arccos(-1/G) / (b √(G² - 1))` the number `i b √(G² - 1)` is a root. This is the critical delay and the frequency of Proposition 5.
 - `critical_delay_pos`: that delay is positive.
 - `delay_parts`, `delay_roots_left_below_critical`: **if `G > 1` and the delay is shorter than `τc`, every root still has negative real part.**
+- `delay_of_parts`, `delay_unstable_above_critical`: **if `G > 1` and the delay is longer than `τc`, some root has positive real part.**
 
-Not proved: that for `G > 1` and a delay longer than `τc` some root has positive real part.
+So Proposition 5 is proved in full as a statement about roots: below a gain of one no delay matters, and above it the critical delay is exactly `τc`.
 
 ## `Chase.lean`: both groups keep changing venue
 
@@ -98,6 +99,7 @@ The chase equations are `x' = bI (S (β (κ x - γ y)) - x)`, `z' = a (x - z)`, 
 - `zero_after_zero`, `rest_forever`: a periodic solution that touches the resting point is the resting point at all times.
 - `insiders_cross`, `followers_cross`, `belief_negative`: the three steps of the paper's argument.
 - `chase_both_change_venue`: **on every periodic solution other than the resting point, if no settled state exists, each of `x`, `z` and `y` takes both signs.**
+- `sharp_venue_time`, `sharp_venue_time_unique`: for Proposition 16 with equal speeds, `T = (2 / r) artanh √(κ/γ)` is the one positive solution of `tanh²(r T / 2) = κ/γ`.
 - `tanh_strictMono`, `tanh_le_two_mul`, `abs_tanh_le`, `chase_both_change_venue_tanh`: the same for the paper's equations, with the condition `γ > Γ(m)` for all `0 < m < 1` written as `κ m - artanh m / β < γ tanh (βF m)`.
 
 ## `ChaseConditions.lean`: a beginning on the outside theorems
@@ -144,7 +146,7 @@ As far as we know none of the following is in Mathlib, which is why this is a pr
 - The peak formula (Proposition 4), the first part of Proposition 3, the tipping point (Proposition 8) and the venue-time formula (Proposition 16) beyond their algebra.
 - Anything found by simulation: the regime map, the square-root law, the revival rule.
 
-So four of the paper's results are proved from the equations of motion (every path leads to the plateau, the gain rule, the venue-changing step of the chase, and the ceiling), the stability tests for two and three equations are proved with the paper's propositions as statements about roots, the stages rule is proved for every number of stages, old news is treated at the level of its characteristic equation (stable for every delay when the gain is below one, and for every delay below the critical one when it is above), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
+So four of the paper's results are proved from the equations of motion (every path leads to the plateau, the gain rule, the venue-changing step of the chase, and the ceiling), the stability tests for two and three equations are proved with the paper's propositions as statements about roots, the stages rule is proved for every number of stages, old news is settled at the level of its characteristic equation (stable for every delay when the gain is below one; above one, stable below the critical delay and unstable above it), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
 
 ## Running it
 
@@ -161,4 +163,4 @@ Every file except `Theorem14.lean` also stands alone. From any project that depe
 
 prints nothing when every proof in that file is accepted. `Theorem14.lean` imports `Chase.lean` and `ChaseConditions.lean`, so it needs the project.
 
-All 187 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 191 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.

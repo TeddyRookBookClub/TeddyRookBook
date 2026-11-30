@@ -571,4 +571,28 @@ theorem chase_both_change_venue_tanh (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) 
 
 end Tanh
 
+/-! ## The time in a venue for sharp switching with equal speeds (Proposition 16) -/
+
+/-- With `θ = κ / γ` in `(0, 1)`, the time `T = (2 / r) artanh √θ` solves `tanh² (r T / 2) = θ`. -/
+theorem sharp_venue_time {r θ : ℝ} (hr : 0 < r) (hθ0 : 0 < θ) (hθ1 : θ < 1) :
+    Real.tanh (r * (2 / r * Real.artanh (Real.sqrt θ)) / 2) ^ 2 = θ := by
+  have e : r * (2 / r * Real.artanh (Real.sqrt θ)) / 2 = Real.artanh (Real.sqrt θ) := by field_simp
+  have h1 : Real.sqrt θ < 1 := by
+    rw [← Real.sqrt_one]
+    exact Real.sqrt_lt_sqrt hθ0.le hθ1
+  have h0 : (-1 : ℝ) < Real.sqrt θ := by linarith [Real.sqrt_nonneg θ]
+  rw [e, Real.tanh_artanh ⟨h0, h1⟩, Real.sq_sqrt hθ0.le]
+
+/-- It is the only positive solution. -/
+theorem sharp_venue_time_unique {r θ T : ℝ} (hr : 0 < r) (hT : 0 < T)
+    (h : Real.tanh (r * T / 2) ^ 2 = θ) : T = 2 / r * Real.artanh (Real.sqrt θ) := by
+  have hpos : 0 < Real.tanh (r * T / 2) := by
+    have h0 : (0 : ℝ) < r * T / 2 := by positivity
+    have := tanh_strictMono h0
+    rwa [Real.tanh_zero] at this
+  have hs : Real.sqrt θ = Real.tanh (r * T / 2) := by
+    rw [← h, Real.sqrt_sq hpos.le]
+  rw [hs, Real.artanh_tanh]
+  field_simp
+
 end Crowding
