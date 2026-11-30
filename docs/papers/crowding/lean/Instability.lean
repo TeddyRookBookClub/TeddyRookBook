@@ -9,6 +9,7 @@ statements about solutions. Here it is applied to the chase:
   fails strictly, arbitrarily close to the even mix there are solutions that move a fixed distance away.
 - `chase_rest_stable`, `chase_even_mix_stable`: if the test holds, every solution that starts near the even mix
   tends to it at an exponential rate.
+- `chase_even_mix_unstable_below`: if γ < γ0 the even mix is unstable too.
 
 Checked with Lean 4.36.0 and Mathlib v4.36.0:   lake build Instability
 -/
@@ -407,24 +408,8 @@ theorem chase_rest_stable {a bI bF β βF κ γ : ℝ} (ha : 0 < a) (hbI : 0 < b
         - (a * bF - bI * (β * κ - 1) * (a + bF)) • J X
         - (a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF) • X := this
     rw [h']; module
-  -- the cubic is not a perfect cube
-  have hnt : ¬((a + bF - bI * (β * κ - 1)) ^ 2 = 3 * (a * bF - bI * (β * κ - 1) * (a + bF)) ∧
-      (a + bF - bI * (β * κ - 1)) ^ 3
-        = 27 * (a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF)) := by
-    rintro ⟨h1, h3⟩
-    set A' : ℝ := bI * (β * κ - 1) with hA'
-    have hs : (a - bF) ^ 2 + (a + A') ^ 2 + (bF + A') ^ 2 = 0 := by linear_combination 2 * h1
-    have e1 : (a - bF) ^ 2 = 0 := by nlinarith [sq_nonneg (a - bF), sq_nonneg (a + A'), sq_nonneg (bF + A')]
-    have e2 : (a + A') ^ 2 = 0 := by nlinarith [sq_nonneg (a - bF), sq_nonneg (a + A'), sq_nonneg (bF + A')]
-    have e1' : a - bF = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp e1
-    have e2' : a + A' = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp e2
-    have hbFa : bF = a := by linarith
-    have hAa : A' = -a := by linarith
-    rw [hbFa, hAa] at h3
-    have hpos : 0 < a * (bI * β * γ) * (a * βF) := by positivity
-    nlinarith
   have hC : 0 ≤ |bI| * (2 * β ^ 2 * (κ ^ 2 + γ ^ 2)) + |bF| * βF ^ 2 := by positivity
-  obtain ⟨δ0, A, μ, hδ0, hA, hμ, H⟩ := stable_of_cubic J hJ' h2 h0 h hnt (chaseRem bI bF β βF κ γ) hC
+  obtain ⟨δ0, A, μ, hδ0, hA, hμ, H⟩ := stable_of_cubic J hJ' h2 h0 h (chaseRem bI bF β βF κ γ) hC
     one_pos (fun X _ => chaseRem_bound bI bF β βF κ γ X)
   refine ⟨δ0 / 3, A, μ, by positivity, hA, hμ, fun x z y hx0 hz0 hy0 hx hz hy t ht => ?_⟩
   have hstart : ‖(fun t => vec (x t) (z t) (y t)) 0‖ < δ0 := by
@@ -468,6 +453,86 @@ theorem chase_even_mix_stable {a bI bF β βF κ γ : ℝ} (ha : 0 < a) (hbI : 0
       mul_le_mul_of_nonneg_right h3 (by positivity)
     nlinarith [mul_pos ha hbF, sq_nonneg (a - bF)]
   exact chase_rest_stable ha hbI hbF hβ hβF hγ h2 h0 hmix
+
+theorem chaseJac_cubic_apply (a bI bF β βF κ γ : ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
+    toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ)
+        (toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ)
+          (toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ) X))
+      = -((a + bF - bI * (β * κ - 1)) • toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ)
+            (toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ) X))
+        - (a * bF - bI * (β * κ - 1) * (a + bF))
+            • toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ) X
+        - (a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF) • X := by
+  set J := toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ) with hJ
+  have hJ3 : J * J * J = -(a + bF - bI * (β * κ - 1)) • (J * J)
+      - (a * bF - bI * (β * κ - 1) * (a + bF)) • J
+      - (a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF) • 1 := by
+    rw [hJ, ← map_mul, ← map_mul, chaseJac_cubic]
+    simp only [map_sub, map_smul, map_mul, map_one]
+  have := congrArg (fun L : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) => L X) hJ3
+  have h' : J (J (J X)) = (-(a + bF - bI * (β * κ - 1))) • J (J X)
+      - (a * bF - bI * (β * κ - 1) * (a + bF)) • J X
+      - (a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF) • X := this
+  rw [h']; module
+
+set_option maxHeartbeats 1600000 in
+/-- **Below `γ0` the even mix is unstable** (the remaining case of Proposition 13, for the equations
+themselves). If `γ < γ0 = (βκ - 1) / (β βF)`, there is an `ε > 0` such that arbitrarily close to the even mix
+there are solutions of the chase equations that get at least `ε` from it in some coordinate. -/
+theorem chase_even_mix_unstable_below {a bI bF β βF κ γ : ℝ} (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF)
+    (hβ : 0 < β) (hβF : 0 < βF) (hγ : 0 < γ) (hγ0 : γ < (β * κ - 1) / (β * βF)) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ δ : ℝ, 0 < δ → ∃ x z y : ℝ → ℝ,
+      |x 0| < δ ∧ |z 0| < δ ∧ |y 0| < δ ∧
+      (∀ t, HasDerivAt x (bI * (Real.tanh (β * (κ * x t - γ * y t)) - x t)) t) ∧
+      (∀ t, HasDerivAt z (a * (x t - z t)) t) ∧
+      (∀ t, HasDerivAt y (bF * (Real.tanh (βF * z t) - y t)) t) ∧
+      ∃ t, 0 ≤ t ∧ (ε ≤ |x t| ∨ ε ≤ |z t| ∨ ε ≤ |y t|) := by
+  have h0 : a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF < 0 := by
+    have h1 : γ * (β * βF) < β * κ - 1 := by rwa [lt_div_iff₀ (by positivity)] at hγ0
+    have h2 : a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF
+        = -(a * bI * bF * ((β * κ - 1) - γ * (β * βF))) := by ring
+    rw [h2]
+    have : 0 < (β * κ - 1) - γ * (β * βF) := by linarith
+    have : 0 < a * bI * bF * ((β * κ - 1) - γ * (β * βF)) := by positivity
+    linarith
+  have hcyc : ∀ τ Δ : ℝ,
+      toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ)
+          (toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ) (vec 0 0 1))
+        - τ • toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ) (vec 0 0 1)
+        + Δ • vec 0 0 1 ≠ 0 := by
+    intro τ Δ hzero
+    have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v 1) hzero
+    simp [vec, toEuclideanCLM_toLp, chaseJac, dotProduct, Fin.sum_univ_three] at h1
+    rcases h1 with h | (h | h) | h <;> linarith
+  have hC : 0 ≤ |bI| * (2 * β ^ 2 * (κ ^ 2 + γ ^ 2)) + |bF| * βF ^ 2 := by positivity
+  obtain ⟨ε, hε, H⟩ := unstable_of_cubic_neg
+    (toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (chaseJac a bI bF β βF κ γ))
+    (chaseJac_cubic_apply a bI bF β βF κ γ) h0 (chaseRem bI bF β βF κ γ) hC one_pos
+    (fun X _ => chaseRem_bound bI bF β βF κ γ X) (vec 0 0 1) hcyc
+  refine ⟨ε / 3, by positivity, fun δ hδ => ?_⟩
+  obtain ⟨X0, hX0, HX⟩ := H δ hδ
+  obtain ⟨x, z, y, ex, ez, ey, hx, hz, hy⟩ :=
+    Existence.chase_solution_exists a bI bF β βF κ γ (X0 0) (X0 1) (X0 2)
+  refine ⟨x, z, y, by rw [ex]; exact lt_of_le_of_lt (abs_apply_le X0 0) hX0,
+    by rw [ez]; exact lt_of_le_of_lt (abs_apply_le X0 1) hX0,
+    by rw [ey]; exact lt_of_le_of_lt (abs_apply_le X0 2) hX0, hx, hz, hy, ?_⟩
+  have hinit : (fun t => vec (x t) (z t) (y t)) 0 = X0 := by
+    show vec (x 0) (z 0) (y 0) = X0
+    rw [ex, ez, ey]
+    ext i
+    fin_cases i <;> simp [vec]
+  obtain ⟨t, ht, hbig⟩ := HX _ hinit (fun s _ => hasDerivAt_vec (hx s) (hz s) (hy s))
+  refine ⟨t, ht, ?_⟩
+  have hs := norm_le_sum (vec (x t) (z t) (y t))
+  have e0 : vec (x t) (z t) (y t) 0 = x t := by simp [vec]
+  have e1' : vec (x t) (z t) (y t) 1 = z t := by simp [vec]
+  have e2 : vec (x t) (z t) (y t) 2 = y t := by simp [vec]
+  rw [e0, e1', e2] at hs
+  by_contra hcon
+  simp only [not_or, not_le] at hcon
+  obtain ⟨g1, g2, g3⟩ := hcon
+  have h5 : ε ≤ ‖vec (x t) (z t) (y t)‖ := hbig
+  linarith
 
 end Chase
 

@@ -124,24 +124,9 @@ theorem two_stage_stable (ha1 : 0 < a1) (ha2 : 0 < a2) (hb : 0 < b) (hc : 0 < c)
         ∀ t, 0 ≤ t → r1 t ^ 2 + r2 t ^ 2 + n t ^ 2
           ≤ A * (r1 0 ^ 2 + r2 0 ^ 2 + n 0 ^ 2) * Real.exp (-(μ * t)) := by
   have hG : 0 < c * d := mul_pos hc hd
-  have hnt : ¬((a1 + a2 + b) ^ 2 = 3 * (a1 * a2 + a1 * b + a2 * b) ∧
-      (a1 + a2 + b) ^ 3 = 27 * (a1 * a2 * b * (1 + c * d))) := by
-    rintro ⟨h1, h3⟩
-    have hs : (a1 - a2) ^ 2 + (a1 - b) ^ 2 + (a2 - b) ^ 2 = 0 := by linear_combination 2 * h1
-    have e1 : (a1 - a2) ^ 2 = 0 := by
-      nlinarith [sq_nonneg (a1 - a2), sq_nonneg (a1 - b), sq_nonneg (a2 - b)]
-    have e2 : (a1 - b) ^ 2 = 0 := by
-      nlinarith [sq_nonneg (a1 - a2), sq_nonneg (a1 - b), sq_nonneg (a2 - b)]
-    have e1' : a1 - a2 = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp e1
-    have e2' : a1 - b = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp e2
-    have h12 : a2 = a1 := by linarith
-    have h1b : b = a1 := by linarith
-    rw [h12, h1b] at h3
-    have : 0 < a1 * a1 * a1 * (c * d) := by positivity
-    nlinarith
   obtain ⟨δ0, A, μ, hδ0, hA, hμ, H⟩ := stable_of_cubic
     (Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (stageJac a1 a2 b c d)) (stage_cubic_apply a1 a2 b c d)
-    (by positivity) (by positivity) hRH hnt (stageRem b d ρ) le_rfl hρ (fun X hX => stageRem_zero X hX)
+    (by positivity) (by positivity) hRH (stageRem b d ρ) le_rfl hρ (fun X hX => stageRem_zero X hX)
   refine ⟨δ0 / 3, A, μ, by positivity, hA, hμ, fun r1 r2 n h10 h20 hn0 h1 h2 h3 t ht => ?_⟩
   have hstart : ‖(fun t => Instability.vec (r1 t) (r2 t) (n t)) 0‖ < δ0 := by
     have hs := norm_le_sum (Instability.vec (r1 0) (r2 0) (n 0))
@@ -170,12 +155,14 @@ theorem two_stage_unstable (ha1 : 0 < a1) (ha2 : 0 < a2) (hb : 0 < b) (hc : 0 < 
         (∀ t, 0 ≤ t → HasDerivAt n (b * (d * max (r2 t + ρ) 0 - d * ρ - n t)) t) →
         ∃ t, 0 ≤ t ∧ (ε < |r1 t| ∨ ε < |r2 t| ∨ ε < |n t|) := by
   have hG : 0 < c * d := mul_pos hc hd
-  have he : ∀ l : ℝ, Lp (Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (stageJac a1 a2 b c d)) l
-      (Lp (Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (stageJac a1 a2 b c d)) l (Instability.vec 0 0 1)) ≠ 0 := by
-    intro l hzero
+  have he : ∀ τ Δ : ℝ,
+      Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (stageJac a1 a2 b c d)
+          (Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (stageJac a1 a2 b c d) (Instability.vec 0 0 1))
+        - τ • Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (stageJac a1 a2 b c d) (Instability.vec 0 0 1)
+        + Δ • Instability.vec 0 0 1 ≠ 0 := by
+    intro τ Δ hzero
     have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v 1) hzero
-    simp [Lp_apply, Instability.vec, Matrix.toEuclideanCLM_toLp, stageJac, dotProduct,
-      Fin.sum_univ_three] at h1
+    simp [Instability.vec, Matrix.toEuclideanCLM_toLp, stageJac, dotProduct, Fin.sum_univ_three] at h1
     rcases h1 with h | h | h <;> linarith
   obtain ⟨ε, hε, H⟩ := unstable_of_cubic
     (Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) (stageJac a1 a2 b c d)) (stage_cubic_apply a1 a2 b c d)
