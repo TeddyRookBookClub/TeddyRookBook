@@ -9,11 +9,17 @@ each take both signs.
 
 `OutsideTheorem` is the one unproved ingredient. It is a hypothesis of the theorem, not an axiom.
 
+The last part of the file ties that hypothesis down. `OutsideConditions` lists what the published theorem asks
+of a system; `outside_conditions` proves that the chase equations meet every item on the list under the
+paper's assumptions; and `chase_theorem_checked` then needs only the implication "if the conditions hold, the
+conclusion holds", which is the published theorem itself.
+
 Unlike the other files this one imports its neighbours, so it is checked with the project in this folder:
     lake build
 -/
 import Chase
 import ChaseConditions
+import Stability
 
 open Filter Topology
 
@@ -63,5 +69,68 @@ theorem chase_theorem (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) 
   rcases chase_dichotomy ha hbI hbF hβF hout hsol hbox with h0 | ⟨P, p, q, r, hcyc, happ⟩
   · exact Or.inl h0
   · exact Or.inr ⟨P, p, q, r, hcyc, happ, cycle_changes_venue ha hbI hbF hβ hβF hκ hγ hΓ hcyc⟩
+
+/-! ## The outside theorem with its conditions -/
+
+/-- What the theorem of Katz, Giordano and Margaliot asks of a three-dimensional system, written out for the
+chase equations. (It also asks that the equations be smooth, which they are, since `tanh` is; that item is
+not recorded here.) -/
+structure OutsideConditions (a bI bF β βF κ γ : ℝ) : Prop where
+  /-- The sign pattern of the Jacobian, at every point. -/
+  sign : ∀ x z y : ℝ, -(bI * β * γ * (1 - Real.tanh (β * (κ * x - γ * y)) ^ 2)) < 0 ∧ 0 < a ∧
+    0 < bF * βF * (1 - Real.tanh (βF * z) ^ 2)
+  /-- The box is invariant. -/
+  box : ∀ (T0 : ℝ) (x z y : ℝ → ℝ), IsSolution a bI bF β βF κ γ T0 x z y → ∀ t0, T0 < t0 →
+    |x t0| ≤ 1 → |z t0| ≤ 1 → |y t0| ≤ 1 → ∀ t, t0 ≤ t → |x t| ≤ 1 ∧ |z t| ≤ 1 ∧ |y t| ≤ 1
+  /-- The even mix is the only resting point. -/
+  rest : ∀ x z y : ℝ, fx bI β κ γ x y = 0 ∧ fz a x z = 0 ∧ fy bF βF z y = 0 → x = 0 ∧ z = 0 ∧ y = 0
+  /-- The determinant of the Jacobian at the even mix is negative. -/
+  det : Matrix.det !![bI * (β * κ - 1), 0, -(bI * β * γ); a, -a, 0; 0, bF * βF, -bF] < 0
+  /-- The even mix is unstable: the characteristic polynomial there has a root with positive real part. -/
+  unstable : ∃ w : ℂ, cubicC (a + bF - bI * (β * κ - 1)) (a * bF - bI * (β * κ - 1) * (a + bF))
+    (a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF) w = 0 ∧ 0 < w.re
+
+/-- **The chase equations meet every condition**, under the assumptions of Theorem 14: no settled state
+(`γ > Γ(m)` for all `0 < m < 1`), `γ > γ0`, and an unstable even mix in the sense of Proposition 13 (with
+`A = bI (βκ - 1)`: either `A ≥ a bF / (a + bF)`, or `γ > γ_mix`). -/
+theorem outside_conditions (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hβF : 0 < βF)
+    (hγ : 0 < γ)
+    (hΓ : ∀ m, 0 < m → m < 1 → κ * m - Real.artanh m / β < γ * Real.tanh (βF * m))
+    (hγ0 : (β * κ - 1) / (β * βF) < γ)
+    (hmix : a * bF ≤ bI * (β * κ - 1) * (a + bF) ∨
+      (a + bF - bI * (β * κ - 1)) * (a * bF - bI * (β * κ - 1) * (a + bF))
+        < a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF) :
+    OutsideConditions a bI bF β βF κ γ where
+  sign := fun x z y => sign_pattern ha hbI hbF hβ hβF hγ κ x z y
+  box := fun _ _ _ _ h _ ht0 hx hz hy => box_invariant ha hbI hbF h ht0 hx hz hy
+  rest := fun _ _ _ h => rest_unique ha hbI hbF hβ hγ hΓ h
+  det := (det_at_origin_neg ha hbI hbF hβ hβF).mpr hγ0
+  unstable := by
+    have h0 : 0 < a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF := by
+      rw [mix_constant_term hβ hβF]
+      have : 0 < γ - (β * κ - 1) / (β * βF) := by linarith
+      positivity
+    obtain ⟨_, _, _, _, hw⟩ := mix_unstable_roots h0 hmix
+    exact hw
+
+/-- **Theorem 14 (ii) and (iii), with the conditions of the outside theorem checked.** The only thing assumed
+is the published theorem itself, in the form "if a system meets the conditions, then a solution in the box
+that at some moment has `x z > 0` approaches a cycle". -/
+theorem chase_theorem_checked (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hβF : 0 < βF)
+    (hκ : 0 < κ) (hγ : 0 < γ)
+    (hΓ : ∀ m, 0 < m → m < 1 → κ * m - Real.artanh m / β < γ * Real.tanh (βF * m))
+    (hγ0 : (β * κ - 1) / (β * βF) < γ)
+    (hmix : a * bF ≤ bI * (β * κ - 1) * (a + bF) ∨
+      (a + bF - bI * (β * κ - 1)) * (a * bF - bI * (β * κ - 1) * (a + bF))
+        < a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF)
+    (hpublished : OutsideConditions a bI bF β βF κ γ → OutsideTheorem a bI bF β βF κ γ)
+    (h : IsSolution a bI bF β βF κ γ T0 x z y) :
+    (Tendsto x atTop (𝓝 0) ∧ Tendsto z atTop (𝓝 0) ∧ Tendsto y atTop (𝓝 0)) ∨
+      ∃ P p q r, IsCycle a bI bF β βF κ γ P p q r ∧
+        (∀ ε > 0, ∀ᶠ t in atTop, ∃ s, |x t - p s| < ε ∧ |z t - q s| < ε ∧ |y t - r s| < ε) ∧
+        ((∃ t, p t < 0) ∧ ∃ t, 0 < p t) ∧ ((∃ t, q t < 0) ∧ ∃ t, 0 < q t) ∧
+          ((∃ t, r t < 0) ∧ ∃ t, 0 < r t) :=
+  chase_theorem ha hbI hbF hβ hβF hκ hγ hΓ
+    (hpublished (outside_conditions ha hbI hbF hβ hβF hγ hΓ hγ0 hmix)) h
 
 end Crowding

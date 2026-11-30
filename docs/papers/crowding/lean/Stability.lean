@@ -288,11 +288,13 @@ theorem cubic_boundary_pair {c2 c1 c0 : ℝ} (h1 : 0 < c1) (h : c0 = c2 * c1) :
           + c1 * (-Real.sqrt c1) = 0
       linear_combination (Real.sqrt c1) * hs
 
-/-- If `c0 > 0` but `c2 c1 < c0`, there is one negative real root and every other root has positive real
-part: one direction dies away and the other two grow, swinging or not. -/
-theorem cubic_one_stable_two_unstable {c2 c1 c0 : ℝ} (h0 : 0 < c0) (h : c2 * c1 < c0) :
+/-- If `c0 > 0` and the test fails strictly (`c2 ≤ 0`, or `c2 c1 < c0`), there is one negative real root,
+every other root has positive real part, and there is such an other root: one direction dies away and the
+other two grow, swinging or not. -/
+theorem cubic_one_stable_two_unstable {c2 c1 c0 : ℝ} (h0 : 0 < c0) (h : c2 ≤ 0 ∨ c2 * c1 < c0) :
     ∃ r : ℝ, r < 0 ∧ cubicR c2 c1 c0 r = 0 ∧
-      ∀ z : ℂ, cubicC c2 c1 c0 z = 0 → z = (r : ℂ) ∨ 0 < z.re := by
+      (∀ z : ℂ, cubicC c2 c1 c0 z = 0 → z = (r : ℂ) ∨ 0 < z.re) ∧
+      ∃ z : ℂ, cubicC c2 c1 c0 z = 0 ∧ 0 < z.re := by
   -- a negative real root: the cubic is positive at 0 and negative far to the left
   obtain ⟨r, hr⟩ : ∃ r : ℝ, r < 0 ∧ cubicR c2 c1 c0 r = 0 := by
     -- reflect: -p(-x) = x³ - c2 x² + c1 x - c0 has negative constant term
@@ -301,7 +303,6 @@ theorem cubic_one_stable_two_unstable {c2 c1 c0 : ℝ} (h0 : 0 < c0) (h : c2 * c
     unfold cubicR at hs ⊢
     linear_combination (-1 : ℝ) * hs
   obtain ⟨hr0, hrr⟩ := hr
-  refine ⟨r, hr0, hrr, ?_⟩
   set α : ℝ := c2 + r with hα
   set β : ℝ := c1 + (c2 + r) * r with hβ
   have hc0 : c0 = -(r * β) := by
@@ -314,17 +315,17 @@ theorem cubic_one_stable_two_unstable {c2 c1 c0 : ℝ} (h0 : 0 < c0) (h : c2 * c
   have e : c2 * c1 - c0 = α * (r ^ 2 - α * r + β) := by
     rw [hc0, hα, hβ]; ring
   have hαneg : α < 0 := by
-    by_contra ha
-    have ha' : 0 ≤ α := not_lt.mp ha
-    have : 0 ≤ α * (r ^ 2 - α * r + β) := by
-      apply mul_nonneg ha'
-      nlinarith [sq_nonneg r, mul_nonneg ha' (neg_nonneg.mpr hr0.le)]
-    linarith
-  intro z hz
-  rw [cubic_factor hrr z] at hz
-  rcases mul_eq_zero.mp hz with h1 | h1
-  · left; exact sub_eq_zero.mp h1
-  · right
+    rcases h with hc2 | hlt
+    · rw [hα]; linarith
+    · by_contra ha
+      have ha' : 0 ≤ α := not_lt.mp ha
+      have : 0 ≤ α * (r ^ 2 - α * r + β) := by
+        apply mul_nonneg ha'
+        nlinarith [sq_nonneg r, mul_nonneg ha' (neg_nonneg.mpr hr0.le)]
+      linarith
+  -- every root of the quadratic factor has positive real part
+  have hquad : ∀ z : ℂ, z ^ 2 + (α : ℂ) * z + (β : ℂ) = 0 → 0 < z.re := by
+    intro z h1
     obtain ⟨hre, him⟩ := (quad_eq_zero_iff α β z).mp h1
     by_cases hy : z.im = 0
     · rw [hy] at hre
@@ -335,6 +336,14 @@ theorem cubic_one_stable_two_unstable {c2 c1 c0 : ℝ} (h0 : 0 < c0) (h : c2 * c
       rcases mul_eq_zero.mp hfac with h' | h'
       · exact absurd h' hy
       · linarith
+  refine ⟨r, hr0, hrr, ?_, ?_⟩
+  · intro z hz
+    rw [cubic_factor hrr z] at hz
+    rcases mul_eq_zero.mp hz with h1 | h1
+    · left; exact sub_eq_zero.mp h1
+    · right; exact hquad z h1
+  · obtain ⟨z, hz, _, _⟩ := quad_root α β
+    exact ⟨z, by rw [cubic_factor hrr z, hz, mul_zero], hquad z hz⟩
 
 /-! ## The two characteristic polynomials of the paper, as determinants -/
 
@@ -359,6 +368,13 @@ theorem composition_partials {F R m H L : ℝ} (hF : 0 < F) (hR : 0 < R) (hH : H
     rw [hH, hL, hm]; field_simp; ring
   rw [hsum, hL, hm, hH]
   constructor <;> field_simp
+
+/-- **Proposition 8, first part.** With `H = F` and `L = m R` at rest, trust equals quality, `R = H / (H + L)`,
+exactly when `m R² = F (1 - R)`. -/
+theorem composition_rest_iff {F m R H L : ℝ} (hH : H = F) (hL : L = m * R) (hpos : 0 < H + L) :
+    R = H / (H + L) ↔ m * R ^ 2 = F * (1 - R) := by
+  rw [eq_div_iff hpos.ne', hH, hL]
+  constructor <;> intro h <;> linear_combination h
 
 /-- With `P = (1 - R) R F' / F`, the determinant is the cubic of Proposition 9. -/
 theorem composition_cubic (l a bH bL P R qH qL F' m : ℝ) (hP : qH * F' = P) (hL : qL * m = -(1 - R)) :
@@ -447,13 +463,23 @@ theorem mix_stable_roots {A a bF c0 : ℝ} (ha : 0 < a) (hb : 0 < bF) :
     have : (a + bF) * (a + bF) ≤ A * (a + bF) := mul_le_mul_of_nonneg_right hA' hab.le
     nlinarith [mul_pos ha hb]
 
-/-- **Proposition 13, second half.** If the even mix is past `γ0` (`c0 > 0`) and the test fails strictly, there
-is one negative real root and all other roots have positive real part. -/
+/-- **Proposition 13, second half.** If the even mix is past `γ0` (`c0 > 0`) and either `A ≥ a bF / (a + bF)`
+or the constant term exceeds `(a + bF - A)(a bF - A (a + bF))` (that is, `γ > γ_mix`), there is one negative
+real root, every other root has positive real part, and such a root exists. -/
 theorem mix_unstable_roots {A a bF c0 : ℝ} (h0 : 0 < c0)
-    (h : (a + bF - A) * (a * bF - A * (a + bF)) < c0) :
+    (h : a * bF ≤ A * (a + bF) ∨ (a + bF - A) * (a * bF - A * (a + bF)) < c0) :
     ∃ r : ℝ, r < 0 ∧ cubicR (a + bF - A) (a * bF - A * (a + bF)) c0 r = 0 ∧
-      ∀ z : ℂ, cubicC (a + bF - A) (a * bF - A * (a + bF)) c0 z = 0 → z = (r : ℂ) ∨ 0 < z.re :=
-  cubic_one_stable_two_unstable h0 h
+      (∀ z : ℂ, cubicC (a + bF - A) (a * bF - A * (a + bF)) c0 z = 0 → z = (r : ℂ) ∨ 0 < z.re) ∧
+      ∃ z : ℂ, cubicC (a + bF - A) (a * bF - A * (a + bF)) c0 z = 0 ∧ 0 < z.re := by
+  apply cubic_one_stable_two_unstable h0
+  rcases h with h1 | h2
+  · rcases le_or_gt (a + bF - A) 0 with hc2 | hc2
+    · exact Or.inl hc2
+    · right
+      have : (a + bF - A) * (a * bF - A * (a + bF)) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos hc2.le (by linarith)
+      linarith
+  · exact Or.inr h2
 
 /-! ## Three equal stages (Proposition 7 with n = 3) -/
 

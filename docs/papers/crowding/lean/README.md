@@ -8,13 +8,13 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `Crowding.lean` | The algebraic step on which each numbered result turns | 33 |
 | `Plateau.lean` | Every path leads to the plateau (Proposition 1), and the ceiling of Proposition 3, from the equations of motion | 18 |
 | `Dynamics.lean` | The gain rule (Theorem 6 (i)) from the equations of motion | 12 |
-| `Stability.lean` | The stability rules for two and three equations (Routh-Hurwitz), and Propositions 2, 7 (three and four stages), 9 and 13 as statements about roots | 31 |
+| `Stability.lean` | The stability rules for two and three equations (Routh-Hurwitz), and Propositions 2, 7 (three and four stages), 8 (first part), 9 and 13 as statements about roots | 32 |
 | `Delay.lean` | Old news (Proposition 5) at the level of the characteristic equation | 3 |
 | `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion | 16 |
 | `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 37 |
-| `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement | 2 |
+| `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement; and that statement's conditions, checked | 4 |
 
-That is 152 theorems, 140 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each of the first seven files can be checked alone.
+That is 155 theorems, 143 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each of the first seven files can be checked alone.
 
 ## `Crowding.lean`: the algebra
 
@@ -60,10 +60,11 @@ For a real cubic `λ³ + c2 λ² + c1 λ + c0`:
 - `cubic_unstable_of_not`: if the test fails, some root has zero or positive real part.
 - `cubic_pos_root_of_neg`: if `c0 < 0` there is a positive real root.
 - `cubic_boundary_pair`: on the boundary `c0 = c2 c1` there is a pair `± i √c1` on the imaginary axis.
-- `cubic_one_stable_two_unstable`: if `c0 > 0` and `c2 c1 < c0`, there is one negative real root and every other root has positive real part.
+- `cubic_one_stable_two_unstable`: if `c0 > 0` and the test fails strictly (`c2 ≤ 0`, or `c2 c1 < c0`), there is one negative real root, every other root has positive real part, and such a root exists.
+- `composition_rest_iff`: at rest, trust equals quality exactly when `m R² = F (1 - R)` (Proposition 8, first part).
 - `composition_charpoly`, `composition_partials`, `composition_cubic`: the characteristic polynomial of the composition channel, computed as a 3 by 3 determinant, is the cubic of Proposition 9.
 - `composition_stable`, `composition_tipped`, `composition_slow_unwanted`: Proposition 9 as statements about the roots.
-- `mix_charpoly_det`, `mix_constant_term`, `mix_stable_roots`, `mix_unstable_roots`: the same for the even mix (Proposition 13), including its second half.
+- `mix_charpoly_det`, `mix_constant_term`, `mix_stable_roots`, `mix_unstable_roots`: the same for the even mix (Proposition 13), including its second half under the paper's exact condition (`A ≥ a bF / (a + bF)`, or `γ > γ_mix`).
 - `three_stages_poly`, `three_stages_stable_iff`, `four_stages_stable_iff`: Proposition 7 for three and four equal stages. The roots of `(λ + b)ⁿ + G bⁿ` all have negative real part if and only if `G < 8` (n = 3) or `G < 4` (n = 4).
 - `quad_roots_left_iff`, `quad_nonreal_iff`, `plateau_charpoly`, `plateau_roots_left`, `plateau_rings_iff`: the same test for two equations, and Proposition 2: at the plateau the roots are not real exactly when `(a - b)² < 4 a b G`.
 
@@ -106,6 +107,9 @@ Parts (ii) and (iv) of Theorem 14 rest on two published theorems about three-dim
 
 - `cycle_changes_venue`: on every cycle, each of `x`, `z` and `y` takes both signs.
 - `chase_theorem`: **given `OutsideTheorem`, and `γ > Γ(m)` for all `0 < m < 1`, every solution of the chase equations, from any start, either tends to the resting point or approaches a cycle on which insiders, the followers' belief and the followers each take both signs.** The outside theorem is a hypothesis of this statement, not an axiom.
+- `OutsideConditions`: what the published theorem asks of a system, written out for the chase equations: the sign pattern at every point, the invariant box, a single resting point, a negative determinant there, and a root with positive real part. (Smoothness, which also holds, is not recorded.)
+- `outside_conditions`: **the chase equations meet every one of these conditions** under the assumptions of Theorem 14.
+- `chase_theorem_checked`: the same conclusion as `chase_theorem`, now assuming only the implication "if a system meets the conditions, then the conclusion holds". That implication is the published theorem itself.
 
 ### What a full formal proof of Theorem 14 would still need
 
@@ -142,4 +146,4 @@ Each of the first seven files also stands alone. From any project that depends o
 
 prints nothing when every proof in that file is accepted. `Theorem14.lean` imports `Chase.lean` and `ChaseConditions.lean`, so it needs the project.
 
-All 152 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 155 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
