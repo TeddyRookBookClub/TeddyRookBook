@@ -1,5 +1,6 @@
 /-
-Crowding Out the Good: the overshoot rule (Proposition 3), proved from the equations of motion.
+Crowding Out the Good: the overshoot rule (Proposition 3) and the size of the peak (Proposition 4), proved
+from the equations of motion.
 
 The headcount model is  R' = a (q0 - c N - R),  N' = b (d (R - u0)⁺ - N).  A fresh start means N(0) = 0 and
 R(0) = q0. Main result (`overshoot_iff`): from a fresh start the crowd rises above its long-run level N* at
@@ -11,6 +12,9 @@ How: with r = R - R*, n = N - N* the equations are linear as long as n ≤ 0, be
 its long-run level. If the roots λ₂ ≤ λ₁ of the linear part are real, w = n' - λ₂ n obeys w' = λ₁ w, so w keeps
 its sign, and n e^{-λ₂ t} rises or falls for ever accordingly. If they are complex, the quantity
 p sin ωt - m ω cos ωt (with m = n e^{σt}, p = m') is constant, which forces n to be positive by time π/ω.
+
+The size of the peak (`peak_sq`): in the linear regime the energy p² + (a b (1 + G) - σ²) m² is constant. At a
+moment when the crowd is momentarily constant, p = σ m, which gives (N - N*)² = N*² (G b / a) e^{-(a+b) t}.
 
 Checked with Lean 4.36.0 and Mathlib v4.36.0:   lake env lean Overshoot.lean
 -/
@@ -388,6 +392,97 @@ theorem overshoot_iff_deviations (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 
           rw [hw0]; exact mul_pos hdρ (key.mpr h)
         exact real_overshoot ha hc hρ hT0 hr hn hr0' hn0'.le hν0 hν2 hw0pos
 
+/-! ### The size of the peak -/
+
+/-- **The peak formula, in deviations.** From a fresh start, as long as reputation has stayed above the
+alternative (`r + ρ ≥ 0`, the linear regime), at any moment when the crowd is momentarily constant
+(`d r = n`: a peak or a trough) its squared distance from the long-run level is `(d ρ)² (b G / a) e^{-(a+b) t}`. -/
+theorem peak_sq_deviations (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hT0 : T0 < 0)
+    (hr : ∀ t, T0 < t → HasDerivAt r (a * (-c * n t - r t)) t)
+    (hn : ∀ t, T0 < t → HasDerivAt n (b * (phi d ρ (r t) - n t)) t)
+    (hr0 : r 0 = c * (d * ρ)) (hn0 : n 0 = -(d * ρ)) {t : ℝ} (ht : 0 ≤ t)
+    (hreg : ∀ u, 0 ≤ u → u ≤ t → 0 ≤ r u + ρ) (hcrit : d * r t = n t) :
+    n t ^ 2 * Real.exp ((a + b) * t) = (d * ρ) ^ 2 * (b * (c * d) / a) := by
+  have hlin : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt n (b * (d * r u - n u)) u := by
+    intro u hu hu'
+    refine (hn u (lt_of_lt_of_le hT0 hu)).congr_deriv ?_
+    unfold phi
+    rw [max_eq_left (hreg u hu hu')]; ring
+  have hE : ∀ u : ℝ, HasDerivAt (fun s => Real.exp ((a + b) / 2 * s))
+      (Real.exp ((a + b) / 2 * u) * ((a + b) / 2)) u := fun u =>
+    (hasDerivAt_const_mul ((a + b) / 2)).exp
+  -- m = n e^{σt}, p = m', and p' = -Ω m with Ω = a b (1 + G) - σ²
+  have hm : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt (fun s => n s * Real.exp ((a + b) / 2 * s))
+      ((b * d * r u - b * n u + (a + b) / 2 * n u) * Real.exp ((a + b) / 2 * u)) u := by
+    intro u hu hu'
+    exact ((hlin u hu hu').mul (hE u)).congr_deriv (by ring)
+  have hp : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt
+      (fun s => (b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s))
+      (-(a * b * (1 + c * d) - ((a + b) / 2) ^ 2) * (n u * Real.exp ((a + b) / 2 * u))) u := by
+    intro u hu hu'
+    have h1 := (((hr u (lt_of_lt_of_le hT0 hu)).const_mul (b * d)).fun_sub
+      ((hlin u hu hu').const_mul b)).fun_add ((hlin u hu hu').const_mul ((a + b) / 2))
+    exact (h1.mul (hE u)).congr_deriv (by ring)
+  -- the energy p² + Ω m² is constant
+  have hEn : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt
+      (fun s => ((b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s))
+          * ((b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s))
+        + (a * b * (1 + c * d) - ((a + b) / 2) ^ 2)
+          * ((n s * Real.exp ((a + b) / 2 * s)) * (n s * Real.exp ((a + b) / 2 * s)))) 0 u := by
+    intro u hu hu'
+    have h1 := ((hp u hu hu').mul (hp u hu hu')).fun_add
+      (((hm u hu hu').mul (hm u hu hu')).const_mul (a * b * (1 + c * d) - ((a + b) / 2) ^ 2))
+    exact h1.congr_deriv (by ring)
+  have hmono : MonotoneOn
+      (fun s => ((b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s))
+          * ((b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s))
+        + (a * b * (1 + c * d) - ((a + b) / 2) ^ 2)
+          * ((n s * Real.exp ((a + b) / 2 * s)) * (n s * Real.exp ((a + b) / 2 * s)))) (Icc 0 t) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
+    · exact fun v hv => (hEn v hv.1 hv.2).continuousAt.continuousWithinAt
+    · exact fun v hv => (hEn v (interior_subset hv).1
+        (interior_subset hv).2).differentiableAt.differentiableWithinAt
+    · intro v hv
+      rw [(hEn v (interior_subset hv).1 (interior_subset hv).2).deriv]
+  have hanti : AntitoneOn
+      (fun s => ((b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s))
+          * ((b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s))
+        + (a * b * (1 + c * d) - ((a + b) / 2) ^ 2)
+          * ((n s * Real.exp ((a + b) / 2 * s)) * (n s * Real.exp ((a + b) / 2 * s)))) (Icc 0 t) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc 0 t)
+    · exact fun v hv => (hEn v hv.1 hv.2).continuousAt.continuousWithinAt
+    · exact fun v hv => (hEn v (interior_subset hv).1
+        (interior_subset hv).2).differentiableAt.differentiableWithinAt
+    · intro v hv
+      rw [(hEn v (interior_subset hv).1 (interior_subset hv).2).deriv]
+  have h1 := hmono (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) ht
+  have h2 := hanti (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) ht
+  simp only [mul_zero, Real.exp_zero, mul_one] at h1 h2
+  rw [hr0, hn0] at h1 h2
+  -- e^{σt} e^{σt} = e^{(a+b)t}
+  have hexp : Real.exp ((a + b) / 2 * t) * Real.exp ((a + b) / 2 * t) = Real.exp ((a + b) * t) := by
+    rw [← Real.exp_add]; congr 1; ring
+  -- at the critical moment p = σ m, so the energy is a b (1 + G) m²
+  have hEt : ((b * d * r t - b * n t + (a + b) / 2 * n t) * Real.exp ((a + b) / 2 * t))
+        * ((b * d * r t - b * n t + (a + b) / 2 * n t) * Real.exp ((a + b) / 2 * t))
+      + (a * b * (1 + c * d) - ((a + b) / 2) ^ 2)
+        * ((n t * Real.exp ((a + b) / 2 * t)) * (n t * Real.exp ((a + b) / 2 * t)))
+      = a * b * (1 + c * d) * (n t ^ 2 * Real.exp ((a + b) * t)) := by
+    have e : b * d * r t = b * n t := by rw [← hcrit]; ring
+    rw [e, ← hexp]; ring
+  have hE0 : (b * d * (c * (d * ρ)) - b * -(d * ρ) + (a + b) / 2 * -(d * ρ))
+        * (b * d * (c * (d * ρ)) - b * -(d * ρ) + (a + b) / 2 * -(d * ρ))
+      + (a * b * (1 + c * d) - ((a + b) / 2) ^ 2) * (-(d * ρ) * -(d * ρ))
+      = a * b * (1 + c * d) * ((d * ρ) ^ 2 * (b * (c * d) / a)) := by
+    field_simp
+    ring
+  have hkey : a * b * (1 + c * d) * (n t ^ 2 * Real.exp ((a + b) * t))
+      = a * b * (1 + c * d) * ((d * ρ) ^ 2 * (b * (c * d) / a)) := by
+    rw [← hEt, ← hE0]
+    exact le_antisymm h2 h1
+  have hpos : 0 < a * b * (1 + c * d) := by positivity
+  exact mul_left_cancel₀ hpos.ne' hkey
+
 end Deviations
 
 /-- **Proposition 3 (the overshoot rule).** From a fresh start, `N 0 = 0` and `R 0 = q0`, the crowd rises
@@ -433,5 +528,146 @@ theorem overshoot_iff {a b c d q0 u0 T0 : ℝ} {R N : ℝ → ℝ} (ha : 0 < a) 
   · rintro ⟨t, ht, h⟩
     have h' : 0 < N t - d * ρ := h
     exact ⟨t, ht, by linarith⟩
+
+/-- **Proposition 4 (the size of the peak).** From a fresh start, as long as reputation has stayed at or above
+the alternative, at any moment when the crowd is momentarily constant (`d (R - u0) = N`: a peak or a trough)
+its distance from the long-run level `N*` satisfies `(N - N*)² = N*² (G b / a) e^{-(a+b) t}`. At the first
+peak, where `N > N*`, this is `N = N* (1 + √(G b / a) e^{-σ t})` with `σ = (a + b) / 2`. -/
+theorem peak_sq {a b c d q0 u0 T0 : ℝ} {R N : ℝ → ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hT0 : T0 < 0)
+    (hR : ∀ t, T0 < t → HasDerivAt R (a * (q0 - c * N t - R t)) t)
+    (hN : ∀ t, T0 < t → HasDerivAt N (b * (d * max (R t - u0) 0 - N t)) t)
+    (hN0 : N 0 = 0) (hR0 : R 0 = q0) {t : ℝ} (ht : 0 ≤ t)
+    (hreg : ∀ u, 0 ≤ u → u ≤ t → u0 ≤ R u) (hcrit : d * (R t - u0) = N t) :
+    (N t - d * (q0 - u0) / (1 + c * d)) ^ 2 * Real.exp ((a + b) * t)
+      = (d * (q0 - u0) / (1 + c * d)) ^ 2 * (b * (c * d) / a) := by
+  set ρ : ℝ := (q0 - u0) / (1 + c * d) with hρdef
+  have hpos : 0 < 1 + c * d := by positivity
+  have hρeq : ρ * (1 + c * d) = q0 - u0 := by rw [hρdef]; field_simp
+  have hr : ∀ t, T0 < t → HasDerivAt (fun s => R s - (u0 + ρ))
+      (a * (-c * (fun s => N s - d * ρ) t - (fun s => R s - (u0 + ρ)) t)) t := by
+    intro t ht
+    refine ((hR t ht).sub_const (u0 + ρ)).congr_deriv ?_
+    show a * (q0 - c * N t - R t) = a * (-c * (N t - d * ρ) - (R t - (u0 + ρ)))
+    linear_combination (-a) * hρeq
+  have hn : ∀ t, T0 < t → HasDerivAt (fun s => N s - d * ρ)
+      (b * (phi d ρ ((fun s => R s - (u0 + ρ)) t) - (fun s => N s - d * ρ) t)) t := by
+    intro t ht
+    refine ((hN t ht).sub_const (d * ρ)).congr_deriv ?_
+    show b * (d * max (R t - u0) 0 - N t) = b * (phi d ρ (R t - (u0 + ρ)) - (N t - d * ρ))
+    unfold phi
+    have e : R t - (u0 + ρ) + ρ = R t - u0 := by ring
+    rw [e]; ring
+  have hr0 : (fun s => R s - (u0 + ρ)) 0 = c * (d * ρ) := by
+    show R 0 - (u0 + ρ) = c * (d * ρ)
+    rw [hR0]; linear_combination (-1 : ℝ) * hρeq
+  have hn0 : (fun s => N s - d * ρ) 0 = -(d * ρ) := by
+    show N 0 - d * ρ = -(d * ρ)
+    rw [hN0]; ring
+  have e : d * (q0 - u0) / (1 + c * d) = d * ρ := by rw [hρdef]; ring
+  rw [e]
+  exact peak_sq_deviations (r := fun s => R s - (u0 + ρ)) (n := fun s => N s - d * ρ) ha hb hc hd hT0
+    hr hn hr0 hn0 ht
+    (fun u hu hu' => by show 0 ≤ R u - (u0 + ρ) + ρ; linarith [hreg u hu hu'])
+    (by show d * (R t - (u0 + ρ)) = N t - d * ρ; linarith)
+
+/-- **The peak, in the form of the paper.** At such a moment with the crowd above its long-run level,
+`N = N* (1 + √(G b / a) e^{-σ t})`, where `σ = (a + b) / 2`. -/
+theorem peak_value {a b c d q0 u0 T0 : ℝ} {R N : ℝ → ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hq : u0 < q0) (hT0 : T0 < 0)
+    (hR : ∀ t, T0 < t → HasDerivAt R (a * (q0 - c * N t - R t)) t)
+    (hN : ∀ t, T0 < t → HasDerivAt N (b * (d * max (R t - u0) 0 - N t)) t)
+    (hN0 : N 0 = 0) (hR0 : R 0 = q0) {t : ℝ} (ht : 0 ≤ t)
+    (hreg : ∀ u, 0 ≤ u → u ≤ t → u0 ≤ R u) (hcrit : d * (R t - u0) = N t)
+    (habove : d * (q0 - u0) / (1 + c * d) < N t) :
+    N t = d * (q0 - u0) / (1 + c * d)
+      * (1 + Real.sqrt (b * (c * d) / a) * Real.exp (-((a + b) / 2) * t)) := by
+  have h := peak_sq ha hb hc hd hT0 hR hN hN0 hR0 ht hreg hcrit
+  set Ns : ℝ := d * (q0 - u0) / (1 + c * d) with hNs
+  have hNs0 : 0 ≤ Ns := by
+    have : 0 < q0 - u0 := sub_pos.mpr hq
+    rw [hNs]; positivity
+  have hg : 0 ≤ b * (c * d) / a := by positivity
+  have hsq : Real.sqrt (b * (c * d) / a) ^ 2 = b * (c * d) / a := Real.sq_sqrt hg
+  have he1 : Real.exp ((a + b) * t) * Real.exp (-((a + b) * t)) = 1 := by
+    rw [← Real.exp_add]; simp
+  have he2 : Real.exp (-((a + b) / 2) * t) ^ 2 = Real.exp (-((a + b) * t)) := by
+    rw [sq, ← Real.exp_add]; congr 1; ring
+  -- (N - N*)² = (N* √(Gb/a) e^{-σt})²
+  have hX : (N t - Ns) ^ 2 = (Ns * Real.sqrt (b * (c * d) / a) * Real.exp (-((a + b) / 2) * t)) ^ 2 := by
+    have h1 : (N t - Ns) ^ 2 = (N t - Ns) ^ 2 * Real.exp ((a + b) * t) * Real.exp (-((a + b) * t)) := by
+      rw [mul_assoc, he1, mul_one]
+    rw [h1, h, mul_pow, mul_pow, hsq, he2]
+  have hXpos : 0 ≤ N t - Ns := by linarith
+  have hYpos : 0 ≤ Ns * Real.sqrt (b * (c * d) / a) * Real.exp (-((a + b) / 2) * t) :=
+    mul_nonneg (mul_nonneg hNs0 (Real.sqrt_nonneg _)) (Real.exp_pos _).le
+  have hXY := (pow_left_inj₀ hXpos hYpos (by norm_num : (2 : ℕ) ≠ 0)).mp hX
+  linarith
+
+/-- **Up to the first peak the equations are linear.** From a fresh start, if the crowd is still growing at
+every moment before `t` and is momentarily constant at `t`, then reputation has stayed at or above the
+alternative on `[0, t]`. -/
+theorem regime_before_first_peak {b d q0 u0 T0 : ℝ} {R N : ℝ → ℝ} (hb : 0 < b)
+    (hq : u0 < q0) (hT0 : T0 < 0)
+    (hN : ∀ t, T0 < t → HasDerivAt N (b * (d * max (R t - u0) 0 - N t)) t)
+    (hN0 : N 0 = 0) (hR0 : R 0 = q0) {t : ℝ} (ht : 0 ≤ t)
+    (hrise : ∀ u, 0 ≤ u → u < t → N u < d * max (R u - u0) 0)
+    (hcrit : d * max (R t - u0) 0 = N t) : ∀ u, 0 ≤ u → u ≤ t → u0 ≤ R u := by
+  have hcont : ContinuousOn N (Icc 0 t) := fun u hu =>
+    (hN u (lt_of_lt_of_le hT0 hu.1)).continuousAt.continuousWithinAt
+  have hstrict : StrictMonoOn N (Icc 0 t) := by
+    apply strictMonoOn_of_deriv_pos (convex_Icc 0 t) hcont
+    intro u hu
+    rw [interior_Icc] at hu
+    rw [(hN u (lt_trans hT0 hu.1)).deriv]
+    have := hrise u hu.1.le hu.2
+    exact mul_pos hb (by linarith)
+  -- the crowd is not negative on [0, t]
+  have hNnn : ∀ u, 0 ≤ u → u ≤ t → 0 ≤ N u := by
+    intro u hu hu'
+    have := hstrict.monotoneOn (left_mem_Icc.mpr ht) ⟨hu, hu'⟩ hu
+    rw [hN0] at this
+    exact this
+  intro u hu hu'
+  rcases hu'.lt_or_eq with hlt | heq
+  · -- before t: d (R - u0)⁺ > N ≥ 0
+    have h1 := hrise u hu hlt
+    have h2 := hNnn u hu hu'
+    by_contra hc
+    have hmax : max (R u - u0) 0 = 0 := max_eq_right (by linarith [not_le.mp hc])
+    rw [hmax, mul_zero] at h1
+    linarith
+  · -- at t
+    rw [heq]
+    rcases ht.lt_or_eq with htpos | ht0
+    · have hNt : 0 < N t := by
+        have := hstrict (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) htpos
+        rw [hN0] at this
+        exact this
+      by_contra hc
+      have hmax : max (R t - u0) 0 = 0 := max_eq_right (by linarith [not_le.mp hc])
+      rw [hmax, mul_zero] at hcrit
+      linarith
+    · rw [← ht0, hR0]; exact hq.le
+
+/-- **Proposition 4 (the peak), for the first peak.** From a fresh start, let `t` be the first moment at which
+the crowd stops growing. If the crowd is then above its long-run level `N*`, it equals
+`N* (1 + √(G b / a) e^{-σ t})` with `σ = (a + b) / 2`. -/
+theorem first_peak_value {a b c d q0 u0 T0 : ℝ} {R N : ℝ → ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hq : u0 < q0) (hT0 : T0 < 0)
+    (hR : ∀ t, T0 < t → HasDerivAt R (a * (q0 - c * N t - R t)) t)
+    (hN : ∀ t, T0 < t → HasDerivAt N (b * (d * max (R t - u0) 0 - N t)) t)
+    (hN0 : N 0 = 0) (hR0 : R 0 = q0) {t : ℝ} (ht : 0 ≤ t)
+    (hrise : ∀ u, 0 ≤ u → u < t → N u < d * max (R u - u0) 0)
+    (hcrit : d * max (R t - u0) 0 = N t)
+    (habove : d * (q0 - u0) / (1 + c * d) < N t) :
+    N t = d * (q0 - u0) / (1 + c * d)
+      * (1 + Real.sqrt (b * (c * d) / a) * Real.exp (-((a + b) / 2) * t)) := by
+  have hreg := regime_before_first_peak hb hq hT0 hN hN0 hR0 ht hrise hcrit
+  have hRt : u0 ≤ R t := hreg t ht le_rfl
+  have hcrit' : d * (R t - u0) = N t := by
+    rw [max_eq_left (by linarith)] at hcrit
+    exact hcrit
+  exact peak_value ha hb hc hd hq hT0 hR hN hN0 hR0 ht hreg hcrit' habove
 
 end Crowding.Overshoot

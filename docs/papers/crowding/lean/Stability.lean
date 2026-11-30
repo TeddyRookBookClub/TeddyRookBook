@@ -377,6 +377,24 @@ theorem composition_rest_iff {F m R H L : ℝ} (hH : H = F) (hL : L = m * R) (hp
   rw [eq_div_iff hpos.ne', hH, hL]
   constructor <;> intro h <;> linear_combination h
 
+/-- **Proposition 8, second part.** Write `h R = F(R) (1 - R) / R²`, so that a working state at trust `R` needs
+pressure `m = h R`. If `h` is continuous, vanishes at `R = 1`, and has its largest value `m*` on `(0, 1)` at
+some `R0`, then for `m > 0` a working state exists if and only if `m ≤ m*`. -/
+theorem working_state_exists_iff {h : ℝ → ℝ} {R0 mstar m : ℝ} (hR0 : R0 ∈ Set.Ioo (0 : ℝ) 1)
+    (hc : ContinuousOn h (Set.Icc R0 1)) (h1 : h 1 = 0)
+    (hmax : ∀ R ∈ Set.Ioo (0 : ℝ) 1, h R ≤ mstar) (hatt : h R0 = mstar) (hm : 0 < m) :
+    (∃ R ∈ Set.Ioo (0 : ℝ) 1, h R = m) ↔ m ≤ mstar := by
+  constructor
+  · rintro ⟨R, hR, hRm⟩
+    rw [← hRm]; exact hmax R hR
+  · intro hle
+    have hmem : m ∈ Set.Icc (h 1) (h R0) := ⟨by rw [h1]; exact hm.le, by rw [hatt]; exact hle⟩
+    obtain ⟨R, hR, hRm⟩ := intermediate_value_Icc' hR0.2.le hc hmem
+    refine ⟨R, ⟨lt_of_lt_of_le hR0.1 hR.1, lt_of_le_of_ne hR.2 ?_⟩, hRm⟩
+    intro heq
+    rw [heq, h1] at hRm
+    linarith
+
 /-- With `P = (1 - R) R F' / F`, the determinant is the cubic of Proposition 9. -/
 theorem composition_cubic (l a bH bL P R qH qL F' m : ℝ) (hP : qH * F' = P) (hL : qL * m = -(1 - R)) :
     Matrix.det !![l + a, -(a * qH), -(a * qL); -(bH * F'), l + bH, 0; -(bL * m), 0, l + bL]
