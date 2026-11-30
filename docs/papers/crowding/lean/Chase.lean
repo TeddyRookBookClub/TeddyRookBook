@@ -753,4 +753,195 @@ theorem sharp_insiders_stay {b T t1 θ : ℝ} {y : ℝ → ℝ} (hb : 0 < b) (h�
       mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
     linarith
 
+/-- **The symmetric cycle of Proposition 16 exists.** For every `0 < θ < 1` and all positive speeds there are
+a half-period `T`, a moment `0 < t₁ < T`, and a belief `z` and a followers' share `y` with these properties.
+Belief obeys `z' = a (1 - z)` (insiders are in venue A), ends at minus its starting value, and is negative before
+`t₁` and positive after it. Followers obey `y' = b (-1 - y)` before `t₁` and `y' = b (1 - y)` after it, start at
+`-θ`, stay below `θ` until `T`, and reach `θ` exactly at `T`. Mirroring these functions gives the next
+half-period, and so on. -/
+theorem sharp_cycle_exists {a b θ : ℝ} (ha : 0 < a) (hb : 0 < b) (hθ0 : 0 < θ) (hθ1 : θ < 1) :
+    ∃ T t1 : ℝ, ∃ z y : ℝ → ℝ, 0 < t1 ∧ t1 < T ∧
+      (∀ t, HasDerivAt z (a * (1 - z t)) t) ∧ z T = -z 0 ∧ z t1 = 0 ∧
+      (∀ t, t < t1 → z t < 0) ∧ (∀ t, t1 < t → 0 < z t) ∧
+      Continuous y ∧ (∀ t, t < t1 → HasDerivAt y (b * (-1 - y t)) t) ∧
+      (∀ t, t1 < t → HasDerivAt y (b * (1 - y t)) t) ∧
+      y 0 = -θ ∧ y T = θ ∧ (∀ s, 0 ≤ s → s < T → y s < θ) := by
+  -- the moment belief crosses zero, as a function of the half-period
+  set τ : ℝ → ℝ := fun T => Real.log (2 / (1 + Real.exp (-(a * T)))) / a with hτ
+  set F : ℝ → ℝ := fun T => 2 * Real.exp (-(b * T)) * Real.exp (b * τ T) / (1 + Real.exp (-(b * T)))
+    with hF
+  have hLpos : ∀ T : ℝ, 0 < 2 / (1 + Real.exp (-(a * T))) := fun T => by positivity
+  have hexpc : ∀ k : ℝ, Continuous (fun T : ℝ => Real.exp (-(k * T))) := fun k =>
+    Real.continuous_exp.comp ((continuous_const.mul continuous_id).neg)
+  have hden : ∀ k T : ℝ, 1 + Real.exp (-(k * T)) ≠ 0 := fun k T =>
+    ne_of_gt (by have := Real.exp_pos (-(k * T)); linarith)
+  have hτc : Continuous τ := by
+    rw [hτ]
+    refine Continuous.div_const (Continuous.log ?_ (fun T => (hLpos T).ne')) a
+    exact continuous_const.div (continuous_const.add (hexpc a)) (hden a)
+  have hFc : Continuous F := by
+    rw [hF]
+    refine Continuous.div ?_ (continuous_const.add (hexpc b)) (hden b)
+    exact (continuous_const.mul (hexpc b)).mul (Real.continuous_exp.comp (continuous_const.mul hτc))
+  have hF0 : F 0 = 1 := by
+    simp only [hF, hτ]
+    norm_num
+  -- F is small far out
+  set C : ℝ := Real.exp (b * (Real.log 2 / a)) with hC
+  have hCpos : 0 < C := Real.exp_pos _
+  have hFle : ∀ T : ℝ, 0 < T → F T ≤ 2 * C / (b * T) := by
+    intro T hT
+    have h1 : τ T ≤ Real.log 2 / a := by
+      simp only [hτ]
+      apply div_le_div_of_nonneg_right _ ha.le
+      apply Real.log_le_log (hLpos T)
+      rw [div_le_iff₀ (by positivity)]
+      nlinarith [Real.exp_pos (-(a * T))]
+    have h2 : Real.exp (b * τ T) ≤ C := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left h1 hb.le)
+    have h3 : Real.exp (-(b * T)) ≤ 1 / (b * T) := by
+      rw [Real.exp_neg, ← one_div]
+      apply one_div_le_one_div_of_le (by positivity)
+      linarith [Real.add_one_le_exp (b * T)]
+    have h4 : 0 < Real.exp (-(b * T)) := Real.exp_pos _
+    have h5 : 0 < Real.exp (b * τ T) := Real.exp_pos _
+    calc F T ≤ 2 * Real.exp (-(b * T)) * Real.exp (b * τ T) := by
+          simp only [hF]
+          apply div_le_self (by positivity)
+          linarith
+      _ ≤ 2 * (1 / (b * T)) * C := by gcongr
+      _ = 2 * C / (b * T) := by ring
+  set T0 : ℝ := 2 * (2 * C) / ((1 - θ) * b) with hT0
+  have hT0pos : 0 < T0 := by rw [hT0]; apply div_pos (by positivity); nlinarith
+  have hFT0 : F T0 ≤ 1 - θ := by
+    refine le_trans (hFle T0 hT0pos) ?_
+    have h1θ : 0 < 1 - θ := by linarith
+    rw [hT0, div_le_iff₀ (by positivity)]
+    field_simp
+    nlinarith
+  obtain ⟨T, hTmem, hFT⟩ : ∃ T ∈ Icc (0 : ℝ) T0, F T = 1 - θ :=
+    intermediate_value_Icc' hT0pos.le hFc.continuousOn ⟨hFT0, by rw [hF0]; linarith⟩
+  have hT : 0 < T := by
+    rcases hTmem.1.lt_or_eq with h | h
+    · exact h
+    · rw [← h, hF0] at hFT; linarith
+  -- the pieces
+  set E : ℝ := Real.exp (-(a * T)) with hE
+  have hEpos : 0 < E := Real.exp_pos _
+  have hE1 : E < 1 := by
+    have h1 : Real.exp (-(a * T)) < Real.exp 0 :=
+      Real.exp_lt_exp.mpr (by have := mul_pos ha hT; linarith)
+    rwa [Real.exp_zero] at h1
+  set t1 : ℝ := τ T with ht1
+  have hexp1 : Real.exp (a * t1) = 2 / (1 + E) := by
+    have e : a * t1 = Real.log (2 / (1 + E)) := by simp only [ht1, hτ, hE]; field_simp
+    rw [e, Real.exp_log (hLpos T)]
+  have ht1pos : 0 < t1 := by
+    have h1 : 0 < Real.log (2 / (1 + E)) := by
+      apply Real.log_pos
+      rw [lt_div_iff₀ (by positivity)]
+      linarith
+    simp only [ht1, hτ]
+    exact div_pos h1 ha
+  have ht1T : t1 < T := by
+    have h1 : Real.log (2 / (1 + E)) < a * T := by
+      rw [Real.log_lt_iff_lt_exp (hLpos T)]
+      have e : Real.exp (a * T) = E⁻¹ := by rw [hE, Real.exp_neg, inv_inv]
+      rw [e, div_lt_iff₀ (by positivity), ← one_div, div_mul_eq_mul_div, lt_div_iff₀ hEpos]
+      nlinarith
+    simp only [ht1, hτ]
+    rw [div_lt_iff₀ ha]
+    linarith
+  set B : ℝ := Real.exp (-(b * T)) with hB
+  have hBpos : 0 < B := Real.exp_pos _
+  set X : ℝ := Real.exp (b * t1) with hX
+  have hXpos : 0 < X := Real.exp_pos _
+  have hkey : (1 - θ) * (1 + B) = 2 * B * X := by
+    have h1 : 2 * B * X / (1 + B) = 1 - θ := hFT
+    rw [div_eq_iff (by positivity)] at h1
+    linarith
+  set Y1 : ℝ := -1 + (1 - θ) * Real.exp (-(b * t1)) with hY1
+  let z : ℝ → ℝ := fun t => 1 - Real.exp (a * (t1 - t))
+  let y : ℝ → ℝ := fun t => if t ≤ t1 then -1 + (1 - θ) * Real.exp (-(b * t))
+    else 1 - (1 - Y1) * Real.exp (-(b * (t - t1)))
+  have hz : ∀ t, HasDerivAt z (a * (1 - z t)) t := by
+    intro t
+    have h1 : HasDerivAt (fun s : ℝ => a * (t1 - s)) (a * (0 - 1)) t :=
+      ((hasDerivAt_const t t1).sub (hasDerivAt_id t)).const_mul a
+    have h2 := (h1.exp).const_sub 1
+    refine h2.congr_deriv ?_
+    show -(Real.exp (a * (t1 - t)) * (a * (0 - 1))) = a * (1 - (1 - Real.exp (a * (t1 - t))))
+    ring
+  have hy1 : ∀ t, t < t1 → HasDerivAt y (b * (-1 - y t)) t := by
+    intro t ht
+    have h1 : HasDerivAt (fun s : ℝ => -(b * s)) (-(b * 1)) t := ((hasDerivAt_id t).const_mul b).neg
+    have h2 : HasDerivAt (fun s : ℝ => -1 + (1 - θ) * Real.exp (-(b * s)))
+        ((1 - θ) * (Real.exp (-(b * t)) * (-(b * 1)))) t := ((h1.exp).const_mul (1 - θ)).const_add (-1)
+    have heq : y =ᶠ[𝓝 t] fun s : ℝ => -1 + (1 - θ) * Real.exp (-(b * s)) := by
+      refine Filter.eventuallyEq_of_mem (Iio_mem_nhds ht) (fun s hs => ?_)
+      have hs' : s ≤ t1 := le_of_lt hs
+      show (if s ≤ t1 then _ else _) = _
+      simp only [hs', ↓reduceIte]
+    refine (h2.congr_of_eventuallyEq heq).congr_deriv ?_
+    have ht' : t ≤ t1 := ht.le
+    show _ = b * (-1 - (if t ≤ t1 then _ else _))
+    simp only [ht', ↓reduceIte]; ring
+  have hy2 : ∀ t, t1 < t → HasDerivAt y (b * (1 - y t)) t := by
+    intro t ht
+    have h1 : HasDerivAt (fun s : ℝ => -(b * (s - t1))) (-(b * 1)) t :=
+      (((hasDerivAt_id t).sub_const t1).const_mul b).neg
+    have h2 : HasDerivAt (fun s : ℝ => 1 - (1 - Y1) * Real.exp (-(b * (s - t1))))
+        (-((1 - Y1) * (Real.exp (-(b * (t - t1))) * (-(b * 1))))) t :=
+      ((h1.exp).const_mul (1 - Y1)).const_sub 1
+    have heq : y =ᶠ[𝓝 t] fun s : ℝ => 1 - (1 - Y1) * Real.exp (-(b * (s - t1))) := by
+      refine Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht) (fun s hs => ?_)
+      have hs' : ¬ (s ≤ t1) := not_le.mpr hs
+      show (if s ≤ t1 then _ else _) = _
+      simp only [hs', ↓reduceIte]
+    refine (h2.congr_of_eventuallyEq heq).congr_deriv ?_
+    have ht' : ¬ (t ≤ t1) := not_le.mpr ht
+    show _ = b * (1 - (if t ≤ t1 then _ else _))
+    simp only [ht', ↓reduceIte]; ring
+  have hyc : Continuous y := by
+    apply Continuous.if_le (by fun_prop) (by fun_prop) continuous_id continuous_const
+    intro t ht
+    have ht' : t = t1 := ht
+    rw [ht', hY1]
+    simp
+  have hy0 : y 0 = -θ := by
+    have h0 : (0 : ℝ) ≤ t1 := ht1pos.le
+    show (if (0 : ℝ) ≤ t1 then _ else _) = _
+    simp only [h0, ↓reduceIte, mul_zero, neg_zero, Real.exp_zero, mul_one]; ring
+  have hyT : y T = θ := by
+    have hT' : ¬ (T ≤ t1) := not_le.mpr ht1T
+    show (if T ≤ t1 then _ else _) = _
+    simp only [hT', ↓reduceIte]
+    have e1 : Real.exp (-(b * (T - t1))) = B * X := by
+      rw [hB, hX, ← Real.exp_add]; congr 1; ring
+    have e2 : Real.exp (-(b * t1)) * X = 1 := by
+      rw [hX, ← Real.exp_add]; simp
+    rw [e1, hY1]
+    linear_combination hkey + ((1 - θ) * B) * e2
+  refine ⟨T, t1, z, y, ht1pos, ht1T, hz, ?_, ?_, ?_, ?_, hyc, hy1, hy2, hy0, hyT, ?_⟩
+  · show 1 - Real.exp (a * (t1 - T)) = -(1 - Real.exp (a * (t1 - 0)))
+    have e1 : Real.exp (a * (t1 - T)) = 2 / (1 + E) * E := by
+      rw [← hexp1, hE, ← Real.exp_add]; congr 1; ring
+    rw [e1, sub_zero, hexp1]
+    field_simp
+    ring
+  · show 1 - Real.exp (a * (t1 - t1)) = 0
+    simp
+  · intro t ht
+    show 1 - Real.exp (a * (t1 - t)) < 0
+    have : Real.exp 0 < Real.exp (a * (t1 - t)) := Real.exp_lt_exp.mpr (mul_pos ha (by linarith))
+    rw [Real.exp_zero] at this
+    linarith
+  · intro t ht
+    show 0 < 1 - Real.exp (a * (t1 - t))
+    have : Real.exp (a * (t1 - t)) < Real.exp 0 :=
+      Real.exp_lt_exp.mpr (mul_neg_of_pos_of_neg ha (by linarith))
+    rw [Real.exp_zero] at this
+    linarith
+  · exact sharp_insiders_stay hb hθ0 hθ1 hyc.continuousOn (fun t _ ht => hy1 t ht)
+      (fun t ht _ => hy2 t ht) hy0 hyT
+
 end Crowding
