@@ -7,7 +7,7 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 |---|---|---|
 | `Crowding.lean` | The algebraic step on which each numbered result turns | 33 |
 | `Plateau.lean` | Every path leads to the plateau (Proposition 1), and the ceiling of Proposition 3, from the equations of motion | 18 |
-| `Overshoot.lean` | The overshoot rule (Proposition 3) and the height of the peak (Proposition 4) from the equations of motion | 15 |
+| `Overshoot.lean` | The overshoot rule (Proposition 3) and the peak (Proposition 4) from the equations of motion | 20 |
 | `Dynamics.lean` | The gain rule (Theorem 6 (i)) from the equations of motion | 12 |
 | `Stability.lean` | The stability rules for two and three equations (Routh-Hurwitz), and Propositions 2, 7 (three and four stages), 8, 9 and 13 | 34 |
 | `Stages.lean` | Hands as well as age (Proposition 7) for any number of stages, as a statement about roots | 6 |
@@ -16,7 +16,7 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the six octants that solutions never leave, the order of moves, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 61 |
 | `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement; and that statement's conditions, checked | 4 |
 
-That is 208 theorems, 196 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each file except the last can be checked alone.
+That is 213 theorems, 201 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each file except the last can be checked alone.
 
 ## `Crowding.lean`: the algebra
 
@@ -41,7 +41,7 @@ The headcount model with smooth reputation is `R' = a (q0 - c N - R)`, `N' = b (
 - Tools: `hasDerivAt_sq_pos_part` (the square of the positive part is differentiable), `phi_zero`, `abs_phi_sub_le`, `abs_phi_le`, `phi_mul_self_nonneg`, `Phi_nonneg`, `hasDerivAt_Phi_comp`, and copies of `lag_upper`, `lag_lower`, `lag_stays_le`, `lag_stays_ge`, `change_le_of_deriv_le`, `abs_change_le`, `barbalat`.
 - `ceiling_dynamics`, `ceiling_eq`: a crowd that starts between `0` and `d (q0 - u0) = (1 + G) N*`, with reputation at most `q0`, never exceeds that ceiling.
 
-## `Overshoot.lean`: the overshoot rule and the height of the peak
+## `Overshoot.lean`: the overshoot rule and the peak
 
 A fresh start is `N(0) = 0`, `R(0) = q0`.
 
@@ -50,7 +50,9 @@ A fresh start is `N(0) = 0`, `R(0) = q0`.
 - `overshoot_iff_deviations`: the same rule in the variables `r`, `n`.
 - `first_peak_formula`: **let `t` be the first moment at which the crowd stops growing. Then the crowd is above `N*` and equals `N* (1 + √(G b / a) e^{-σ t})` with `σ = (a + b) / 2`.** This is the peak formula of Proposition 4, for ringing and non-ringing approaches alike.
 - How: `regime_before_first_peak` shows that the equations are linear up to that moment. In the linear regime the energy `p² + (a b (1 + G) - σ²) m²` is constant (`m = n e^{σt}`, `p = m'`), and at a moment when the crowd is momentarily constant `p = σ m`, which gives `(N - N*)² = N*² (G b / a) e^{-(a+b) t}` (`peak_sq_deviations`, `peak_sq`, `peak_value`, `first_peak_value`). `first_peak_above` shows that the crowd is above `N*` there: if it were below, its growth rate would be rising through zero at that moment, which it cannot do after being positive.
-- Not proved: the closed form for the time of the peak (`t_p = θ / ω` with `tan θ = 2ω / (b - a)`).
+- `first_peak_time`: **if the approach rings, that first moment is `t = θ / ω`**, with `ω = √(a b (1 + G) - σ²)` and `θ = arccos ((b - a) / (2 √(a b G)))`, an angle strictly between `0` and `π` whose tangent is `2ω / (b - a)`. How: in the linear regime two quantities are constant, `p sin ωt - m ω cos ωt` and `p cos ωt + m ω sin ωt`; solving them gives the growth rate as a positive multiple of `sin (θ - ωt)` (`growth_rate_ringing`, `angle_identity`, `first_peak_time_deviations`).
+- `equal_speeds_peak`: with `a = b` the first peak comes at `π / (2 a √G)` and is `N* (1 + √G e^{-π/(2√G)})`, the closed form displayed in the paper.
+- Not proved: the closed form for the time of the peak when the approach does not ring (the `artanh` formula).
 
 ## `Dynamics.lean`: the gain rule from the equations of motion
 
@@ -155,10 +157,10 @@ As far as we know none of the following is in Mathlib, which is why this is a pr
 - That solutions of the equations exist.
 - That the roots of the characteristic polynomial decide the stability of the full equations near a resting point (the linearization theorem). For the plateau of the headcount model this no longer matters, since `plateau_global` proves convergence directly.
 - The two outside theorems behind parts (ii) and (iv) of Theorem 14, and the stable manifold theorem behind part (i). See the list above.
-- The closed form for the time of the peak in Proposition 4, and the general venue-time equation of Proposition 16, beyond their algebra.
+- The time of the peak in Proposition 4 when the approach does not ring, and the general venue-time equation of Proposition 16, beyond their algebra.
 - Anything found by simulation: the regime map, the square-root law, the revival rule.
 
-So six of the paper's results are proved from the equations of motion (every path leads to the plateau, the overshoot rule, the height of the peak, the ceiling, the gain rule, and the venue-changing step of the chase), the stability tests for two and three equations are proved with the paper's propositions as statements about roots, the stages rule is proved for every number of stages, old news is settled at the level of its characteristic equation (stable for every delay when the gain is below one; above one, stable below the critical delay and unstable above it), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
+So six of the paper's results are proved from the equations of motion (every path leads to the plateau, the overshoot rule, the height and time of the peak, the ceiling, the gain rule, and the venue-changing step of the chase), the stability tests for two and three equations are proved with the paper's propositions as statements about roots, the stages rule is proved for every number of stages, old news is settled at the level of its characteristic equation (stable for every delay when the gain is below one; above one, stable below the critical delay and unstable above it), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
 
 ## Running it
 
@@ -175,4 +177,4 @@ Every file except `Theorem14.lean` also stands alone. From any project that depe
 
 prints nothing when every proof in that file is accepted. `Theorem14.lean` imports `Chase.lean` and `ChaseConditions.lean`, so it needs the project.
 
-All 208 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 213 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.

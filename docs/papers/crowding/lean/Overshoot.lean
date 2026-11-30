@@ -16,6 +16,10 @@ p sin ωt - m ω cos ωt (with m = n e^{σt}, p = m') is constant, which forces 
 The size of the peak (`peak_sq`): in the linear regime the energy p² + (a b (1 + G) - σ²) m² is constant. At a
 moment when the crowd is momentarily constant, p = σ m, which gives (N - N*)² = N*² (G b / a) e^{-(a+b) t}.
 
+The time of the peak when the approach rings (`first_peak_time`): the growth rate is a positive multiple of
+sin(θ - ωt), so the first peak is at ωt = θ. With a = b this gives the closed form of the paper
+(`equal_speeds_peak`).
+
 Checked with Lean 4.36.0 and Mathlib v4.36.0:   lake env lean Overshoot.lean
 -/
 import Mathlib.Analysis.Real.Sqrt
@@ -24,6 +28,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Topology.Order.Compact
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -785,5 +790,312 @@ theorem first_peak_formula {a b c d q0 u0 T0 : ℝ} {R N : ℝ → ℝ} (ha : 0 
       * (1 + Real.sqrt (b * (c * d) / a) * Real.exp (-((a + b) / 2) * t)) :=
   first_peak_value ha hb hc hd hq hT0 hR hN hN0 hR0 ht hrise hcrit
     (first_peak_above ha hb hc hd hq hT0 hR hN hN0 hR0 ht hrise hcrit)
+
+/-! ## The time of the peak when the approach rings -/
+
+section PeakTime
+
+variable {a b c d ρ T0 : ℝ} {r n : ℝ → ℝ}
+
+/-- **The growth rate in the linear regime.** With `ω² = a b (1 + G) - σ²`, as long as reputation has stayed
+at or above the alternative,
+`ω n'(t) e^{σ t} = d ρ b (1 + G) ((a - b)/2 · sin ωt + ω cos ωt)`. -/
+theorem growth_rate_ringing (hT0 : T0 < 0)
+    (hr : ∀ t, T0 < t → HasDerivAt r (a * (-c * n t - r t)) t)
+    (hn : ∀ t, T0 < t → HasDerivAt n (b * (phi d ρ (r t) - n t)) t)
+    (hr0 : r 0 = c * (d * ρ)) (hn0 : n 0 = -(d * ρ)) {ω : ℝ}
+    (hω2 : ω ^ 2 = a * b * (1 + c * d) - ((a + b) / 2) ^ 2) {t : ℝ} (ht : 0 ≤ t)
+    (hreg : ∀ u, 0 ≤ u → u ≤ t → 0 ≤ r u + ρ) :
+    ω * (b * (d * r t - n t) * Real.exp ((a + b) / 2 * t))
+      = d * ρ * b * (1 + c * d) * ((a - b) / 2 * Real.sin (ω * t) + ω * Real.cos (ω * t)) := by
+  have hlin : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt n (b * (d * r u - n u)) u := by
+    intro u hu hu'
+    refine (hn u (lt_of_lt_of_le hT0 hu)).congr_deriv ?_
+    unfold phi
+    rw [max_eq_left (hreg u hu hu')]; ring
+  have hE : ∀ u : ℝ, HasDerivAt (fun s => Real.exp ((a + b) / 2 * s))
+      (Real.exp ((a + b) / 2 * u) * ((a + b) / 2)) u := fun u =>
+    (hasDerivAt_const_mul ((a + b) / 2)).exp
+  have hm : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt (fun s => n s * Real.exp ((a + b) / 2 * s))
+      ((b * d * r u - b * n u + (a + b) / 2 * n u) * Real.exp ((a + b) / 2 * u)) u := by
+    intro u hu hu'
+    exact ((hlin u hu hu').mul (hE u)).congr_deriv (by ring)
+  have hp : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt
+      (fun s => (b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s))
+      (-(ω ^ 2) * (n u * Real.exp ((a + b) / 2 * u))) u := by
+    intro u hu hu'
+    have h1 := (((hr u (lt_of_lt_of_le hT0 hu)).const_mul (b * d)).fun_sub
+      ((hlin u hu hu').const_mul b)).fun_add ((hlin u hu hu').const_mul ((a + b) / 2))
+    refine (h1.mul (hE u)).congr_deriv ?_
+    linear_combination (Real.exp ((a + b) / 2 * u) * n u) * hω2
+  have hsin : ∀ u : ℝ, HasDerivAt (fun s => Real.sin (ω * s)) (Real.cos (ω * u) * ω) u := fun u =>
+    (hasDerivAt_const_mul ω).sin
+  have hcos : ∀ u : ℝ, HasDerivAt (fun s => Real.cos (ω * s)) (-Real.sin (ω * u) * ω) u := fun u =>
+    (hasDerivAt_const_mul ω).cos
+  -- two constants of the motion
+  have hW1 : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt
+      (fun s => (b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s)
+          * Real.sin (ω * s)
+        - n s * Real.exp ((a + b) / 2 * s) * ω * Real.cos (ω * s)) 0 u := by
+    intro u hu hu'
+    have h1 := ((hp u hu hu').mul (hsin u)).fun_sub ((((hm u hu hu').mul_const ω)).mul (hcos u))
+    exact h1.congr_deriv (by ring)
+  have hW2 : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt
+      (fun s => (b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s)
+          * Real.cos (ω * s)
+        + n s * Real.exp ((a + b) / 2 * s) * ω * Real.sin (ω * s)) 0 u := by
+    intro u hu hu'
+    have h1 := ((hp u hu hu').mul (hcos u)).fun_add ((((hm u hu hu').mul_const ω)).mul (hsin u))
+    exact h1.congr_deriv (by ring)
+  have const_of_deriv_zero : ∀ F : ℝ → ℝ, (∀ u, 0 ≤ u → u ≤ t → HasDerivAt F 0 u) → F t = F 0 := by
+    intro F hF
+    have hmono : MonotoneOn F (Icc 0 t) := by
+      apply monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
+      · exact fun v hv => (hF v hv.1 hv.2).continuousAt.continuousWithinAt
+      · exact fun v hv => (hF v (interior_subset hv).1
+          (interior_subset hv).2).differentiableAt.differentiableWithinAt
+      · intro v hv
+        rw [(hF v (interior_subset hv).1 (interior_subset hv).2).deriv]
+    have hanti : AntitoneOn F (Icc 0 t) := by
+      apply antitoneOn_of_deriv_nonpos (convex_Icc 0 t)
+      · exact fun v hv => (hF v hv.1 hv.2).continuousAt.continuousWithinAt
+      · exact fun v hv => (hF v (interior_subset hv).1
+          (interior_subset hv).2).differentiableAt.differentiableWithinAt
+      · intro v hv
+        rw [(hF v (interior_subset hv).1 (interior_subset hv).2).deriv]
+    exact le_antisymm (hanti (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) ht)
+      (hmono (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) ht)
+  have e1 := const_of_deriv_zero _ hW1
+  have e2 := const_of_deriv_zero _ hW2
+  simp only [mul_zero, Real.sin_zero, Real.cos_zero, Real.exp_zero, mul_one, zero_sub, add_zero] at e1 e2
+  rw [hn0] at e1
+  rw [hr0, hn0] at e2
+  have hSC := Real.sin_sq_add_cos_sq (ω * t)
+  linear_combination
+    (-(ω * (b * (d * r t - n t) * Real.exp ((a + b) / 2 * t)))) * hSC
+    + (ω * Real.sin (ω * t) + (a + b) / 2 * Real.cos (ω * t)) * e1
+    + (ω * Real.cos (ω * t) - (a + b) / 2 * Real.sin (ω * t)) * e2
+    + (Real.sin (ω * t) * (d * ρ)) * hω2
+
+end PeakTime
+
+/-- The angle of the peak: with `Ω = √(a b G)` and `θ = arccos ((b - a) / (2 Ω))`, which lies strictly between
+`0` and `π` when the approach rings, `(a - b)/2 · sin x + ω cos x = Ω sin (θ - x)`. -/
+theorem angle_identity {a b G ω : ℝ} (ha : 0 < a) (hb : 0 < b) (hG : 0 < G) (hω0 : 0 < ω)
+    (hω2 : ω ^ 2 = a * b * (1 + G) - ((a + b) / 2) ^ 2) :
+    (0 < Real.arccos ((b - a) / (2 * Real.sqrt (a * b * G))) ∧
+      Real.arccos ((b - a) / (2 * Real.sqrt (a * b * G))) < Real.pi) ∧
+    ∀ x : ℝ, (a - b) / 2 * Real.sin x + ω * Real.cos x
+      = Real.sqrt (a * b * G) * Real.sin (Real.arccos ((b - a) / (2 * Real.sqrt (a * b * G))) - x) := by
+  have habG : 0 < a * b * G := by positivity
+  set Ω : ℝ := Real.sqrt (a * b * G) with hΩ
+  have hΩ0 : 0 < Ω := Real.sqrt_pos.mpr habG
+  have hΩ2 : Ω ^ 2 = a * b * G := Real.sq_sqrt habG.le
+  -- ((b - a)/2)² + ω² = Ω²
+  have hsum : ((b - a) / 2) ^ 2 + ω ^ 2 = Ω ^ 2 := by rw [hΩ2, hω2]; ring
+  have hω2pos : 0 < ω ^ 2 := by positivity
+  have hlt : ((b - a) / 2) ^ 2 < Ω ^ 2 := by linarith
+  have habs : |(b - a) / 2| < Ω := by
+    have := abs_lt_of_sq_lt_sq hlt hΩ0.le
+    exact this
+  have hx1 : -1 < (b - a) / (2 * Ω) := by
+    rw [lt_div_iff₀ (by positivity)]
+    linarith [(abs_lt.mp habs).1]
+  have hx2 : (b - a) / (2 * Ω) < 1 := by
+    rw [div_lt_iff₀ (by positivity)]
+    linarith [(abs_lt.mp habs).2]
+  set θ : ℝ := Real.arccos ((b - a) / (2 * Ω)) with hθ
+  have hθ0 : 0 < θ := Real.arccos_pos.mpr hx2
+  have hθπ : θ < Real.pi := Real.arccos_lt_pi.mpr hx1
+  have hcos : Real.cos θ = (b - a) / (2 * Ω) := Real.cos_arccos hx1.le hx2.le
+  have hsin : Real.sin θ = ω / Ω := by
+    rw [hθ, Real.sin_arccos]
+    have e : 1 - ((b - a) / (2 * Ω)) ^ 2 = (ω / Ω) ^ 2 := by
+      have h1 : ω ^ 2 = Ω ^ 2 - ((b - a) / 2) ^ 2 := by linarith
+      rw [div_pow, div_pow, h1]
+      field_simp
+    rw [e, Real.sqrt_sq (by positivity)]
+  refine ⟨⟨hθ0, hθπ⟩, fun x => ?_⟩
+  rw [Real.sin_sub, hcos, hsin]
+  field_simp
+  ring
+
+section PeakTime2
+
+variable {a b c d ρ T0 : ℝ} {r n : ℝ → ℝ}
+
+/-- **The time of the first peak, in deviations.** If the approach rings, the first moment at which the crowd
+stops growing is `t = θ / ω`, with `ω² = a b (1 + G) - σ²` and `θ = arccos ((b - a) / (2 √(a b G)))`. -/
+theorem first_peak_time_deviations (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hρ : 0 < ρ)
+    (hT0 : T0 < 0)
+    (hr : ∀ t, T0 < t → HasDerivAt r (a * (-c * n t - r t)) t)
+    (hn : ∀ t, T0 < t → HasDerivAt n (b * (phi d ρ (r t) - n t)) t)
+    (hr0 : r 0 = c * (d * ρ)) (hn0 : n 0 = -(d * ρ)) {ω : ℝ} (hω0 : 0 < ω)
+    (hω2 : ω ^ 2 = a * b * (1 + c * d) - ((a + b) / 2) ^ 2) {t : ℝ} (ht : 0 ≤ t)
+    (hreg : ∀ u, 0 ≤ u → u ≤ t → 0 ≤ r u + ρ)
+    (hrise : ∀ u, 0 ≤ u → u < t → 0 < b * (d * r u - n u)) (hcrit : d * r t = n t) :
+    ω * t = Real.arccos ((b - a) / (2 * Real.sqrt (a * b * (c * d)))) := by
+  have hG : 0 < c * d := mul_pos hc hd
+  obtain ⟨⟨hθ0, hθπ⟩, hid⟩ := angle_identity ha hb hG hω0 hω2
+  set θ : ℝ := Real.arccos ((b - a) / (2 * Real.sqrt (a * b * (c * d)))) with hθ
+  set Ω : ℝ := Real.sqrt (a * b * (c * d)) with hΩ
+  have hΩ0 : 0 < Ω := Real.sqrt_pos.mpr (by positivity)
+  have hK : 0 < d * ρ * b * (1 + c * d) * Ω := by positivity
+  -- the growth rate has the sign of sin (θ - ω u)
+  have hrate : ∀ u, 0 ≤ u → u ≤ t →
+      ω * (b * (d * r u - n u) * Real.exp ((a + b) / 2 * u))
+        = d * ρ * b * (1 + c * d) * Ω * Real.sin (θ - ω * u) := by
+    intro u hu hu'
+    have h1 := growth_rate_ringing hT0 hr hn hr0 hn0 hω2 hu
+      (fun v hv hv' => hreg v hv (le_trans hv' hu'))
+    rw [h1, hid (ω * u)]; ring
+  have hsinpos : ∀ u, 0 ≤ u → u < t → 0 < Real.sin (θ - ω * u) := by
+    intro u hu hu'
+    have h1 := hrate u hu hu'.le
+    have h2 : 0 < ω * (b * (d * r u - n u) * Real.exp ((a + b) / 2 * u)) :=
+      mul_pos hω0 (mul_pos (hrise u hu hu') (Real.exp_pos _))
+    rw [h1] at h2
+    exact (mul_pos_iff_of_pos_left hK).mp h2
+  have hsinzero : Real.sin (θ - ω * t) = 0 := by
+    have h1 := hrate t ht le_rfl
+    have h2 : b * (d * r t - n t) = 0 := by rw [hcrit]; ring
+    rw [h2, zero_mul, mul_zero] at h1
+    rcases mul_eq_zero.mp h1.symm with h | h
+    · exact absurd h hK.ne'
+    · exact h
+  -- ω t cannot exceed θ
+  have hle : ω * t ≤ θ := by
+    by_contra hcon
+    have hgt : θ < ω * t := not_le.mp hcon
+    set δ : ℝ := min (ω * t - θ) Real.pi / 2 with hδ
+    have hδ0 : 0 < δ := by
+      rw [hδ]
+      have : 0 < min (ω * t - θ) Real.pi := lt_min (by linarith) Real.pi_pos
+      positivity
+    have hδ1 : δ < ω * t - θ := by
+      rw [hδ]
+      have h1 : min (ω * t - θ) Real.pi ≤ ω * t - θ := min_le_left _ _
+      have h2 : 0 < min (ω * t - θ) Real.pi := lt_min (by linarith) Real.pi_pos
+      linarith
+    have hδ2 : δ < Real.pi := by
+      rw [hδ]
+      have h1 : min (ω * t - θ) Real.pi ≤ Real.pi := min_le_right _ _
+      linarith [Real.pi_pos]
+    have hu0 : 0 ≤ (θ + δ) / ω := by positivity
+    have hut : (θ + δ) / ω < t := by
+      rw [div_lt_iff₀ hω0]; linarith
+    have h1 := hsinpos _ hu0 hut
+    have e : θ - ω * ((θ + δ) / ω) = -δ := by field_simp; ring
+    rw [e, Real.sin_neg] at h1
+    have := Real.sin_pos_of_pos_of_lt_pi hδ0 hδ2
+    linarith
+  -- and sin vanishes on [0, π) only at 0
+  by_contra hne
+  have hlt : ω * t < θ := lt_of_le_of_ne hle hne
+  have h0 : 0 < θ - ω * t := by linarith
+  have hπ : θ - ω * t < Real.pi := by
+    have : 0 ≤ ω * t := mul_nonneg hω0.le ht
+    linarith
+  have := Real.sin_pos_of_pos_of_lt_pi h0 hπ
+  linarith
+
+end PeakTime2
+
+/-- **Proposition 4, the time of the peak.** From a fresh start, if the approach rings,
+`(a - b)² < 4 a b G`, the first moment `t` at which the crowd stops growing satisfies `ω t = θ`, where
+`ω = √(a b (1 + G) - σ²)`, `σ = (a + b)/2` and `θ = arccos ((b - a) / (2 √(a b G)))`, an angle strictly
+between `0` and `π` with `tan θ = 2 ω / (b - a)`. -/
+theorem first_peak_time {a b c d q0 u0 T0 : ℝ} {R N : ℝ → ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hq : u0 < q0) (hT0 : T0 < 0)
+    (hR : ∀ t, T0 < t → HasDerivAt R (a * (q0 - c * N t - R t)) t)
+    (hN : ∀ t, T0 < t → HasDerivAt N (b * (d * max (R t - u0) 0 - N t)) t)
+    (hN0 : N 0 = 0) (hR0 : R 0 = q0) (hring : (a - b) ^ 2 < 4 * a * b * (c * d)) {t : ℝ} (ht : 0 ≤ t)
+    (hrise : ∀ u, 0 ≤ u → u < t → N u < d * max (R u - u0) 0)
+    (hcrit : d * max (R t - u0) 0 = N t) :
+    Real.sqrt (a * b * (1 + c * d) - ((a + b) / 2) ^ 2) * t
+      = Real.arccos ((b - a) / (2 * Real.sqrt (a * b * (c * d)))) := by
+  set ρ : ℝ := (q0 - u0) / (1 + c * d) with hρdef
+  have hpos : 0 < 1 + c * d := by positivity
+  have hρ : 0 < ρ := div_pos (sub_pos.mpr hq) hpos
+  have hρeq : ρ * (1 + c * d) = q0 - u0 := by rw [hρdef]; field_simp
+  have hreg := regime_before_first_peak hb hq hT0 hN hN0 hR0 ht hrise hcrit
+  have hr : ∀ t, T0 < t → HasDerivAt (fun s => R s - (u0 + ρ))
+      (a * (-c * (fun s => N s - d * ρ) t - (fun s => R s - (u0 + ρ)) t)) t := by
+    intro t ht
+    refine ((hR t ht).sub_const (u0 + ρ)).congr_deriv ?_
+    show a * (q0 - c * N t - R t) = a * (-c * (N t - d * ρ) - (R t - (u0 + ρ)))
+    linear_combination (-a) * hρeq
+  have hn : ∀ t, T0 < t → HasDerivAt (fun s => N s - d * ρ)
+      (b * (phi d ρ ((fun s => R s - (u0 + ρ)) t) - (fun s => N s - d * ρ) t)) t := by
+    intro t ht
+    refine ((hN t ht).sub_const (d * ρ)).congr_deriv ?_
+    show b * (d * max (R t - u0) 0 - N t) = b * (phi d ρ (R t - (u0 + ρ)) - (N t - d * ρ))
+    unfold phi
+    have e : R t - (u0 + ρ) + ρ = R t - u0 := by ring
+    rw [e]; ring
+  have hr0 : (fun s => R s - (u0 + ρ)) 0 = c * (d * ρ) := by
+    show R 0 - (u0 + ρ) = c * (d * ρ)
+    rw [hR0]; linear_combination (-1 : ℝ) * hρeq
+  have hn0 : (fun s => N s - d * ρ) 0 = -(d * ρ) := by
+    show N 0 - d * ρ = -(d * ρ)
+    rw [hN0]; ring
+  have hpos2 : 0 < a * b * (1 + c * d) - ((a + b) / 2) ^ 2 := by nlinarith
+  have hω0 : 0 < Real.sqrt (a * b * (1 + c * d) - ((a + b) / 2) ^ 2) := Real.sqrt_pos.mpr hpos2
+  have hω2 : Real.sqrt (a * b * (1 + c * d) - ((a + b) / 2) ^ 2) ^ 2
+      = a * b * (1 + c * d) - ((a + b) / 2) ^ 2 := Real.sq_sqrt hpos2.le
+  have hRt : u0 ≤ R t := hreg t ht le_rfl
+  refine first_peak_time_deviations (r := fun s => R s - (u0 + ρ)) (n := fun s => N s - d * ρ)
+    ha hb hc hd hρ hT0 hr hn hr0 hn0 hω0 hω2 ht ?_ ?_ ?_
+  · intro u hu hu'
+    show 0 ≤ R u - (u0 + ρ) + ρ
+    linarith [hreg u hu hu']
+  · intro u hu hu'
+    show 0 < b * (d * (R u - (u0 + ρ)) - (N u - d * ρ))
+    have h1 := hrise u hu hu'
+    rw [max_eq_left (by linarith [hreg u hu hu'.le])] at h1
+    have : 0 < d * (R u - u0) - N u := by linarith
+    have e : d * (R u - (u0 + ρ)) - (N u - d * ρ) = d * (R u - u0) - N u := by ring
+    rw [e]; exact mul_pos hb this
+  · show d * (R t - (u0 + ρ)) = N t - d * ρ
+    rw [max_eq_left (by linarith)] at hcrit
+    linarith
+
+/-- **Proposition 4 when entry and belief are equally fast (`a = b`).** The first peak comes at time
+`π / (2 a √G)` and is `N* (1 + √G e^{-π / (2 √G)})`. -/
+theorem equal_speeds_peak {a c d q0 u0 T0 : ℝ} {R N : ℝ → ℝ} (ha : 0 < a) (hc : 0 < c) (hd : 0 < d)
+    (hq : u0 < q0) (hT0 : T0 < 0)
+    (hR : ∀ t, T0 < t → HasDerivAt R (a * (q0 - c * N t - R t)) t)
+    (hN : ∀ t, T0 < t → HasDerivAt N (a * (d * max (R t - u0) 0 - N t)) t)
+    (hN0 : N 0 = 0) (hR0 : R 0 = q0) {t : ℝ} (ht : 0 ≤ t)
+    (hrise : ∀ u, 0 ≤ u → u < t → N u < d * max (R u - u0) 0)
+    (hcrit : d * max (R t - u0) 0 = N t) :
+    t = Real.pi / (2 * a * Real.sqrt (c * d)) ∧
+      N t = d * (q0 - u0) / (1 + c * d)
+        * (1 + Real.sqrt (c * d) * Real.exp (-(Real.pi / (2 * Real.sqrt (c * d))))) := by
+  have hG : 0 < c * d := mul_pos hc hd
+  have hsG : 0 < Real.sqrt (c * d) := Real.sqrt_pos.mpr hG
+  have hring : (a - a) ^ 2 < 4 * a * a * (c * d) := by
+    have : 0 < 4 * a * a * (c * d) := by positivity
+    simpa using this
+  have h1 := first_peak_time ha ha hc hd hq hT0 hR hN hN0 hR0 hring ht hrise hcrit
+  have h2 := first_peak_formula ha ha hc hd hq hT0 hR hN hN0 hR0 ht hrise hcrit
+  -- ω = a √G and θ = π / 2
+  have hω : Real.sqrt (a * a * (1 + c * d) - ((a + a) / 2) ^ 2) = a * Real.sqrt (c * d) := by
+    have e : a * a * (1 + c * d) - ((a + a) / 2) ^ 2 = a ^ 2 * (c * d) := by ring
+    rw [e, Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha.le]
+  have hθ : Real.arccos ((a - a) / (2 * Real.sqrt (a * a * (c * d)))) = Real.pi / 2 := by
+    rw [sub_self, zero_div, Real.arccos_zero]
+  rw [hω, hθ] at h1
+  have ht' : t = Real.pi / (2 * a * Real.sqrt (c * d)) := by
+    field_simp
+    linarith
+  have hat : (a + a) / 2 * t = Real.pi / (2 * Real.sqrt (c * d)) := by
+    rw [ht']; field_simp; norm_num
+  refine ⟨ht', ?_⟩
+  have hsq : Real.sqrt (a * (c * d) / a) = Real.sqrt (c * d) := by
+    congr 1; field_simp
+  have hexp : -((a + a) / 2) * t = -(Real.pi / (2 * Real.sqrt (c * d))) := by
+    rw [neg_mul, hat]
+  rw [h2, hsq, hexp]
 
 end Crowding.Overshoot
