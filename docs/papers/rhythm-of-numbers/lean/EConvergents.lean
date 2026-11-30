@@ -15,6 +15,14 @@ fractions built from them by the usual rule. Everything below is proved from tha
   back. So 6ℓ is a period of the bottom numbers (`q_period`), which is the proposition of Chapter 16.
 - `q_period_iff`, `p_period_iff`: for an odd prime ℓ the periods are exactly 6ℓ and 3ℓ (T is a period if and
   only if it is a multiple). `q_period_two_iff`, `p_period_two_iff`: for ℓ = 2 both are exactly 6.
+- `schalm_period_odd`, `schalm_period_even`: the Period Conjecture of K. Schalm (appendix to J. Sondow, "Which
+  partial sums of the Taylor series for e are convergents to e?", 2010), in full. For every odd M > 1 the bottom
+  numbers modulo M have period exactly 6M, and for every even M the period divides 3M. They rest on `q_shift`:
+  for every M, 3M steps on, the bottom numbers are multiplied by (-1)^M modulo M.
+
+Earlier work: C. Elsner, "On arithmetic properties of the convergents of Euler's number", Colloq. Math. 79 (1999),
+proved congruences for every third convergent from which the forced divisors follow for odd m, and that those
+convergents repeat modulo an odd s after 2s of his steps (6s of ours).
 
 That these terms are the continued fraction of e (Euler's theorem) is proved in `EulerE.lean`.
 -/
@@ -739,5 +747,276 @@ theorem p_period_two_iff (T : ℕ) : IsPeriod p 2 T ↔ 6 ∣ T := by
       (fun h' => absurd (h' 0) (by decide))
   · rintro ⟨k, rfl⟩
     rw [mul_comm]; exact (p_period Nat.prime_two).mul k
+
+/-! ### Every modulus: the Period Conjecture of Schalm
+
+In an appendix to J. Sondow, "Which partial sums of the Taylor series for e are convergents to e?" (2010),
+K. Schalm conjectures: (a) for every odd M > 1 the denominators of e's convergents, modulo M, have period exactly
+6M; (b) for every even M the period divides 3M. Both are proved here, for his sequence `Q` (ours with one more
+term, 0, in front). -/
+
+theorem choose_R_dvd (M i : ℕ) : (M : ℤ) ∣ (M.choose (i + 1) : ℤ) * R M (i + 1) := by
+  obtain ⟨c, hc⟩ := dvd_choose_mul M (i + 1)
+  rw [R_succ]
+  exact ⟨(M.choose (i + 1) + c) * R M i, by push_cast at hc ⊢; linear_combination (R M i) * hc⟩
+
+theorem A_all (s : ℤ) (M : ℕ) : (M : ℤ) ∣ A s M - 1 := by
+  have h : A s M - 1 = ∑ j ∈ range (M + 1),
+      (s ^ j * (M.choose j) * R M j - if j = 0 then 1 else 0) := by
+    rw [sum_sub_distrib]; simp [A]
+  rw [h]
+  refine dvd_sum fun j _ => ?_
+  rcases j with _ | i
+  · simp [R]
+  · simp only [show ¬ i + 1 = 0 by omega, ↓reduceIte, sub_zero]
+    rw [mul_assoc]; exact Dvd.dvd.mul_left (choose_R_dvd M i) _
+
+theorem B_all (s : ℤ) (M : ℕ) : (M : ℤ) ∣ B s M - 1 := by
+  have h : B s M - 1 = ∑ j ∈ range (M + 1),
+      (s ^ j * (M.choose j) * R M (j + 1) - if j = 0 then 1 else 0) := by
+    rw [sum_sub_distrib]; simp [B]
+  rw [h]
+  refine dvd_sum fun j _ => ?_
+  rcases j with _ | i
+  · simp [R]
+  · simp only [show ¬ i + 1 = 0 by omega, ↓reduceIte, sub_zero]
+    obtain ⟨c, hc⟩ := choose_R_dvd M i
+    rw [R_succ M (i + 1)]
+    exact ⟨s ^ (i + 1) * (M + (i + 1 : ℕ) + 1) * c, by linear_combination (s ^ (i + 1) * (M + (i + 1 : ℕ) + 1)) * hc⟩
+
+/-- For every M: 3M steps on, the bottom numbers are multiplied by (-1)^M modulo M. -/
+theorem q_shift (M n : ℕ) : (M : ℤ) ∣ (q (n + 3 * M) : ℤ) - (-1) ^ M * q n := by
+  have key : ∀ n, ((M : ℤ) ∣ (q (n + 3 * M) : ℤ) - (-1) ^ M * q n)
+      ∧ ((M : ℤ) ∣ (q (n + 1 + 3 * M) : ℤ) - (-1) ^ M * q (n + 1)) := by
+    intro n
+    induction n with
+    | zero =>
+      obtain ⟨b, hb⟩ := B_all (-1) M
+      obtain ⟨d, hd⟩ := A_all (-1) M
+      have h0 := (q_closed M).1
+      have h1 := (q_closed M).2
+      rw [A_succ] at h1
+      refine ⟨⟨(-1) ^ M * b, ?_⟩, ⟨(-1) ^ M * (2 * b - d), ?_⟩⟩
+      · rw [zero_add, h0]; simp only [q]; push_cast; linear_combination (-1) ^ M * hb
+      · rw [show 0 + 1 + 3 * M = 3 * M + 1 by ring, h1, pow_succ]; simp only [q]; push_cast
+        linear_combination (-1) ^ M * (2 * hb - hd)
+    | succ n ih =>
+      refine ⟨ih.2, ?_⟩
+      have e1 : q (n + 1 + 1 + 3 * M)
+          = a (n + 2 + 3 * M) * q (n + 1 + 3 * M) + q (n + 3 * M) := by
+        rw [show n + 1 + 1 + 3 * M = (n + 3 * M) + 2 by ring, q_step,
+          show n + 3 * M + 2 = n + 2 + 3 * M by ring, show n + 3 * M + 1 = n + 1 + 3 * M by ring]
+      have e2 : q (n + 1 + 1) = a (n + 2) * q (n + 1) + q n := q_step n
+      have e3 := a_add (n + 2) M (by omega)
+      rw [e1, e2, e3]
+      obtain ⟨u, hu⟩ := ih.1
+      obtain ⟨v, hv⟩ := ih.2
+      refine ⟨a (n + 2) * v + u + (if (n + 2) % 3 = 2 then 2 else 0) * q (n + 1 + 3 * M), ?_⟩
+      split_ifs <;> push_cast <;> linear_combination (a (n + 2) : ℤ) * hv + hu
+  exact (key n).1
+
+/-- For every M: 3M steps on, the top numbers come back modulo M. -/
+theorem p_shift (M n : ℕ) : (M : ℤ) ∣ (p (n + 3 * M) : ℤ) - p n := by
+  have key : ∀ n, ((M : ℤ) ∣ (p (n + 3 * M) : ℤ) - p n)
+      ∧ ((M : ℤ) ∣ (p (n + 1 + 3 * M) : ℤ) - p (n + 1)) := by
+    intro n
+    induction n with
+    | zero =>
+      obtain ⟨b, hb⟩ := B_all 1 M
+      obtain ⟨d, hd⟩ := A_all 1 M
+      have h0 := (p_closed M).1
+      have h1 := (p_closed M).2
+      rw [A_succ] at h1
+      refine ⟨⟨d + b, ?_⟩, ⟨d + 2 * b, ?_⟩⟩
+      · rw [zero_add, h0]; simp only [p]; push_cast; linear_combination hd + hb
+      · rw [show 0 + 1 + 3 * M = 3 * M + 1 by ring, h1]; simp only [p]; push_cast
+        linear_combination hd + 2 * hb
+    | succ n ih =>
+      refine ⟨ih.2, ?_⟩
+      have e1 : p (n + 1 + 1 + 3 * M)
+          = a (n + 2 + 3 * M) * p (n + 1 + 3 * M) + p (n + 3 * M) := by
+        rw [show n + 1 + 1 + 3 * M = (n + 3 * M) + 2 by ring, p_step,
+          show n + 3 * M + 2 = n + 2 + 3 * M by ring, show n + 3 * M + 1 = n + 1 + 3 * M by ring]
+      have e2 : p (n + 1 + 1) = a (n + 2) * p (n + 1) + p n := p_step n
+      have e3 := a_add (n + 2) M (by omega)
+      rw [e1, e2, e3]
+      obtain ⟨u, hu⟩ := ih.1
+      obtain ⟨v, hv⟩ := ih.2
+      refine ⟨a (n + 2) * v + u + (if (n + 2) % 3 = 2 then 2 else 0) * p (n + 1 + 3 * M), ?_⟩
+      split_ifs <;> push_cast <;> linear_combination (a (n + 2) : ℤ) * hv + hu
+  exact (key n).1
+
+/-- The sign flip for every odd modulus. -/
+theorem q_flip_odd {M : ℕ} (hM : Odd M) (n : ℕ) : (M : ℤ) ∣ (q (n + 3 * M) : ℤ) + q n := by
+  have := q_shift M n
+  rwa [hM.neg_one_pow, neg_one_mul, sub_neg_eq_add] at this
+
+theorem p_period_all (M : ℕ) : IsPeriod p M (3 * M) := by
+  intro n
+  rw [← Int.natCast_modEq_iff, Int.modEq_iff_dvd]
+  obtain ⟨u, hu⟩ := p_shift M n
+  exact ⟨-u, by linear_combination -hu⟩
+
+theorem q_period_even {M : ℕ} (hM : Even M) : IsPeriod q M (3 * M) := by
+  intro n
+  rw [← Int.natCast_modEq_iff, Int.modEq_iff_dvd]
+  obtain ⟨u, hu⟩ := q_shift M n
+  rw [hM.neg_one_pow, one_mul] at hu
+  exact ⟨-u, by linear_combination -hu⟩
+
+theorem q_period_all (M : ℕ) : IsPeriod q M (6 * M) := by
+  intro n
+  rw [← Int.natCast_modEq_iff, Int.modEq_iff_dvd]
+  obtain ⟨u, hu⟩ := q_shift M n
+  obtain ⟨v, hv⟩ := q_shift M (n + 3 * M)
+  rw [show n + 3 * M + 3 * M = n + 6 * M by ring] at hv
+  have h2 : ((-1 : ℤ) ^ M) * (-1) ^ M = 1 := by rw [← mul_pow]; norm_num
+  exact ⟨-(v + (-1) ^ M * u), by linear_combination -hv - (-1) ^ M * hu - (q n : ℤ) * h2⟩
+
+/-- For every odd M > 1, T is a period of the bottom numbers modulo M exactly when 6M divides T. -/
+theorem q_period_iff_odd {M : ℕ} (hM : Odd M) (h1 : 1 < M) (T : ℕ) :
+    IsPeriod q M T ↔ 6 * M ∣ T := by
+  have hM3 : 3 ≤ M := by obtain ⟨k, rfl⟩ := hM; omega
+  have h2M : ¬ 2 ∣ M := by obtain ⟨k, rfl⟩ := hM; omega
+  constructor
+  · intro h
+    have hg := IsPeriod.gcd T (6 * M) h (q_period_all M)
+    by_contra hT
+    have hne : Nat.gcd T (6 * M) ≠ 6 * M := fun e => hT (e ▸ Nat.gcd_dvd_left T (6 * M))
+    obtain ⟨r, hr, hrd⟩ := proper_divisor (by omega) (Nat.gcd_dvd_right T (6 * M)) hne
+    -- 6M / r is then a period, for a prime r dividing 6M; each case is impossible
+    have h3M : ¬ IsPeriod q M (3 * M) := by
+      intro h'
+      have h0 := h' 0
+      rw [zero_add, ← Int.natCast_modEq_iff, Int.modEq_iff_dvd] at h0
+      obtain ⟨u, hu⟩ := h0
+      obtain ⟨v, hv⟩ := q_flip_odd hM 0
+      have : (M : ℤ) ∣ 2 := ⟨u + v, by
+        rw [zero_add] at hv; simp [q] at hu hv; linear_combination hu + hv⟩
+      have := Nat.le_of_dvd (by norm_num) (by exact_mod_cast this : M ∣ 2)
+      omega
+    have h2M' : ¬ 3 ∣ M → ¬ IsPeriod q M (2 * M) := by
+      intro h3 h'
+      have := q_period_a h'
+      have ha : a (2 * M + 2) = 1 := by
+        unfold a
+        simp only [show ¬ (2 * M + 2 = 0) by omega, show ¬ ((2 * M + 2) % 3 = 2) by omega,
+          ↓reduceIte]
+      rw [ha] at this
+      exact not_modEq_small (by decide) (by omega) this
+    have hdiv : ∀ k, 0 < k → ∀ r', r'.Prime → M = r' * k → ¬ IsPeriod q M (6 * k) := by
+      intro k hk r' hr' hMk h'
+      have := q_period_a h'
+      have ha : a (6 * k + 2) = 4 * k + 2 := by
+        unfold a
+        simp only [show ¬ (6 * k + 2 = 0) by omega, show (6 * k + 2) % 3 = 2 by omega, ↓reduceIte]
+        omega
+      rw [ha] at this
+      have h4 : M ∣ 4 * k + 2 - 2 := (Nat.modEq_iff_dvd' (by omega)).mp this.symm
+      rw [Nat.add_sub_cancel, hMk] at h4
+      have h5 : r' ∣ 4 := Nat.dvd_of_mul_dvd_mul_right hk h4
+      have h5' : r' ∣ 2 * 2 := h5
+      have h6 : r' ∣ 2 := by
+        rcases (hr'.dvd_mul).mp h5' with h | h <;> exact h
+      have e := (Nat.prime_dvd_prime_iff_eq hr' Nat.prime_two).mp h6
+      subst e
+      exact h2M ⟨k, hMk⟩
+    have hr' : r ∣ 6 * M := dvd_trans (Dvd.intro_left _ rfl) hrd
+    have case_M : r ∣ M → False := by
+      rintro ⟨k, hk⟩
+      have hkpos : 0 < k := by rcases Nat.eq_zero_or_pos k with h0 | h0; · subst h0; omega
+                               · exact h0
+      obtain ⟨c, hc⟩ : Nat.gcd T (6 * M) ∣ 6 * k :=
+        Nat.dvd_of_mul_dvd_mul_right hr.pos (by rw [show 6 * k * r = 6 * M by rw [hk]; ring]; exact hrd)
+      exact hdiv k hkpos r hr hk (by have := hg.mul c; rwa [mul_comm, ← hc] at this)
+    rcases (hr.dvd_mul).mp hr' with h' | h'
+    · have h6' : r ∣ 2 * 3 := h'
+      rcases (hr.dvd_mul).mp h6' with h'' | h''
+      · have hr2 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h''
+        subst hr2
+        obtain ⟨c, hc⟩ : Nat.gcd T (6 * M) ∣ 3 * M :=
+          Nat.dvd_of_mul_dvd_mul_right (by norm_num : 0 < 2) (by rw [show 3 * M * 2 = 6 * M by ring]; exact hrd)
+        exact h3M (by have := hg.mul c; rwa [mul_comm, ← hc] at this)
+      · have hr3 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h''
+        subst hr3
+        by_cases h3 : 3 ∣ M
+        · exact case_M h3
+        · obtain ⟨c, hc⟩ : Nat.gcd T (6 * M) ∣ 2 * M :=
+            Nat.dvd_of_mul_dvd_mul_right (by norm_num : 0 < 3) (by rw [show 2 * M * 3 = 6 * M by ring]; exact hrd)
+          exact h2M' h3 (by have := hg.mul c; rwa [mul_comm, ← hc] at this)
+    · exact case_M h'
+  · rintro ⟨k, rfl⟩
+    rw [mul_comm]; exact (q_period_all M).mul k
+
+/-- T is the period: the least positive period. -/
+def IsLeastPeriod (x : ℕ → ℕ) (l T : ℕ) : Prop :=
+  0 < T ∧ IsPeriod x l T ∧ ∀ T', 0 < T' → IsPeriod x l T' → T ≤ T'
+
+theorem IsLeastPeriod.dvd {x : ℕ → ℕ} {l T U : ℕ} (h : IsLeastPeriod x l T) (hU : IsPeriod x l U) :
+    T ∣ U := by
+  have hg := IsPeriod.gcd T U h.2.1 hU
+  have hpos : 0 < Nat.gcd T U := Nat.gcd_pos_of_pos_left U h.1
+  have hle := h.2.2 _ hpos hg
+  have := Nat.le_of_dvd h.1 (Nat.gcd_dvd_left T U)
+  have e : Nat.gcd T U = T := le_antisymm this hle
+  exact e ▸ Nat.gcd_dvd_right T U
+
+/-- Schalm's sequence: Q 0 = 0, Q 1 = 1, Q 2 = 1, Q 3 = 3, …, that is ours with a 0 in front. -/
+def Q : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => q n
+
+theorem Q_period_of_q {M T : ℕ} (h : IsPeriod Q M T) : IsPeriod q M T := fun n => by
+  have := h (n + 1)
+  rwa [show n + 1 + T = (n + T) + 1 by ring] at this
+
+theorem dvd_q_pred (M k : ℕ) (hM : 0 < M) (hk : 0 < k) : M ∣ q (3 * M * k - 1) := by
+  obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by omega⟩
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  induction j with
+  | zero => rw [show 3 * (m + 1) * (0 + 1) - 1 = 3 * m + 2 by omega]; exact dvd_q_b m
+  | succ j ih =>
+    have ih' := ih (by omega)
+    have hs := q_shift (m + 1) (3 * (m + 1) * (j + 1) - 1)
+    rw [show 3 * (m + 1) * (j + 1) - 1 + 3 * (m + 1) = 3 * (m + 1) * (j + 1 + 1) - 1 by
+      have : 0 < 3 * (m + 1) * (j + 1) := by positivity
+      rw [show 3 * (m + 1) * (j + 1 + 1) = 3 * (m + 1) * (j + 1) + 3 * (m + 1) by ring]; omega] at hs
+    have h1 : ((m + 1 : ℕ) : ℤ) ∣ (q (3 * (m + 1) * (j + 1) - 1) : ℤ) := by exact_mod_cast ih'
+    obtain ⟨c, hc⟩ := hs
+    obtain ⟨d, hd⟩ := h1
+    have h2 : ((m + 1 : ℕ) : ℤ) ∣ (q (3 * (m + 1) * (j + 1 + 1) - 1) : ℤ) :=
+      ⟨c + (-1) ^ (m + 1) * d, by linear_combination hc + (-1) ^ (m + 1) * hd⟩
+    exact_mod_cast h2
+
+theorem Q_period_of_mul {M k : ℕ} (hM : 0 < M) (h : IsPeriod q M (3 * M * k)) :
+    IsPeriod Q M (3 * M * k) := by
+  intro n
+  rcases n with _ | n
+  · rcases Nat.eq_zero_or_pos k with rfl | hk
+    · simp [Nat.ModEq.refl]
+    · have hd := dvd_q_pred M k hM hk
+      have hpos : 0 < 3 * M * k := by positivity
+      obtain ⟨t, ht⟩ : ∃ t, 3 * M * k = t + 1 := ⟨3 * M * k - 1, by omega⟩
+      rw [zero_add, ht]
+      show q t ≡ 0 [MOD M]
+      rw [show t = 3 * M * k - 1 by omega]
+      exact (Nat.modEq_zero_iff_dvd).mpr hd
+  · have := h n
+    rw [show n + 1 + 3 * M * k = (n + 3 * M * k) + 1 by ring]
+    exact this
+
+/-- Schalm's Period Conjecture (a): for every odd M > 1 the period of Q modulo M is exactly 6M. -/
+theorem schalm_period_odd {M : ℕ} (hM : Odd M) (h1 : 1 < M) : IsLeastPeriod Q M (6 * M) := by
+  refine ⟨by omega, ?_, fun T' hT' h' => ?_⟩
+  · have := Q_period_of_mul (M := M) (k := 2) (by omega) (by rw [show 3 * M * 2 = 6 * M by ring]; exact q_period_all M)
+    rwa [show 3 * M * 2 = 6 * M by ring] at this
+  · exact Nat.le_of_dvd hT' ((q_period_iff_odd hM h1 T').mp (Q_period_of_q h'))
+
+/-- Schalm's Period Conjecture (b): for every even M > 0 the period of Q modulo M divides 3M. -/
+theorem schalm_period_even {M T : ℕ} (hM : Even M) (h0 : 0 < M) (hT : IsLeastPeriod Q M T) :
+    T ∣ 3 * M := by
+  have := Q_period_of_mul (M := M) (k := 1) h0 (by rw [mul_one]; exact q_period_even hM)
+  rw [mul_one] at this
+  exact hT.dvd this
 
 end Rhythm.E

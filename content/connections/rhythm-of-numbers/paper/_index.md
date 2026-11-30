@@ -9,7 +9,7 @@ layout: rhythm-paper
 # Each chapter links to its page in the PDF (#page=N, pages in data/rhythm/paper_pages.yaml) and, through site:, to
 # the matching place on the site. After a rebuild run `python3 scripts/rhythm/check-paper-links.py` (--fix updates the pages).
 pdf: "/pdfs/The-Rhythm-of-Numbers-paper.pdf"
-pdf_size: "201 pages, 2.4 MB"
+pdf_size: "204 pages, 2.4 MB"
 paper_title: "The Rhythm of Numbers: Continued Fractions, Primes, Music and Self-Similarity"
 year: 2026
 found_intro: "The paper ended with six open questions. Chapters 15, 16 and 17 report what happened when we went back to them, three times. Most are famous unsolved problems, and they are still unsolved. Here is where each one stands."

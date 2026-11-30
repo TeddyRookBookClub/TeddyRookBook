@@ -10,7 +10,7 @@ The terms are those of Euler's expansion e = [2; 1, 2, 1, 1, 4, 1, 1, 6, …], a
 from them by the usual rule (q_0 = q_1 = 1, p_0 = 2, p_1 = 3, and each next number is the term times the last
 number plus the one before). Everything is proved from that rule alone.
 
-## `EConvergents.lean`: the fractions (66 theorems)
+## `EConvergents.lean`: the fractions (82 theorems)
 
 | Paper | Theorems | What is proved |
 |---|---|---|
@@ -20,6 +20,13 @@ number plus the one before). Everything is proved from that rule alone.
 | Proposition (the sign flip) | `q_flip`, `p_flip` | Modulo any prime ℓ, q_{n+3ℓ} ≡ -q_n and p_{n+3ℓ} ≡ p_n |
 | Proposition of Chapter 16 (the period divides 6ℓ) | `q_period`, `p_period` | 6ℓ is a period of the bottom numbers and 3ℓ of the top numbers, modulo any prime ℓ |
 | Proposition (the sign flip), exact periods | `q_period_iff`, `p_period_iff`, `q_period_two_iff`, `p_period_two_iff` | For an odd prime ℓ, T is a period of the bottom numbers exactly when 6ℓ divides T, and of the top numbers exactly when 3ℓ divides T. For ℓ = 2 both periods are exactly 6 |
+| Theorem (the Period Conjecture of Schalm) | `schalm_period_odd`, `schalm_period_even` (from `q_shift`, `p_shift`, `q_period_iff_odd`) | For every M, q_{n+3M} ≡ (-1)^M q_n and p_{n+3M} ≡ p_n modulo M. So for every odd M > 1 the period of the bottom numbers modulo M is exactly 6M, and for every even M it divides 3M. Stated for Schalm's sequence `Q` (ours with a 0 in front), with "the period" meaning the least positive period (`IsLeastPeriod`) |
+
+The Period Conjecture is from the appendix by K. Schalm to J. Sondow, "Which partial sums of the Taylor series
+for e are convergents to e?" (arXiv:0709.0671; Contemp. Math. 517, 2010), where it is checked numerically for
+M ≤ 1000. Earlier work: C. Elsner, "On arithmetic properties of the convergents of Euler's number", Colloq.
+Math. 79 (1999), has congruences for every third convergent from which the forced divisors follow for odd m,
+and shows that those convergents repeat modulo an odd s after 2s of his steps (6s of ours).
 
 The proofs of the closed forms are not the paper's: the paper cites them, and here they are proved by induction
 from the rule. The proof that 6ℓ is a period goes through the sign flip, not through the trace argument of
@@ -54,5 +61,5 @@ The first command fetches Mathlib already compiled; the second checks both files
 project that depends on Mathlib v4.36.0, `lake env lean EConvergents.lean` prints nothing when every proof is
 accepted. `EulerE.lean` imports it, so it needs the project.
 
-All 96 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms
+All 112 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
