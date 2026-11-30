@@ -12,11 +12,11 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `Stability.lean` | The stability rules for two and three equations (Routh-Hurwitz), and Propositions 2, 7 (three and four stages), 8, 9 and 13 | 34 |
 | `Stages.lean` | Hands as well as age (Proposition 7) for any number of stages, as a statement about roots | 6 |
 | `Delay.lean` | Old news (Proposition 5) at the level of the characteristic equation, in full | 7 |
-| `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion; the venue-time equation of Proposition 16 | 21 |
+| `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion; the venue-time equation of Proposition 16 | 22 |
 | `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the six octants that solutions never leave, the order of moves, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 61 |
 | `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement; and that statement's conditions, checked | 4 |
 
-That is 222 theorems, 210 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each file except the last can be checked alone.
+That is 223 theorems, 211 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each file except the last can be checked alone.
 
 ## `Crowding.lean`: the algebra
 
@@ -115,7 +115,7 @@ The chase equations are `x' = bI (S (β (κ x - γ y)) - x)`, `z' = a (x - z)`, 
 - `insiders_cross`, `followers_cross`, `belief_negative`: the three steps of the paper's argument.
 - `chase_both_change_venue`: **on every periodic solution other than the resting point, if no settled state exists, each of `x`, `z` and `y` takes both signs.**
 - `sharp_venue_time`, `sharp_venue_time_unique`: for Proposition 16 with equal speeds, `T = (2 / r) artanh √(κ/γ)` is the one positive solution of `tanh²(r T / 2) = κ/γ`.
-- `sharp_half_period`, `sharp_venue_equation`: **the general equation of Proposition 16, from the equations of a half-period.** Over a half-period `[0, T]` in which insiders stay in one venue, belief obeys `z' = a (1 - z)` and starts at minus its final value; followers drift one way before belief crosses zero and the other way after, starting at `-θ` and ending at `θ`. Then `θ = 1 - 2 e^{-bT} / (1 + e^{-bT}) · (2 / (1 + e^{-aT}))^{b/a}`. How: `(z - 1) e^{at}`, `(y + 1) e^{bt}` and `(y - 1) e^{bt}` are constant on their intervals (`const_of_deriv_zero_Icc`). Not proved: that such a cycle exists, and that insiders do stay until `T`.
+- `sharp_half_period`, `sharp_venue_equation`: **the general equation of Proposition 16, from the equations of a half-period.** Over a half-period `[0, T]` in which insiders stay in one venue, belief obeys `z' = a (1 - z)` and starts at minus its final value; followers drift one way before belief crosses zero and the other way after, starting at `-θ` and ending at `θ`. Then `θ = 1 - 2 e^{-bT} / (1 + e^{-bT}) · (2 / (1 + e^{-aT}))^{b/a}`. How: `(z - 1) e^{at}`, `(y + 1) e^{bt}` and `(y - 1) e^{bt}` are constant on their intervals (`const_of_deriv_zero_Icc`). `sharp_insiders_stay` shows that the followers' share stays below `θ` until the end of the half-period, so insiders have no reason to move earlier. Not proved: that such a cycle exists.
 - `tanh_strictMono`, `tanh_le_two_mul`, `abs_tanh_le`, `chase_both_change_venue_tanh`: the same for the paper's equations, with the condition `γ > Γ(m)` for all `0 < m < 1` written as `κ m - artanh m / β < γ tanh (βF m)`.
 
 ## `ChaseConditions.lean`: a beginning on the outside theorems
@@ -159,7 +159,7 @@ As far as we know none of the following is in Mathlib, which is why this is a pr
 - That solutions of the equations exist.
 - That the roots of the characteristic polynomial decide the stability of the full equations near a resting point (the linearization theorem). For the plateau of the headcount model this no longer matters, since `plateau_global` proves convergence directly.
 - The two outside theorems behind parts (ii) and (iv) of Theorem 14, and the stable manifold theorem behind part (i). See the list above.
-- For Proposition 16, that the symmetric cycle exists and that insiders stay in the venue for the whole half-period.
+- For Proposition 16, that the symmetric cycle exists.
 - Anything found by simulation: the regime map, the square-root law, the revival rule.
 
 So six of the paper's results are proved from the equations of motion (every path leads to the plateau, the overshoot rule, the height and time of the peak, the ceiling, the gain rule, and the venue-changing step of the chase), the stability tests for two and three equations are proved with the paper's propositions as statements about roots, the stages rule is proved for every number of stages, old news is settled at the level of its characteristic equation (stable for every delay when the gain is below one; above one, stable below the critical delay and unstable above it), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
@@ -179,4 +179,4 @@ Every file except `Theorem14.lean` also stands alone. From any project that depe
 
 prints nothing when every proof in that file is accepted. `Theorem14.lean` imports `Chase.lean` and `ChaseConditions.lean`, so it needs the project.
 
-All 222 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 223 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.

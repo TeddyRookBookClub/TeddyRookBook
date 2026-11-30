@@ -11,7 +11,8 @@ Main result (`chase_both_change_venue`): take any solution that repeats itself a
 the resting point. If no settled state exists, then x, z and y each take both signs.
 
 Also the time in a venue for sharp switching (Proposition 16): the general equation from the equations of a
-half-period (`sharp_half_period`, `sharp_venue_equation`) and the closed form for equal speeds.
+half-period (`sharp_half_period`, `sharp_venue_equation`), that insiders stay until its end
+(`sharp_insiders_stay`), and the closed form for equal speeds.
 
 Checked with Lean 4.36.0 and Mathlib v4.36.0:   lake env lean Chase.lean
 -/
@@ -705,5 +706,51 @@ theorem sharp_venue_equation {a b T t1 θ : ℝ} {z y : ℝ → ℝ} (ha : 0 < a
   have e : b * t1 = a * t1 * (b / a) := by field_simp
   rw [← hA, ← Real.exp_mul, ← e]
   exact hB
+
+/-- **Insiders do stay for the whole half-period.** With `0 < θ < 1`, on the half-period above the followers'
+share stays below `θ` until the end, so insiders (who leave when it reaches `θ = κ / γ`) have no reason to move
+earlier. -/
+theorem sharp_insiders_stay {b T t1 θ : ℝ} {y : ℝ → ℝ} (hb : 0 < b) (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    (hyc : ContinuousOn y (Icc 0 T))
+    (hy1 : ∀ t, 0 < t → t < t1 → HasDerivAt y (b * (-1 - y t)) t)
+    (hy2 : ∀ t, t1 < t → t < T → HasDerivAt y (b * (1 - y t)) t)
+    (hy0 : y 0 = -θ) (hyT : y T = θ) :
+    ∀ s, 0 ≤ s → s < T → y s < θ := by
+  intro s hs0 hsT
+  have hexpc : Continuous (fun u : ℝ => Real.exp (b * u)) :=
+    Real.continuous_exp.comp (continuous_const.mul continuous_id)
+  have hE : ∀ u : ℝ, HasDerivAt (fun v => Real.exp (b * v)) (Real.exp (b * u) * b) u := fun u =>
+    (hasDerivAt_const_mul b).exp
+  by_contra hcon
+  have hge : θ ≤ y s := not_lt.mp hcon
+  rcases le_or_gt s t1 with hs1 | hs1
+  · -- before belief crosses zero: (y + 1) e^{b u} is constant on [0, s]
+    have hc : ContinuousOn (fun u => (y u + 1) * Real.exp (b * u)) (Icc 0 s) :=
+      ((hyc.mono (Icc_subset_Icc le_rfl hsT.le)).add continuousOn_const).mul hexpc.continuousOn
+    have hd : ∀ t, 0 < t → t < s → HasDerivAt (fun u => (y u + 1) * Real.exp (b * u)) 0 t := by
+      intro t ht ht'
+      exact (((hy1 t ht (lt_of_lt_of_le ht' hs1)).add_const 1).mul (hE t)).congr_deriv (by ring)
+    have e := const_of_deriv_zero_Icc hs0 hc hd
+    simp only [mul_zero, Real.exp_zero, mul_one] at e
+    rw [hy0] at e
+    have h2 : 1 ≤ Real.exp (b * s) := Real.one_le_exp (mul_nonneg hb.le hs0)
+    have h3 : y s + 1 ≤ (y s + 1) * Real.exp (b * s) :=
+      le_mul_of_one_le_right (by linarith) h2
+    linarith
+  · -- after: (y - 1) e^{b u} is constant on [s, T]
+    have hc : ContinuousOn (fun u => (y u - 1) * Real.exp (b * u)) (Icc s T) :=
+      ((hyc.mono (Icc_subset_Icc hs0 le_rfl)).sub continuousOn_const).mul hexpc.continuousOn
+    have hd : ∀ t, s < t → t < T → HasDerivAt (fun u => (y u - 1) * Real.exp (b * u)) 0 t := by
+      intro t ht ht'
+      exact (((hy2 t (lt_trans hs1 ht) ht').sub_const 1).mul (hE t)).congr_deriv (by ring)
+    have e := const_of_deriv_zero_Icc hsT.le hc hd
+    rw [hyT] at e
+    have h2 : Real.exp (b * s) < Real.exp (b * T) :=
+      Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left hsT hb)
+    have h3 : (θ - 1) * Real.exp (b * T) < (θ - 1) * Real.exp (b * s) :=
+      mul_lt_mul_of_neg_left h2 (by linarith)
+    have h4 : (θ - 1) * Real.exp (b * s) ≤ (y s - 1) * Real.exp (b * s) :=
+      mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
+    linarith
 
 end Crowding
