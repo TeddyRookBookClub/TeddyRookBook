@@ -9,12 +9,12 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `Plateau.lean` | Every path leads to the plateau (Proposition 1), and the ceiling of Proposition 3, from the equations of motion | 18 |
 | `Dynamics.lean` | The gain rule (Theorem 6 (i)) from the equations of motion | 12 |
 | `Stability.lean` | The stability rules for two and three equations (Routh-Hurwitz), and Propositions 2, 7 (three and four stages), 8 (first part), 9 and 13 as statements about roots | 32 |
-| `Delay.lean` | Old news (Proposition 5) at the level of the characteristic equation | 3 |
+| `Delay.lean` | Old news (Proposition 5) at the level of the characteristic equation | 5 |
 | `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion | 16 |
-| `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the six octants that solutions never leave, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 50 |
+| `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the six octants that solutions never leave, the order of moves, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 61 |
 | `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement; and that statement's conditions, checked | 4 |
 
-That is 168 theorems, 156 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each of the first seven files can be checked alone.
+That is 181 theorems, 169 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each of the first seven files can be checked alone.
 
 ## `Crowding.lean`: the algebra
 
@@ -75,8 +75,9 @@ With news late by a fixed delay `τ`, deviations from the plateau grow or die li
 - `delay_roots_left`: **if `G < 1`, every root has negative real part, for every delay `τ ≥ 0`.**
 - `critical_delay_root`: if `G > 1`, then at the delay `τc = arccos(-1/G) / (b √(G² - 1))` the number `i b √(G² - 1)` is a root. This is the critical delay and the frequency of Proposition 5.
 - `critical_delay_pos`: that delay is positive.
+- `delay_parts`, `delay_roots_left_below_critical`: **if `G > 1` and the delay is shorter than `τc`, every root still has negative real part.**
 
-Not proved: that for `G > 1` the plateau is stable below `τc` and unstable above it.
+Not proved: that for `G > 1` and a delay longer than `τc` some root has positive real part.
 
 ## `Chase.lean`: both groups keep changing venue
 
@@ -90,7 +91,7 @@ The chase equations are `x' = bI (S (β (κ x - γ y)) - x)`, `z' = a (x - z)`, 
 
 ## `ChaseConditions.lean`: a beginning on the outside theorems
 
-Parts (ii) and (iv) of Theorem 14 rest on two published theorems about three-dimensional systems. This file does not prove those theorems. It does three things.
+Parts (ii) and (iv) of Theorem 14 rest on two published theorems about three-dimensional systems. This file does not prove those theorems. It does four things.
 
 1. It proves, for the chase equations, the conditions those theorems ask for:
    - `hasDerivAt_tanh`, `fx_dx`, `fx_dy`, `fz_dx`, `fy_dz`, `sign_pattern`: the partial derivatives and the sign pattern of the Jacobian (strongly 2-cooperative in the order `(x, z, y)`; competitive after `z ↦ -z`);
@@ -102,8 +103,9 @@ Parts (ii) and (iv) of Theorem 14 rest on two published theorems about three-dim
    - `jacobian_at_origin`, `det_at_origin`, `det_at_origin_neg`: the Jacobian at the even mix, and that its determinant is negative exactly when `γ > γ0`.
    - `belief_stays_pos`, `followers_stay_neg`, `insiders_stay_neg`, `never_enters_Oplus`, `never_enters_Ominus`, `six_octants_invariant` (with the tools `tanh_nonpos`, `tanh_nonneg`, `pos_on_left_interval`): **the six octants are never left.** Split space into eight octants by the signs of `(x, z, y)`. A solution that is outside both `O⁺ = {x ≥ 0, z ≤ 0, y ≥ 0}` and its mirror image `O⁻` at one moment is outside both ever after. This is the first step of the published theorem, proved here directly for the chase equations.
    (That the even mix is unstable, with one negative root and two in the right half-plane, is `mix_unstable_roots` in `Stability.lean`.)
-2. It proves the paper's own step in part (ii), `trapped_tends_to_rest`: a solution in the box for which insiders and the followers' belief are never strictly on the same side (`x z ≤ 0` at all times) tends to the resting point. Tools: `lag_upper`, `lag_lower`, `lag_tendsto_zero`, `lag_stays_le`, `lag_stays_ge`, `change_le_of_deriv_le`, `abs_change_le`, and `barbalat` (if a function converges and its derivative changes at a bounded rate, the derivative tends to zero).
-3. It states exactly what is taken from outside, as a definition `OutsideTheorem` (a solution in the box that at some moment has `x z > 0` approaches a cycle), and proves `chase_dichotomy`: **given that statement, every solution in the box either tends to the resting point or approaches a cycle.** `OutsideTheorem` is a definition, not a theorem. Nothing here proves it.
+2. It proves the order of moves (`insiders_move_first`, `belief_moves_second`, `followers_move_last`, their three mirror images, and the tools `belief_stays_neg`, `followers_stay_pos`, `insiders_stay_pos`, `first_exit`, `nonneg_of_pos_before`): while `x`, `z` and `y` are all positive, the first to reach zero is `x`; with `x < 0` and `z, y > 0` it is `z`; with `x, z < 0` and `y > 0` it is `y`. So a lap of the chase always runs the same way round: insiders, then the followers' belief, then the followers.
+3. It proves the paper's own step in part (ii), `trapped_tends_to_rest`: a solution in the box for which insiders and the followers' belief are never strictly on the same side (`x z ≤ 0` at all times) tends to the resting point. Tools: `lag_upper`, `lag_lower`, `lag_tendsto_zero`, `lag_stays_le`, `lag_stays_ge`, `change_le_of_deriv_le`, `abs_change_le`, and `barbalat` (if a function converges and its derivative changes at a bounded rate, the derivative tends to zero).
+4. It states exactly what is taken from outside, as a definition `OutsideTheorem` (a solution in the box that at some moment has `x z > 0` approaches a cycle), and proves `chase_dichotomy`: **given that statement, every solution in the box either tends to the resting point or approaches a cycle.** `OutsideTheorem` is a definition, not a theorem. Nothing here proves it.
 
 ## `Theorem14.lean`: parts (ii) and (iii) assembled
 
@@ -131,7 +133,7 @@ As far as we know none of the following is in Mathlib, which is why this is a pr
 - The peak formula (Proposition 4), the first part of Proposition 3, the tipping point (Proposition 8) and the venue-time formula (Proposition 16) beyond their algebra.
 - Anything found by simulation: the regime map, the square-root law, the revival rule.
 
-So four of the paper's results are proved from the equations of motion (every path leads to the plateau, the gain rule, the venue-changing step of the chase, and the ceiling), the stability tests for two and three equations are proved with the paper's propositions as statements about roots, old news is treated at the level of its characteristic equation, the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
+So four of the paper's results are proved from the equations of motion (every path leads to the plateau, the gain rule, the venue-changing step of the chase, and the ceiling), the stability tests for two and three equations are proved with the paper's propositions as statements about roots, old news is treated at the level of its characteristic equation (stable for every delay when the gain is below one, and for every delay below the critical one when it is above), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
 
 ## Running it
 
@@ -148,4 +150,4 @@ Each of the first seven files also stands alone. From any project that depends o
 
 prints nothing when every proof in that file is accepted. `Theorem14.lean` imports `Chase.lean` and `ChaseConditions.lean`, so it needs the project.
 
-All 168 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 181 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.

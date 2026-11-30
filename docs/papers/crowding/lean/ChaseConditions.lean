@@ -1179,7 +1179,7 @@ variable {a bI bF β βF κ γ T0 : ℝ} {x z y : ℝ → ℝ}
 
 /-- While insiders are not on the negative side, a positive belief stays positive. -/
 theorem belief_stays_pos (ha : 0 < a) (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ}
-    (hs : T0 < s) (hst : s ≤ t) (hz : 0 < z s) (hx : ∀ u ∈ Icc s t, 0 ≤ x u) : 0 < z t := by
+    (hs : T0 < s) (hst : s ≤ t) (hz : 0 < z s) (hx : ∀ u, s ≤ u → u < t → 0 ≤ x u) : 0 < z t := by
   have hg : ∀ u, T0 < u → HasDerivAt (fun v => z v * Real.exp (a * v))
       (Real.exp (a * u) * (a * x u)) u := by
     intro u hu
@@ -1192,9 +1192,9 @@ theorem belief_stays_pos (ha : 0 < a) (h : IsSolution a bI bF β βF κ γ T0 x 
     · exact fun u hu =>
         (hg u (lt_of_lt_of_le hs (interior_subset hu).1)).differentiableAt.differentiableWithinAt
     · intro u hu
-      have hu' := interior_subset hu
-      rw [(hg u (lt_of_lt_of_le hs hu'.1)).deriv]
-      exact mul_nonneg (Real.exp_pos _).le (mul_nonneg ha.le (hx u hu'))
+      rw [interior_Icc] at hu
+      rw [(hg u (lt_trans hs hu.1)).deriv]
+      exact mul_nonneg (Real.exp_pos _).le (mul_nonneg ha.le (hx u hu.1.le hu.2))
   have hle : z s * Real.exp (a * s) ≤ z t * Real.exp (a * t) :=
     hmono (left_mem_Icc.mpr hst) (right_mem_Icc.mpr hst) hst
   have h1 : 0 < z s * Real.exp (a * s) := mul_pos hz (Real.exp_pos _)
@@ -1205,7 +1205,8 @@ theorem belief_stays_pos (ha : 0 < a) (h : IsSolution a bI bF β βF κ γ T0 x 
 
 /-- While the belief is not on the positive side, negative followers stay negative. -/
 theorem followers_stay_neg (hbF : 0 < bF) (hβF : 0 < βF) (h : IsSolution a bI bF β βF κ γ T0 x z y)
-    {s t : ℝ} (hs : T0 < s) (hst : s ≤ t) (hy : y s < 0) (hz : ∀ u ∈ Icc s t, z u ≤ 0) : y t < 0 := by
+    {s t : ℝ} (hs : T0 < s) (hst : s ≤ t) (hy : y s < 0) (hz : ∀ u, s ≤ u → u < t → z u ≤ 0) :
+    y t < 0 := by
   have hg : ∀ u, T0 < u → HasDerivAt (fun v => y v * Real.exp (bF * v))
       (Real.exp (bF * u) * (bF * Real.tanh (βF * z u))) u := by
     intro u hu
@@ -1218,10 +1219,10 @@ theorem followers_stay_neg (hbF : 0 < bF) (hβF : 0 < βF) (h : IsSolution a bI 
     · exact fun u hu =>
         (hg u (lt_of_lt_of_le hs (interior_subset hu).1)).differentiableAt.differentiableWithinAt
     · intro u hu
-      have hu' := interior_subset hu
-      rw [(hg u (lt_of_lt_of_le hs hu'.1)).deriv]
+      rw [interior_Icc] at hu
+      rw [(hg u (lt_trans hs hu.1)).deriv]
       have h3 : Real.tanh (βF * z u) ≤ 0 :=
-        tanh_nonpos (mul_nonpos_of_nonneg_of_nonpos hβF.le (hz u hu'))
+        tanh_nonpos (mul_nonpos_of_nonneg_of_nonpos hβF.le (hz u hu.1.le hu.2))
       exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
         (mul_nonpos_of_nonneg_of_nonpos hbF.le h3)
   have hle : y t * Real.exp (bF * t) ≤ y s * Real.exp (bF * s) :=
@@ -1234,7 +1235,7 @@ theorem followers_stay_neg (hbF : 0 < bF) (hβF : 0 < βF) (h : IsSolution a bI 
 /-- While followers are not on the negative side, negative insiders stay negative. -/
 theorem insiders_stay_neg (hbI : 0 < bI) (hβ : 0 < β) (hκ : 0 < κ) (hγ : 0 < γ)
     (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ} (hs : T0 < s) (hst : s ≤ t)
-    (hx : x s < 0) (hy : ∀ u ∈ Icc s t, 0 ≤ y u) : x t < 0 := by
+    (hx : x s < 0) (hy : ∀ u, s ≤ u → u < t → 0 ≤ y u) : x t < 0 := by
   have hg : ∀ u, T0 < u → HasDerivAt (fun v => x v * Real.exp (bI * v))
       (Real.exp (bI * u) * (bI * Real.tanh (β * (κ * x u - γ * y u)))) u := by
     intro u hu
@@ -1273,7 +1274,7 @@ theorem insiders_stay_neg (hbI : 0 < bI) (hβ : 0 < β) (hκ : 0 < κ) (hγ : 0 
         rw [interior_Icc] at hu
         rw [(hg u (lt_trans hs hu.1)).deriv]
         have hxu : x u < 0 := hbefore u hu.1.le hu.2
-        have hyu : 0 ≤ y u := hy u ⟨hu.1.le, le_trans hu.2.le hτS.1.2⟩
+        have hyu : 0 ≤ y u := hy u hu.1.le (lt_of_lt_of_le hu.2 hτS.1.2)
         have harg : β * (κ * x u - γ * y u) ≤ 0 := by
           have h1 : κ * x u ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hκ.le hxu.le
           have h2 : 0 ≤ γ * y u := mul_nonneg hγ.le hyu
@@ -1342,13 +1343,13 @@ theorem never_enters_Oplus (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 <
       intro u hu
       by_contra hc
       have := belief_stays_pos ha h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
-        fun v hv => (hpos v ⟨le_trans hu.1 hv.1, hv.2⟩).le
+        fun v hv1 hv2 => (hpos v ⟨le_trans hu.1 hv1, hv2.le⟩).le
       linarith
     have hy_ge : ∀ u ∈ Icc s ts, 0 ≤ y u := by
       intro u hu
       by_contra hc
       have := followers_stay_neg hbF hβF h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
-        fun v hv => hz_le v ⟨le_trans hu.1 hv.1, hv.2⟩
+        fun v hv1 hv2 => hz_le v ⟨le_trans hu.1 hv1, hv2.le⟩
       linarith
     have hsmem : s ∈ Icc s ts := left_mem_Icc.mpr hsts.le
     exact hbefore s hs0 hsts ⟨(hpos s hsmem).le, hz_le s hsmem, hy_ge s hsmem⟩
@@ -1360,13 +1361,13 @@ theorem never_enters_Oplus (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 <
         intro u hu
         by_contra hc
         have := insiders_stay_neg hbI hβ hκ hγ h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
-          fun v hv => (hpos v ⟨le_trans hu.1 hv.1, hv.2⟩).le
+          fun v hv1 hv2 => (hpos v ⟨le_trans hu.1 hv1, hv2.le⟩).le
         linarith
       have hz_le : ∀ u ∈ Icc s ts, z u ≤ 0 := by
         intro u hu
         by_contra hc
         have := belief_stays_pos ha h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
-          fun v hv => hx_ge v ⟨le_trans hu.1 hv.1, hv.2⟩
+          fun v hv1 hv2 => hx_ge v ⟨le_trans hu.1 hv1, hv2.le⟩
         linarith
       have hsmem : s ∈ Icc s ts := left_mem_Icc.mpr hsts.le
       exact hbefore s hs0 hsts ⟨hx_ge s hsmem, hz_le s hsmem, (hpos s hsmem).le⟩
@@ -1385,13 +1386,13 @@ theorem never_enters_Oplus (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 <
         intro u hu
         by_contra hc
         have := followers_stay_neg hbF hβF h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
-          fun v hv => hz_le v ⟨le_trans hu.1 hv.1, hv.2⟩
+          fun v hv1 hv2 => hz_le v ⟨le_trans hu.1 hv1, hv2.le⟩
         linarith
       have hx_ge : ∀ u ∈ Icc s ts, 0 ≤ x u := by
         intro u hu
         by_contra hc
         have := insiders_stay_neg hbI hβ hκ hγ h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
-          fun v hv => hy_ge v ⟨le_trans hu.1 hv.1, hv.2⟩
+          fun v hv1 hv2 => hy_ge v ⟨le_trans hu.1 hv1, hv2.le⟩
         linarith
       have hsmem : s ∈ Icc s ts := left_mem_Icc.mpr hsts.le
       exact hbefore s hs0 hsts ⟨hx_ge s hsmem, hz_le s hsmem, hy_ge s hsmem⟩
@@ -1417,6 +1418,270 @@ theorem six_octants_invariant (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 
   fun t ht => ⟨never_enters_Oplus ha hbI hbF hβ hβF hκ hγ h ht0 hp t ht,
     never_enters_Ominus ha hbI hbF hβ hβF hκ hγ h ht0 hm t ht⟩
 
+/-! ## The order of moves
+
+Inside the six octants the three quantities change sign in a fixed order: insiders first, then the followers'
+belief, then the followers. With all three in venue A, the first to reach the line is the insiders; with
+insiders gone and the other two still in A, it is the belief; with only the followers left in A, it is the
+followers. The mirror images give the other three steps, and the six steps together are one lap of the
+chase. -/
+
+/-- Mirror images of the three lemmas above. -/
+theorem belief_stays_neg (ha : 0 < a) (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ}
+    (hs : T0 < s) (hst : s ≤ t) (hz : z s < 0) (hx : ∀ u, s ≤ u → u < t → x u ≤ 0) : z t < 0 := by
+  have h' : 0 < -z t := belief_stays_pos ha h.neg hs hst (by show 0 < -z s; linarith)
+    fun u h1 h2 => by show 0 ≤ -x u; linarith [hx u h1 h2]
+  linarith
+
+theorem followers_stay_pos (hbF : 0 < bF) (hβF : 0 < βF) (h : IsSolution a bI bF β βF κ γ T0 x z y)
+    {s t : ℝ} (hs : T0 < s) (hst : s ≤ t) (hy : 0 < y s) (hz : ∀ u, s ≤ u → u < t → 0 ≤ z u) :
+    0 < y t := by
+  have h' : -y t < 0 := followers_stay_neg hbF hβF h.neg hs hst (by show -y s < 0; linarith)
+    fun u h1 h2 => by show -z u ≤ 0; linarith [hz u h1 h2]
+  linarith
+
+theorem insiders_stay_pos (hbI : 0 < bI) (hβ : 0 < β) (hκ : 0 < κ) (hγ : 0 < γ)
+    (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ} (hs : T0 < s) (hst : s ≤ t)
+    (hx : 0 < x s) (hy : ∀ u, s ≤ u → u < t → y u ≤ 0) : 0 < x t := by
+  have h' : -x t < 0 := insiders_stay_neg hbI hβ hκ hγ h.neg hs hst (by show -x s < 0; linarith)
+    fun u h1 h2 => by show 0 ≤ -y u; linarith [hy u h1 h2]
+  linarith
+
 end Octants
+
+/-- Three continuous functions, all positive at `s` and not all positive at `t`: there is a first moment at
+which one of them is no longer positive. -/
+theorem first_exit {f g k : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t) (cf : ContinuousOn f (Icc s t))
+    (cg : ContinuousOn g (Icc s t)) (ck : ContinuousOn k (Icc s t))
+    (hs : 0 < f s ∧ 0 < g s ∧ 0 < k s) (ht : ¬(0 < f t ∧ 0 < g t ∧ 0 < k t)) :
+    ∃ τ, s < τ ∧ τ ≤ t ∧ (∀ u, s ≤ u → u < τ → 0 < f u ∧ 0 < g u ∧ 0 < k u) ∧
+      (f τ ≤ 0 ∨ g τ ≤ 0 ∨ k τ ≤ 0) := by
+  have hclosed : IsClosed ((Icc s t ∩ f ⁻¹' Iic 0) ∪
+      ((Icc s t ∩ g ⁻¹' Iic 0) ∪ (Icc s t ∩ k ⁻¹' Iic 0))) :=
+    (cf.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic).union
+      ((cg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic).union
+        (ck.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic))
+  have hcompact : IsCompact ((Icc s t ∩ f ⁻¹' Iic 0) ∪
+      ((Icc s t ∩ g ⁻¹' Iic 0) ∪ (Icc s t ∩ k ⁻¹' Iic 0))) :=
+    isCompact_Icc.of_isClosed_subset hclosed (by rintro u (hu | hu | hu) <;> exact hu.1)
+  have hti : t ∈ Icc s t := right_mem_Icc.mpr hst
+  have htmem : t ∈ (Icc s t ∩ f ⁻¹' Iic 0) ∪
+      ((Icc s t ∩ g ⁻¹' Iic 0) ∪ (Icc s t ∩ k ⁻¹' Iic 0)) := by
+    by_contra hno
+    apply ht
+    refine ⟨?_, ?_, ?_⟩
+    · by_contra hc; exact hno (Or.inl ⟨hti, not_lt.mp hc⟩)
+    · by_contra hc; exact hno (Or.inr (Or.inl ⟨hti, not_lt.mp hc⟩))
+    · by_contra hc; exact hno (Or.inr (Or.inr ⟨hti, not_lt.mp hc⟩))
+  set τ := sInf ((Icc s t ∩ f ⁻¹' Iic 0) ∪
+      ((Icc s t ∩ g ⁻¹' Iic 0) ∪ (Icc s t ∩ k ⁻¹' Iic 0))) with hτ
+  have hτS := hcompact.sInf_mem ⟨t, htmem⟩
+  have hmin : ∀ u ∈ (Icc s t ∩ f ⁻¹' Iic 0) ∪
+      ((Icc s t ∩ g ⁻¹' Iic 0) ∪ (Icc s t ∩ k ⁻¹' Iic 0)), τ ≤ u := fun u hu =>
+    csInf_le hcompact.bddBelow hu
+  have hτI : τ ∈ Icc s t := by
+    rcases hτS with h | h | h <;> exact h.1
+  have hdisj : f τ ≤ 0 ∨ g τ ≤ 0 ∨ k τ ≤ 0 := by
+    rcases hτS with h | h | h
+    · exact Or.inl h.2
+    · exact Or.inr (Or.inl h.2)
+    · exact Or.inr (Or.inr h.2)
+  have hsτ : s < τ := by
+    refine lt_of_le_of_ne hτI.1 fun heq => ?_
+    rw [← heq] at hdisj
+    rcases hdisj with h | h | h
+    · linarith [hs.1]
+    · linarith [hs.2.1]
+    · linarith [hs.2.2]
+  refine ⟨τ, hsτ, hτI.2, fun u hu1 hu2 => ?_, hdisj⟩
+  have hui : u ∈ Icc s t := ⟨hu1, le_trans hu2.le hτI.2⟩
+  refine ⟨?_, ?_, ?_⟩
+  · by_contra hc
+    have := hmin u (Or.inl ⟨hui, not_lt.mp hc⟩)
+    linarith
+  · by_contra hc
+    have := hmin u (Or.inr (Or.inl ⟨hui, not_lt.mp hc⟩))
+    linarith
+  · by_contra hc
+    have := hmin u (Or.inr (Or.inr ⟨hui, not_lt.mp hc⟩))
+    linarith
+
+/-- A continuous function that is positive just before a moment is not negative at it. -/
+theorem nonneg_of_pos_before {f : ℝ → ℝ} {s τ : ℝ} (hc : ContinuousAt f τ) (hs : s < τ)
+    (h : ∀ u, s ≤ u → u < τ → 0 < f u) : 0 ≤ f τ := by
+  have hlim : Tendsto f (𝓝[<] τ) (𝓝 (f τ)) := hc.tendsto.mono_left nhdsWithin_le_nhds
+  have hev : ∀ᶠ u in 𝓝[<] τ, u ∈ Ioo s τ := Ioo_mem_nhdsLT hs
+  exact ge_of_tendsto hlim (hev.mono fun u hu => (h u hu.1.le hu.2).le)
+
+section Order
+
+variable {a bI bF β βF κ γ T0 : ℝ} {x z y : ℝ → ℝ}
+
+/-- **Insiders move first.** While insiders, the followers' belief and the followers are all on the positive
+side, the first of the three to reach zero is the insiders. -/
+theorem insiders_move_first (ha : 0 < a) (hbF : 0 < bF) (hβF : 0 < βF)
+    (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ} (hs : T0 < s) (hst : s ≤ t)
+    (hps : 0 < x s ∧ 0 < z s ∧ 0 < y s) (hpt : ¬(0 < x t ∧ 0 < z t ∧ 0 < y t)) :
+    ∃ τ, s < τ ∧ τ ≤ t ∧ x τ = 0 ∧ 0 < z τ ∧ 0 < y τ ∧
+      ∀ u, s ≤ u → u < τ → 0 < x u ∧ 0 < z u ∧ 0 < y u := by
+  have cx : ContinuousOn x (Icc s t) := fun u hu =>
+    (h.hx u (lt_of_lt_of_le hs hu.1)).continuousAt.continuousWithinAt
+  have cz : ContinuousOn z (Icc s t) := fun u hu =>
+    (h.hz u (lt_of_lt_of_le hs hu.1)).continuousAt.continuousWithinAt
+  have cy : ContinuousOn y (Icc s t) := fun u hu =>
+    (h.hy u (lt_of_lt_of_le hs hu.1)).continuousAt.continuousWithinAt
+  obtain ⟨τ, hsτ, hτt, hbefore, hdisj⟩ := first_exit hst cx cz cy hps hpt
+  have hτT : T0 < τ := lt_trans hs hsτ
+  have hzτ : 0 < z τ := belief_stays_pos ha h hs hsτ.le hps.2.1
+    fun u h1 h2 => (hbefore u h1 h2).1.le
+  have hyτ : 0 < y τ := followers_stay_pos hbF hβF h hs hsτ.le hps.2.2
+    fun u h1 h2 => (hbefore u h1 h2).2.1.le
+  have hxτ0 : 0 ≤ x τ := nonneg_of_pos_before (h.hx τ hτT).continuousAt hsτ
+    fun u h1 h2 => (hbefore u h1 h2).1
+  have hxτ : x τ = 0 := by
+    rcases hdisj with h' | h' | h'
+    · exact le_antisymm h' hxτ0
+    · linarith
+    · linarith
+  exact ⟨τ, hsτ, hτt, hxτ, hzτ, hyτ, hbefore⟩
+
+/-- **The belief moves second.** With insiders on the negative side and the belief and the followers still
+on the positive side, the first to reach zero is the belief. -/
+theorem belief_moves_second (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hβF : 0 < βF) (hκ : 0 < κ)
+    (hγ : 0 < γ) (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ} (hs : T0 < s) (hst : s ≤ t)
+    (hps : x s < 0 ∧ 0 < z s ∧ 0 < y s) (hpt : ¬(x t < 0 ∧ 0 < z t ∧ 0 < y t)) :
+    ∃ τ, s < τ ∧ τ ≤ t ∧ z τ = 0 ∧ x τ < 0 ∧ 0 < y τ ∧
+      ∀ u, s ≤ u → u < τ → x u < 0 ∧ 0 < z u ∧ 0 < y u := by
+  have cx : ContinuousOn (fun u => -x u) (Icc s t) := fun u hu =>
+    (h.hx u (lt_of_lt_of_le hs hu.1)).continuousAt.neg.continuousWithinAt
+  have cz : ContinuousOn z (Icc s t) := fun u hu =>
+    (h.hz u (lt_of_lt_of_le hs hu.1)).continuousAt.continuousWithinAt
+  have cy : ContinuousOn y (Icc s t) := fun u hu =>
+    (h.hy u (lt_of_lt_of_le hs hu.1)).continuousAt.continuousWithinAt
+  obtain ⟨τ, hsτ, hτt, hbefore, hdisj⟩ := first_exit (f := fun u => -x u) hst cx cz cy
+    ⟨by show 0 < -x s; linarith [hps.1], hps.2.1, hps.2.2⟩
+    (fun hc => hpt ⟨by have h1 : 0 < -x t := hc.1; linarith, hc.2.1, hc.2.2⟩)
+  have hτT : T0 < τ := lt_trans hs hsτ
+  have hb' : ∀ u, s ≤ u → u < τ → x u < 0 ∧ 0 < z u ∧ 0 < y u := fun u h1 h2 => by
+    obtain ⟨e1, e2, e3⟩ := hbefore u h1 h2
+    have e1' : 0 < -x u := e1
+    exact ⟨by linarith, e2, e3⟩
+  have hxτ : x τ < 0 := insiders_stay_neg hbI hβ hκ hγ h hs hsτ.le hps.1
+    fun u h1 h2 => (hb' u h1 h2).2.2.le
+  have hyτ : 0 < y τ := followers_stay_pos hbF hβF h hs hsτ.le hps.2.2
+    fun u h1 h2 => (hb' u h1 h2).2.1.le
+  have hzτ0 : 0 ≤ z τ := nonneg_of_pos_before (h.hz τ hτT).continuousAt hsτ
+    fun u h1 h2 => (hb' u h1 h2).2.1
+  have hzτ : z τ = 0 := by
+    rcases hdisj with h' | h' | h'
+    · have h'' : -x τ ≤ 0 := h'
+      linarith
+    · exact le_antisymm h' hzτ0
+    · linarith
+  exact ⟨τ, hsτ, hτt, hzτ, hxτ, hyτ, hb'⟩
+
+/-- **The followers move last.** With insiders and the belief on the negative side and the followers still
+on the positive side, the first to reach zero is the followers. -/
+theorem followers_move_last (ha : 0 < a) (hbI : 0 < bI) (hβ : 0 < β) (hκ : 0 < κ) (hγ : 0 < γ)
+    (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ} (hs : T0 < s) (hst : s ≤ t)
+    (hps : x s < 0 ∧ z s < 0 ∧ 0 < y s) (hpt : ¬(x t < 0 ∧ z t < 0 ∧ 0 < y t)) :
+    ∃ τ, s < τ ∧ τ ≤ t ∧ y τ = 0 ∧ x τ < 0 ∧ z τ < 0 ∧
+      ∀ u, s ≤ u → u < τ → x u < 0 ∧ z u < 0 ∧ 0 < y u := by
+  have cx : ContinuousOn (fun u => -x u) (Icc s t) := fun u hu =>
+    (h.hx u (lt_of_lt_of_le hs hu.1)).continuousAt.neg.continuousWithinAt
+  have cz : ContinuousOn (fun u => -z u) (Icc s t) := fun u hu =>
+    (h.hz u (lt_of_lt_of_le hs hu.1)).continuousAt.neg.continuousWithinAt
+  have cy : ContinuousOn y (Icc s t) := fun u hu =>
+    (h.hy u (lt_of_lt_of_le hs hu.1)).continuousAt.continuousWithinAt
+  obtain ⟨τ, hsτ, hτt, hbefore, hdisj⟩ := first_exit (f := fun u => -x u) (g := fun u => -z u)
+    hst cx cz cy
+    ⟨by show 0 < -x s; linarith [hps.1], by show 0 < -z s; linarith [hps.2.1], hps.2.2⟩
+    (fun hc => hpt ⟨by have h1 : 0 < -x t := hc.1; linarith,
+      by have h1 : 0 < -z t := hc.2.1; linarith, hc.2.2⟩)
+  have hτT : T0 < τ := lt_trans hs hsτ
+  have hb' : ∀ u, s ≤ u → u < τ → x u < 0 ∧ z u < 0 ∧ 0 < y u := fun u h1 h2 => by
+    obtain ⟨e1, e2, e3⟩ := hbefore u h1 h2
+    have e1' : 0 < -x u := e1
+    have e2' : 0 < -z u := e2
+    exact ⟨by linarith, by linarith, e3⟩
+  have hxτ : x τ < 0 := insiders_stay_neg hbI hβ hκ hγ h hs hsτ.le hps.1
+    fun u h1 h2 => (hb' u h1 h2).2.2.le
+  have hzτ : z τ < 0 := belief_stays_neg ha h hs hsτ.le hps.2.1
+    fun u h1 h2 => (hb' u h1 h2).1.le
+  have hyτ0 : 0 ≤ y τ := nonneg_of_pos_before (h.hy τ hτT).continuousAt hsτ
+    fun u h1 h2 => (hb' u h1 h2).2.2
+  have hyτ : y τ = 0 := by
+    rcases hdisj with h' | h' | h'
+    · have h'' : -x τ ≤ 0 := h'
+      linarith
+    · have h'' : -z τ ≤ 0 := h'
+      linarith
+    · exact le_antisymm h' hyτ0
+  exact ⟨τ, hsτ, hτt, hyτ, hxτ, hzτ, hb'⟩
+
+/-- The mirror image of `insiders_move_first`: with all three on the negative side, insiders reach zero first. -/
+theorem insiders_move_first_mirror (ha : 0 < a) (hbF : 0 < bF) (hβF : 0 < βF)
+    (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ} (hs : T0 < s) (hst : s ≤ t)
+    (hps : x s < 0 ∧ z s < 0 ∧ y s < 0) (hpt : ¬(x t < 0 ∧ z t < 0 ∧ y t < 0)) :
+    ∃ τ, s < τ ∧ τ ≤ t ∧ x τ = 0 ∧ z τ < 0 ∧ y τ < 0 ∧
+      ∀ u, s ≤ u → u < τ → x u < 0 ∧ z u < 0 ∧ y u < 0 := by
+  obtain ⟨τ, h1, h2, h3, h4, h5, h6⟩ := insiders_move_first ha hbF hβF h.neg hs hst
+    ⟨by show 0 < -x s; linarith [hps.1], by show 0 < -z s; linarith [hps.2.1],
+      by show 0 < -y s; linarith [hps.2.2]⟩
+    (fun hc => hpt ⟨by have e : 0 < -x t := hc.1; linarith, by have e : 0 < -z t := hc.2.1; linarith,
+      by have e : 0 < -y t := hc.2.2; linarith⟩)
+  have h3' : -x τ = 0 := h3
+  have h4' : 0 < -z τ := h4
+  have h5' : 0 < -y τ := h5
+  refine ⟨τ, h1, h2, by linarith, by linarith, by linarith, fun u hu1 hu2 => ?_⟩
+  obtain ⟨e1, e2, e3⟩ := h6 u hu1 hu2
+  have e1' : 0 < -x u := e1
+  have e2' : 0 < -z u := e2
+  have e3' : 0 < -y u := e3
+  exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- The mirror image of `belief_moves_second`. -/
+theorem belief_moves_second_mirror (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hβF : 0 < βF)
+    (hκ : 0 < κ) (hγ : 0 < γ) (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ} (hs : T0 < s)
+    (hst : s ≤ t) (hps : 0 < x s ∧ z s < 0 ∧ y s < 0) (hpt : ¬(0 < x t ∧ z t < 0 ∧ y t < 0)) :
+    ∃ τ, s < τ ∧ τ ≤ t ∧ z τ = 0 ∧ 0 < x τ ∧ y τ < 0 ∧
+      ∀ u, s ≤ u → u < τ → 0 < x u ∧ z u < 0 ∧ y u < 0 := by
+  obtain ⟨τ, h1, h2, h3, h4, h5, h6⟩ := belief_moves_second hbI hbF hβ hβF hκ hγ h.neg hs hst
+    ⟨by show -x s < 0; linarith [hps.1], by show 0 < -z s; linarith [hps.2.1],
+      by show 0 < -y s; linarith [hps.2.2]⟩
+    (fun hc => hpt ⟨by have e : -x t < 0 := hc.1; linarith, by have e : 0 < -z t := hc.2.1; linarith,
+      by have e : 0 < -y t := hc.2.2; linarith⟩)
+  have h3' : -z τ = 0 := h3
+  have h4' : -x τ < 0 := h4
+  have h5' : 0 < -y τ := h5
+  refine ⟨τ, h1, h2, by linarith, by linarith, by linarith, fun u hu1 hu2 => ?_⟩
+  obtain ⟨e1, e2, e3⟩ := h6 u hu1 hu2
+  have e1' : -x u < 0 := e1
+  have e2' : 0 < -z u := e2
+  have e3' : 0 < -y u := e3
+  exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- The mirror image of `followers_move_last`. -/
+theorem followers_move_last_mirror (ha : 0 < a) (hbI : 0 < bI) (hβ : 0 < β) (hκ : 0 < κ) (hγ : 0 < γ)
+    (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ} (hs : T0 < s) (hst : s ≤ t)
+    (hps : 0 < x s ∧ 0 < z s ∧ y s < 0) (hpt : ¬(0 < x t ∧ 0 < z t ∧ y t < 0)) :
+    ∃ τ, s < τ ∧ τ ≤ t ∧ y τ = 0 ∧ 0 < x τ ∧ 0 < z τ ∧
+      ∀ u, s ≤ u → u < τ → 0 < x u ∧ 0 < z u ∧ y u < 0 := by
+  obtain ⟨τ, h1, h2, h3, h4, h5, h6⟩ := followers_move_last ha hbI hβ hκ hγ h.neg hs hst
+    ⟨by show -x s < 0; linarith [hps.1], by show -z s < 0; linarith [hps.2.1],
+      by show 0 < -y s; linarith [hps.2.2]⟩
+    (fun hc => hpt ⟨by have e : -x t < 0 := hc.1; linarith, by have e : -z t < 0 := hc.2.1; linarith,
+      by have e : 0 < -y t := hc.2.2; linarith⟩)
+  have h3' : -y τ = 0 := h3
+  have h4' : -x τ < 0 := h4
+  have h5' : -z τ < 0 := h5
+  refine ⟨τ, h1, h2, by linarith, by linarith, by linarith, fun u hu1 hu2 => ?_⟩
+  obtain ⟨e1, e2, e3⟩ := h6 u hu1 hu2
+  have e1' : -x u < 0 := e1
+  have e2' : -z u < 0 := e2
+  have e3' : 0 < -y u := e3
+  exact ⟨by linarith, by linarith, by linarith⟩
+
+end Order
 
 end Crowding.Conditions
