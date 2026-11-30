@@ -21,7 +21,8 @@ sin(θ - ωt), so the first peak is at ωt = θ. With a = b this gives the close
 (`equal_speeds_peak`).
 
 When the approach does not ring (`first_peak_time_no_ring`): the same with sinh and cosh; a peak can exist only
-if a + 2ν < b, and it is then at t = artanh (2ν / (b - a)) / ν.
+if a + 2ν < b, and it is then at t = artanh (2ν / (b - a)) / ν. On the borderline (a - b)² = 4 a b G it is at t = 2 / (b - a)
+(`first_peak_time_border`).
 
 Checked with Lean 4.36.0 and Mathlib v4.36.0:   lake env lean Overshoot.lean
 -/
@@ -1278,6 +1279,147 @@ theorem first_peak_time_no_ring {a b c d q0 u0 T0 : ℝ} {R N : ℝ → ℝ} (ha
   have hRt : u0 ≤ R t := hreg t ht le_rfl
   refine peak_time_no_ring_deviations (r := fun s => R s - (u0 + ρ)) (n := fun s => N s - d * ρ)
     ha hb hc hd hρ hT0 hr hn hr0 hn0 hν0 hν2 ht ?_ ?_
+  · intro u hu hu'
+    show 0 ≤ R u - (u0 + ρ) + ρ
+    linarith [hreg u hu hu']
+  · show d * (R t - (u0 + ρ)) = N t - d * ρ
+    rw [max_eq_left (by linarith)] at hcrit
+    linarith
+
+section PeakTimeBorder
+
+variable {a b c d ρ T0 : ℝ} {r n : ℝ → ℝ}
+
+/-- **The growth rate in the linear regime on the borderline**, `σ² = a b (1 + G)`: as long as reputation has
+stayed at or above the alternative, `n'(t) e^{σ t} = d ρ b (1 + G) (1 - (b - a)/2 · t)`. -/
+theorem growth_rate_border (hT0 : T0 < 0)
+    (hr : ∀ t, T0 < t → HasDerivAt r (a * (-c * n t - r t)) t)
+    (hn : ∀ t, T0 < t → HasDerivAt n (b * (phi d ρ (r t) - n t)) t)
+    (hr0 : r 0 = c * (d * ρ)) (hn0 : n 0 = -(d * ρ))
+    (hσ2 : ((a + b) / 2) ^ 2 = a * b * (1 + c * d)) {t : ℝ} (ht : 0 ≤ t)
+    (hreg : ∀ u, 0 ≤ u → u ≤ t → 0 ≤ r u + ρ) :
+    b * (d * r t - n t) * Real.exp ((a + b) / 2 * t)
+      = d * ρ * b * (1 + c * d) * (1 - (b - a) / 2 * t) := by
+  have hlin : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt n (b * (d * r u - n u)) u := by
+    intro u hu hu'
+    refine (hn u (lt_of_lt_of_le hT0 hu)).congr_deriv ?_
+    unfold phi
+    rw [max_eq_left (hreg u hu hu')]; ring
+  have hE : ∀ u : ℝ, HasDerivAt (fun s => Real.exp ((a + b) / 2 * s))
+      (Real.exp ((a + b) / 2 * u) * ((a + b) / 2)) u := fun u =>
+    (hasDerivAt_const_mul ((a + b) / 2)).exp
+  have hm : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt (fun s => n s * Real.exp ((a + b) / 2 * s))
+      ((b * d * r u - b * n u + (a + b) / 2 * n u) * Real.exp ((a + b) / 2 * u)) u := by
+    intro u hu hu'
+    exact ((hlin u hu hu').mul (hE u)).congr_deriv (by ring)
+  have hp : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt
+      (fun s => (b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s)) 0 u := by
+    intro u hu hu'
+    have h1 := (((hr u (lt_of_lt_of_le hT0 hu)).const_mul (b * d)).fun_sub
+      ((hlin u hu hu').const_mul b)).fun_add ((hlin u hu hu').const_mul ((a + b) / 2))
+    refine (h1.mul (hE u)).congr_deriv ?_
+    linear_combination (Real.exp ((a + b) / 2 * u) * n u) * hσ2
+  have hW2 : ∀ u, 0 ≤ u → u ≤ t → HasDerivAt
+      (fun s => n s * Real.exp ((a + b) / 2 * s)
+        - (b * d * r s - b * n s + (a + b) / 2 * n s) * Real.exp ((a + b) / 2 * s) * s) 0 u := by
+    intro u hu hu'
+    have h1 := (hm u hu hu').fun_sub ((hp u hu hu').mul (hasDerivAt_id u))
+    refine h1.congr_deriv ?_
+    simp
+  have const_of_deriv_zero : ∀ F : ℝ → ℝ, (∀ u, 0 ≤ u → u ≤ t → HasDerivAt F 0 u) → F t = F 0 := by
+    intro F hF
+    have hmono : MonotoneOn F (Icc 0 t) := by
+      apply monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
+      · exact fun v hv => (hF v hv.1 hv.2).continuousAt.continuousWithinAt
+      · exact fun v hv => (hF v (interior_subset hv).1
+          (interior_subset hv).2).differentiableAt.differentiableWithinAt
+      · intro v hv
+        rw [(hF v (interior_subset hv).1 (interior_subset hv).2).deriv]
+    have hanti : AntitoneOn F (Icc 0 t) := by
+      apply antitoneOn_of_deriv_nonpos (convex_Icc 0 t)
+      · exact fun v hv => (hF v hv.1 hv.2).continuousAt.continuousWithinAt
+      · exact fun v hv => (hF v (interior_subset hv).1
+          (interior_subset hv).2).differentiableAt.differentiableWithinAt
+      · intro v hv
+        rw [(hF v (interior_subset hv).1 (interior_subset hv).2).deriv]
+    exact le_antisymm (hanti (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) ht)
+      (hmono (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) ht)
+  have e1 := const_of_deriv_zero _ hp
+  have e2 := const_of_deriv_zero _ hW2
+  simp only [mul_zero, Real.exp_zero, mul_one, sub_zero] at e1 e2
+  rw [hr0, hn0] at e1
+  rw [hn0] at e2
+  linear_combination (1 - (a + b) / 2 * t) * e1 - (a + b) / 2 * e2 + (t * d * ρ) * hσ2
+
+/-- **The time of the peak on the borderline, in deviations.** A moment at which the crowd is momentarily
+constant can exist only if `a < b`, and then it is `t = 2 / (b - a)`. -/
+theorem peak_time_border_deviations (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hρ : 0 < ρ)
+    (hT0 : T0 < 0)
+    (hr : ∀ t, T0 < t → HasDerivAt r (a * (-c * n t - r t)) t)
+    (hn : ∀ t, T0 < t → HasDerivAt n (b * (phi d ρ (r t) - n t)) t)
+    (hr0 : r 0 = c * (d * ρ)) (hn0 : n 0 = -(d * ρ))
+    (hσ2 : ((a + b) / 2) ^ 2 = a * b * (1 + c * d)) {t : ℝ} (ht : 0 ≤ t)
+    (hreg : ∀ u, 0 ≤ u → u ≤ t → 0 ≤ r u + ρ) (hcrit : d * r t = n t) :
+    a < b ∧ t = 2 / (b - a) := by
+  have hK : 0 < d * ρ * b * (1 + c * d) := by positivity
+  have h1 := growth_rate_border hT0 hr hn hr0 hn0 hσ2 ht hreg
+  have h2 : b * (d * r t - n t) = 0 := by rw [hcrit]; ring
+  rw [h2, zero_mul] at h1
+  have h3 : 1 - (b - a) / 2 * t = 0 := by
+    rcases mul_eq_zero.mp h1.symm with h | h
+    · exact absurd h hK.ne'
+    · exact h
+  have hab : a < b := by
+    by_contra hcon
+    have h4 : (b - a) / 2 ≤ 0 := by linarith [not_lt.mp hcon]
+    have : (b - a) / 2 * t ≤ 0 := mul_nonpos_of_nonpos_of_nonneg h4 ht
+    linarith
+  refine ⟨hab, ?_⟩
+  have hba : b - a ≠ 0 := by linarith
+  rw [eq_div_iff hba]
+  linarith
+
+end PeakTimeBorder
+
+/-- **Proposition 4, the time of the peak on the borderline.** From a fresh start, if `(a - b)² = 4 a b G`, a
+first moment `t` at which the crowd stops growing can exist only if `a < b`, and then `t = 2 / (b - a)`. -/
+theorem first_peak_time_border {a b c d q0 u0 T0 : ℝ} {R N : ℝ → ℝ} (hb : 0 < b)
+    (hc : 0 < c) (hd : 0 < d) (hq : u0 < q0) (hT0 : T0 < 0)
+    (hR : ∀ t, T0 < t → HasDerivAt R (a * (q0 - c * N t - R t)) t)
+    (hN : ∀ t, T0 < t → HasDerivAt N (b * (d * max (R t - u0) 0 - N t)) t)
+    (hN0 : N 0 = 0) (hR0 : R 0 = q0) (hborder : (a - b) ^ 2 = 4 * a * b * (c * d)) {t : ℝ} (ht : 0 ≤ t)
+    (hrise : ∀ u, 0 ≤ u → u < t → N u < d * max (R u - u0) 0)
+    (hcrit : d * max (R t - u0) 0 = N t) :
+    a < b ∧ t = 2 / (b - a) := by
+  set ρ : ℝ := (q0 - u0) / (1 + c * d) with hρdef
+  have hpos : 0 < 1 + c * d := by positivity
+  have hρ : 0 < ρ := div_pos (sub_pos.mpr hq) hpos
+  have hρeq : ρ * (1 + c * d) = q0 - u0 := by rw [hρdef]; field_simp
+  have hreg := regime_before_first_peak hb hq hT0 hN hN0 hR0 ht hrise hcrit
+  have hr : ∀ t, T0 < t → HasDerivAt (fun s => R s - (u0 + ρ))
+      (a * (-c * (fun s => N s - d * ρ) t - (fun s => R s - (u0 + ρ)) t)) t := by
+    intro t ht
+    refine ((hR t ht).sub_const (u0 + ρ)).congr_deriv ?_
+    show a * (q0 - c * N t - R t) = a * (-c * (N t - d * ρ) - (R t - (u0 + ρ)))
+    linear_combination (-a) * hρeq
+  have hn : ∀ t, T0 < t → HasDerivAt (fun s => N s - d * ρ)
+      (b * (phi d ρ ((fun s => R s - (u0 + ρ)) t) - (fun s => N s - d * ρ) t)) t := by
+    intro t ht
+    refine ((hN t ht).sub_const (d * ρ)).congr_deriv ?_
+    show b * (d * max (R t - u0) 0 - N t) = b * (phi d ρ (R t - (u0 + ρ)) - (N t - d * ρ))
+    unfold phi
+    have e : R t - (u0 + ρ) + ρ = R t - u0 := by ring
+    rw [e]; ring
+  have hr0 : (fun s => R s - (u0 + ρ)) 0 = c * (d * ρ) := by
+    show R 0 - (u0 + ρ) = c * (d * ρ)
+    rw [hR0]; linear_combination (-1 : ℝ) * hρeq
+  have hn0 : (fun s => N s - d * ρ) 0 = -(d * ρ) := by
+    show N 0 - d * ρ = -(d * ρ)
+    rw [hN0]; ring
+  have hσ2 : ((a + b) / 2) ^ 2 = a * b * (1 + c * d) := by linear_combination (1 / 4 : ℝ) * hborder
+  have hRt : u0 ≤ R t := hreg t ht le_rfl
+  refine peak_time_border_deviations (r := fun s => R s - (u0 + ρ)) (n := fun s => N s - d * ρ)
+    hb hc hd hρ hT0 hr hn hr0 hn0 hσ2 ht ?_ ?_
   · intro u hu hu'
     show 0 ≤ R u - (u0 + ρ) + ρ
     linarith [hreg u hu hu']
