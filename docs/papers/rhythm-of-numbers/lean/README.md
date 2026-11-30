@@ -1,0 +1,58 @@
+# Lean check of "The Rhythm of Numbers": the fractions of e
+
+Two files state and prove in Lean 4 with Mathlib the results of the paper about the fractions of e
+(Section 16.2, "e modulo a prime", and Section 17.4, "Question 1: the number e, completed"), and Euler's theorem
+that those fractions belong to e.
+Lean accepts a proof only if every step follows from the definitions, so these results do not depend on anyone's
+arithmetic.
+
+The terms are those of Euler's expansion e = [2; 1, 2, 1, 1, 4, 1, 1, 6, …], and p_n/q_n are the fractions built
+from them by the usual rule (q_0 = q_1 = 1, p_0 = 2, p_1 = 3, and each next number is the term times the last
+number plus the one before). Everything is proved from that rule alone.
+
+## `EConvergents.lean`: the fractions (66 theorems)
+
+| Paper | Theorems | What is proved |
+|---|---|---|
+| The closed forms (Chapter 17; taken in the paper from Hermite and Cohn) | `q_closed_paper`, `p_closed_paper` (also `q_closed`, `q_closed_two`, `p_closed`, `p_closed_two`) | All six formulas, for every n, from the rule. The tools are three identities between the sums: `pascal_sum`, `A_succ` and `B_succ` |
+| Theorem (forced divisors) | `dvd_q_a`, `dvd_q_b`, `dvd_q_c`, `dvd_p` | m divides q_{3m-3} and q_{3m-1} for every m ≥ 1, q_{3m-7} for m ≥ 3, and p_{3m-4} for m ≥ 2 |
+| Theorem (forced divisors), the consequences | `q_prime_only`, `p_prime_only` | A bottom number can be prime only at step 2 or at steps one more than a multiple of 3. A top number at a step two more than a multiple of 3 is prime only at step 2 |
+| Proposition (the sign flip) | `q_flip`, `p_flip` | Modulo any prime ℓ, q_{n+3ℓ} ≡ -q_n and p_{n+3ℓ} ≡ p_n |
+| Proposition of Chapter 16 (the period divides 6ℓ) | `q_period`, `p_period` | 6ℓ is a period of the bottom numbers and 3ℓ of the top numbers, modulo any prime ℓ |
+| Proposition (the sign flip), exact periods | `q_period_iff`, `p_period_iff`, `q_period_two_iff`, `p_period_two_iff` | For an odd prime ℓ, T is a period of the bottom numbers exactly when 6ℓ divides T, and of the top numbers exactly when 3ℓ divides T. For ℓ = 2 both periods are exactly 6 |
+
+The proofs of the closed forms are not the paper's: the paper cites them, and here they are proved by induction
+from the rule. The proof that 6ℓ is a period goes through the sign flip, not through the trace argument of
+Chapter 16.
+
+## `EulerE.lean`: the fractions belong to e (30 theorems)
+
+| Statement | Theorems | What is proved |
+|---|---|---|
+| Euler's theorem, as a limit | `tendsto_e`, `e_close` | p_n/q_n tends to e, and the distance from e to p_n/q_n is at most e / ((n/3)! q_n) |
+| Euler's theorem, for Mathlib's own definition of the continued fraction of a real number (`GenContFract.of`) | `e_head`, `e_terms` | The whole-number part of e is 2 and the terms after it are 1, 2, 1, 1, 4, 1, 1, 6, … |
+| The fractions are the convergents of e | `e_nums_dens`, `e_convs` | p_n and q_n are the top and bottom numbers of that continued fraction |
+
+The proof is by Hermite's integrals, as in H. Cohn, "A short proof of the simple continued fraction expansion of
+e" (2006). With J(a, b) = ∫₀¹ x^a (x-1)^b e^x dx, the errors q_n e - p_n are J/n! up to sign (`err_closed`,
+`err_closed_two`), by one integration by parts (`J_parts`). The integrals are at most e in size (`J_bound`) and
+have a known sign (`J_sign`), so the errors tend to 0 and alternate in sign, and that fixes every term.
+
+## What is not checked
+
+The rest of the paper. In particular nothing about pi, the counts of primes, or anything found by computation.
+
+## Running it
+
+This folder is a Lake project pinned to Lean 4.36.0 and Mathlib v4.36.0 (`lean-toolchain`, `lakefile.toml`,
+`lake-manifest.json`). With Lean installed (through `elan`):
+
+    lake exe cache get
+    lake build
+
+The first command fetches Mathlib already compiled; the second checks both files. `EConvergents.lean` also stands alone: from any
+project that depends on Mathlib v4.36.0, `lake env lean EConvergents.lean` prints nothing when every proof is
+accepted. `EulerE.lean` imports it, so it needs the project.
+
+All 96 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms
+(`propext`, `Classical.choice`, `Quot.sound`).
