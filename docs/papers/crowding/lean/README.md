@@ -1,6 +1,6 @@
 # Lean check of "Crowding Out the Good"
 
-Fifteen files state and prove, in Lean 4 with Mathlib, parts of the paper.
+Sixteen files state and prove, in Lean 4 with Mathlib, parts of the paper.
 Lean accepts a proof only if every step follows from the definitions, so these parts do not depend on anyone's arithmetic.
 
 | File | What it proves | Theorems |
@@ -15,13 +15,14 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion; the venue-time equation of Proposition 16, and that its cycle exists and is the only one | 25 |
 | `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the six octants that solutions never leave, the order of moves, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 61 |
 | `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement; and that statement's conditions, checked | 4 |
-| `Existence.lean` | Solutions exist for all time: for any Lipschitz right-hand side, and so for the headcount and chase equations; and for the equation with delayed reputation, from every continuous history | 20 |
+| `Existence.lean` | Solutions exist for all time: for any Lipschitz right-hand side, and so for the headcount and chase equations; for any number of stages of reputation; for the composition equations; and for the equation with delayed reputation, from every continuous history | 28 |
 | `Linearization.lean` | The linearization theorem for three equations: the linear part decides whether a resting point of the equations is stable, except on the borderlines | 21 |
 | `Instability.lean` | The even mix of the chase is stable or unstable as Proposition 13 says, for the equations themselves | 14 |
 | `Stages3.lean` | Two stages of reputation (Proposition 7 with three lags): the plateau is stable below the line and unstable above it; with equal speeds the line is G = 8 | 8 |
-| `Composition.lean` | The working channel of the composition model is stable or unstable as Proposition 9 says, for the equations themselves | 14 |
+| `Composition.lean` | The working channel of the composition model is stable or unstable as Proposition 9 says, for the equations themselves | 15 |
+| `StagesN.lean` | Hands as well as age (Proposition 7) for any number of equal lags, for the equations themselves: stable if g cos(π/n) < 1, unstable if it is above 1 | 13 |
 
-That is 303 theorems, 291 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that the first nine files can each be checked alone. The last six import others.
+That is 325 theorems, 313 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that the first nine files can each be checked alone. The last seven import others.
 
 ## `Crowding.lean`: the algebra
 
@@ -156,6 +157,8 @@ Parts (ii) and (iv) of Theorem 14 rest on two published theorems about three-dim
 - `global_solution`: **if the right-hand side of `x' = v(x)` is Lipschitz, there is a solution through every point, defined for all real times.** Mathlib has the local theorem (Picard-Lindelöf). For a Lipschitz right-hand side with constant `K` the local solution lasts at least `1/(K+1)` from every start (`local_solution`), so a solution on `(-T, T)` can always be continued by a fixed amount at both ends (`extend_solution`, using uniqueness, `eqOn_of_solutions`, to see that the pieces agree where they overlap), and the solutions on larger and larger windows agree and fit together.
 - `chase_solution_exists`, `chase_isSolution_exists`: **the chase equations have a solution for all time from every start**, for all values of the parameters.
 - `headcount_solution_exists`, `direct_solution_exists`, `two_stage_solution_exists`: **so do the headcount equations**, and the two other versions used for the gain rule (no lag in reputation, and two stages of it).
+- `stages_solution_exists`: **so do the equations with any number of stages of reputation**, with any speeds.
+- `composition_solution_exists`: **the composition equations have a solution for all later time** from every start with `0 ≤ R ≤ 1`, `H > 0` and `L ≥ 0`, for any Lipschitz `F` with values in `[0, 1]`, any pressure `m ≥ 0` and all positive speeds; along it `H + L` stays positive. The right-hand side is not Lipschitz near `H + L = 0`, so the quotient is first made safe (`Qm`, `compField_lipschitz`): `H` is kept in a bounded range and the denominator is kept above a level `σ`. A solution of the safe equations stays where they agree with the true ones up to a time that grows as `σ` shrinks (`comp_region`), and the solutions for smaller and smaller `σ` agree where they overlap.
 - `delay_solution_exists`, `delay_solution_exists_general`: **so does the equation with delayed reputation (Proposition 5), from every continuous history of the crowd up to time zero**, for every delay `τ > 0`. How: the method of steps (`delaySeq`). Each step solves `x' = b (G(previous step at t - τ) - x)` by the explicit formula with an integral; each step agrees with the one before up to time `nτ` (`delaySeq_succ_eq`), so the steps define one function.
 
 ## `Linearization.lean`: from the linear part to the equations, for three equations
@@ -182,8 +185,17 @@ The statements are in deviations `(ρ, η, λ) = (R - R*, H - H*, L - L*)` from 
 - `quotient_remainder`, `compRem_bound`: the quotient `H / (H + L)` differs from its linear part by at most a constant times the square of the deviation. `compJac_cubic`, `rest_relations`, `comp_cubic_apply`: the linear part satisfies the cubic of Proposition 9.
 - `composition_rest_stable`, `composition_stable_all_speeds`: **if `P ≤ 1`, every solution that starts near the working channel tends to it at an exponential rate, at all speeds** (part (i)); more generally whenever the Routh-Hurwitz test holds.
 - `composition_unstable`, `composition_slow_unwanted_unstable`: **if `1 < P < 2 - R*` and the unwanted users are slow, `bL (a (2 - R*) + bH) ≤ a bH (P - 1)`, the working channel is unstable although the tipping point has not been reached** (part (ii)).
+- `composition_fast_unwanted_stable`: **if `P < 2 - R*` and the unwanted users are fast, `bL (a + bH) ≥ a bH`, the working channel is stable** (the other half of part (ii)).
 - `composition_tipped_unstable`: **if `P > 2 - R*` it is unstable at all speeds** (part (iii)).
-- Not proved here: that solutions of the composition equations exist for all time (the statements are about any solution there is), and the part of (ii) that says the channel is stable when the unwanted users are fast enough, beyond the Routh-Hurwitz form in `composition_rest_stable`.
+
+## `StagesN.lean`: hands as well as age (Proposition 7) for any number of lags
+
+With `k + 2` equal lags (`k + 1` stages of reputation and the crowd), gain `G = c d = g^{k+2}`, and `y` the deviations from the plateau.
+
+- `stages_stable`: **if `g cos(π / (k + 2)) < 1`, every solution that starts near the plateau tends to it at an exponential rate**: `|y_l(t)| ≤ A (∑_j |y_j(0)|) e^{-μt}` for every coordinate.
+- `stages_unstable`: **if `g cos(π / (k + 2)) > 1`, arbitrarily close to the plateau there are starting points from which every solution gets at least `ρ` away in some coordinate**, where `ρ` is the distance of the plateau's reputation above the alternative.
+- How: for each root `ω` of `ω^{k+2} = -G`, the combination `∑ ω^j y_j` (with the last coordinate divided by `d`) obeys `η' = b (ω - 1) η` while the equations are linear (`mode_hasDerivAt`), so its size is exactly `e^{b (Re ω - 1) t}` times its starting size (`mode_norm`). One root with `Re ω > 1` gives instability. For stability every root has `Re ω ≤ g cos(π / (k + 2))` (`re_le_of_pow_eq` in `Stages.lean`), the coordinates are recovered from the `k + 2` modes by a finite Fourier inversion (`fourier_inv`), and `trap` shows that a solution that starts small enough stays where the equations are linear.
+- This is Proposition 7 as a statement about solutions, for every number of lags. It needs no general linearization theorem, because the modes can be written down.
 
 ## `Stages3.lean`: two stages of reputation (Proposition 7 with three lags)
 
@@ -202,12 +214,11 @@ As far as we know none of the following is in Mathlib, which is why this is a pr
 
 ## What is not checked
 
-- That solutions exist for the composition model and for the model with more than two stages of reputation. (The composition model's right-hand side is not Lipschitz everywhere, so `global_solution` does not apply to it as it stands.)
-- The linearization theorem beyond three equations, and the borderline cases for three. So these still rest on the textbooks' theorem: the stages rule with four or more lags as a statement about the equations, the old-news rule as a statement about the delay equation, and the settled states of the chase (for which the paper makes no stability claim beyond simulation).
+- A linearization theorem beyond three equations in general, and the borderline cases. What still rests on the textbooks' theorem is the old-news rule as a statement about the delay equation when the gain is above 1 (below 1 it is proved, as part of the gain rule); the paper makes no stability claim about the settled states of the chase beyond simulation.
 - The two outside theorems behind parts (ii) and (iv) of Theorem 14, and the stable manifold theorem behind part (i). See the list above.
 - Anything found by simulation: the regime map, the square-root law, the revival rule.
 
-So the paper's results proved from the equations of motion are: solutions exist, every path leads to the plateau, the overshoot rule, the height and time of the peak, the ceiling, the gain rule, the stability or instability of the even mix of the chase and of the working channel of the composition model, the stability line for two stages of reputation, the venue-changing step of the chase, and the cycle for sharp switching with its venue time. Beyond those, the stability tests for two and three equations are proved with the paper's propositions as statements about roots, the stages rule is proved for every number of stages, old news is settled at the level of its characteristic equation (stable for every delay when the gain is below one; above one, stable below the critical delay and unstable above it), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
+So the paper's results proved from the equations of motion are: solutions exist, every path leads to the plateau, the overshoot rule, the height and time of the peak, the ceiling, the gain rule, the stability or instability of the even mix of the chase and of the working channel of the composition model, the stability line for any number of equal lags, the venue-changing step of the chase, and the cycle for sharp switching with its venue time. Beyond those, the stability tests for two and three equations are proved with the paper's propositions as statements about roots, the stages rule is proved for every number of stages, old news is settled at the level of its characteristic equation (stable for every delay when the gain is below one; above one, stable below the critical delay and unstable above it), the conditions of the outside theorems are checked, and the rest is checked at the level of its algebra. This is not yet a formal proof of the whole paper.
 
 ## Running it
 
@@ -216,12 +227,12 @@ This folder is a Lake project pinned to Lean 4.36.0 and Mathlib v4.36.0 (`lean-t
     lake exe cache get
     lake build
 
-The first command fetches Mathlib already compiled; the second checks all fifteen files. It reports success and no errors when every proof is accepted.
+The first command fetches Mathlib already compiled; the second checks all sixteen files. It reports success and no errors when every proof is accepted.
 
 The first nine files in the table also stand alone. From any project that depends on Mathlib v4.36.0:
 
     lake env lean Plateau.lean
 
-prints nothing when every proof in that file is accepted. The last six files in the table import other files, so they need the project.
+prints nothing when every proof in that file is accepted. The last seven files in the table import other files, so they need the project.
 
-All 303 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 325 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.

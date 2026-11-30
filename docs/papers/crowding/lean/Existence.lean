@@ -454,6 +454,384 @@ theorem two_stage_solution_exists (a1 a2 b c d q0 u0 r1 r2 N0 : ℝ) :
   · exact (hasDerivAt_pi.mp (hg t)) 1
   · exact (hasDerivAt_pi.mp (hg t)) 2
 
+/-! ## Any number of stages of reputation -/
+
+section Stages
+
+/-- The right-hand side with `n + 1` stages of reputation, on pairs `(R, N)`: the first stage follows true
+quality `q0 - c N`, each later stage follows the one before, and the crowd follows the last stage. -/
+noncomputable def stagesField (n : ℕ) (a : Fin (n + 1) → ℝ) (b c d q0 u0 : ℝ)
+    (p : (Fin (n + 1) → ℝ) × ℝ) : (Fin (n + 1) → ℝ) × ℝ :=
+  (fun i => a i * ((if h : i.val = 0 then q0 - c * p.2 else p.1 ⟨i.val - 1, by omega⟩) - p.1 i),
+    b * (d * max (p.1 (Fin.last n) - u0) 0 - p.2))
+
+theorem stagesField_lipschitz (n : ℕ) (a : Fin (n + 1) → ℝ) (b c d q0 u0 : ℝ) :
+    ∃ K : ℝ≥0, LipschitzWith K (stagesField n a b c d q0 u0) := by
+  have hA : ∀ i, |a i| ≤ ∑ j, |a j| := fun i =>
+    Finset.single_le_sum (f := fun j => |a j|) (fun j _ => abs_nonneg _) (Finset.mem_univ i)
+  have hA0 : 0 ≤ ∑ j, |a j| := Finset.sum_nonneg (fun j _ => abs_nonneg _)
+  have hC : 0 ≤ (∑ j, |a j|) * (|c| + 2) + |b| * (|d| + 1) := by positivity
+  refine ⟨Real.toNNReal ((∑ j, |a j|) * (|c| + 2) + |b| * (|d| + 1)),
+    LipschitzWith.of_dist_le_mul fun p q => ?_⟩
+  rw [Real.coe_toNNReal _ hC]
+  have hD : 0 ≤ dist p q := dist_nonneg
+  have h1 : dist p.1 q.1 ≤ dist p q := by rw [Prod.dist_eq]; exact le_max_left _ _
+  have h2 : |p.2 - q.2| ≤ dist p q := by rw [Prod.dist_eq, ← Real.dist_eq]; exact le_max_right _ _
+  have hd : ∀ i, |p.1 i - q.1 i| ≤ dist p q := fun i => by
+    rw [← Real.dist_eq]; exact le_trans (dist_le_pi_dist p.1 q.1 i) h1
+  have t1 : 0 ≤ (∑ j, |a j|) * (|c| + 2) * dist p q := by positivity
+  have t2 : 0 ≤ |b| * (|d| + 1) * dist p q := by positivity
+  rw [Prod.dist_eq]
+  apply max_le
+  · rw [dist_pi_le_iff (mul_nonneg hC hD)]
+    intro i
+    rw [Real.dist_eq]
+    show |a i * ((if h : i.val = 0 then q0 - c * p.2 else p.1 ⟨i.val - 1, by omega⟩) - p.1 i)
+        - a i * ((if h : i.val = 0 then q0 - c * q.2 else q.1 ⟨i.val - 1, by omega⟩) - q.1 i)| ≤ _
+    have hprev : |(if h : i.val = 0 then q0 - c * p.2 else p.1 ⟨i.val - 1, by omega⟩)
+        - (if h : i.val = 0 then q0 - c * q.2 else q.1 ⟨i.val - 1, by omega⟩)|
+        ≤ (|c| + 1) * dist p q := by
+      by_cases h : i.val = 0
+      · simp only [h, ↓reduceDIte]
+        have e : q0 - c * p.2 - (q0 - c * q.2) = -c * (p.2 - q.2) := by ring
+        rw [e, abs_mul, abs_neg]
+        nlinarith [mul_le_mul_of_nonneg_left h2 (abs_nonneg c)]
+      · simp only [h, ↓reduceDIte]
+        nlinarith [hd ⟨i.val - 1, by omega⟩, abs_nonneg c]
+    have h4 := abs_lin (k1 := a i) (k2 := a i) hprev (hd i)
+    have e2 : a i * ((if h : i.val = 0 then q0 - c * p.2 else p.1 ⟨i.val - 1, by omega⟩) - p.1 i)
+        - a i * ((if h : i.val = 0 then q0 - c * q.2 else q.1 ⟨i.val - 1, by omega⟩) - q.1 i)
+        = a i * ((if h : i.val = 0 then q0 - c * p.2 else p.1 ⟨i.val - 1, by omega⟩)
+            - (if h : i.val = 0 then q0 - c * q.2 else q.1 ⟨i.val - 1, by omega⟩))
+          - a i * (p.1 i - q.1 i) := by ring
+    rw [e2]
+    have h5 : |a i| * ((|c| + 1) * dist p q) + |a i| * dist p q
+        ≤ (∑ j, |a j|) * ((|c| + 1) * dist p q) + (∑ j, |a j|) * dist p q :=
+      add_le_add (mul_le_mul_of_nonneg_right (hA i) (by positivity))
+        (mul_le_mul_of_nonneg_right (hA i) hD)
+    nlinarith
+  · rw [Real.dist_eq]
+    show |b * (d * max (p.1 (Fin.last n) - u0) 0 - p.2) - b * (d * max (q.1 (Fin.last n) - u0) 0 - q.2)|
+      ≤ _
+    have h3 := abs_max_sub_max_le_abs (p.1 (Fin.last n) - u0) (q.1 (Fin.last n) - u0) 0
+    have e1 : p.1 (Fin.last n) - u0 - (q.1 (Fin.last n) - u0) = p.1 (Fin.last n) - q.1 (Fin.last n) := by
+      ring
+    rw [e1] at h3
+    have h4 := abs_lin (k1 := d) (k2 := 1) (le_trans h3 (hd (Fin.last n))) h2
+    rw [abs_one] at h4
+    have h5 := abs_lin (k1 := b) (k2 := 0) (w := 0) (D2 := 0) h4 (by simp)
+    have e2 : b * (d * max (p.1 (Fin.last n) - u0) 0 - p.2) - b * (d * max (q.1 (Fin.last n) - u0) 0 - q.2)
+        = b * (d * (max (p.1 (Fin.last n) - u0) 0 - max (q.1 (Fin.last n) - u0) 0) - 1 * (p.2 - q.2))
+          - 0 * 0 := by ring
+    rw [e2]
+    nlinarith
+
+/-- **With any number of stages of reputation the equations have a solution for all time from every start.**
+Stage `0` follows true quality `q0 - c N`, stage `i + 1` follows stage `i`, and the crowd follows the last
+stage. -/
+theorem stages_solution_exists (n : ℕ) (a : Fin (n + 1) → ℝ) (b c d q0 u0 : ℝ)
+    (R0 : Fin (n + 1) → ℝ) (N0 : ℝ) :
+    ∃ (R : ℝ → Fin (n + 1) → ℝ) (N : ℝ → ℝ), R 0 = R0 ∧ N 0 = N0 ∧
+      (∀ t i, HasDerivAt (fun s => R s i)
+        (a i * ((if h : i.val = 0 then q0 - c * N t else R t ⟨i.val - 1, by omega⟩) - R t i)) t) ∧
+      (∀ t, HasDerivAt N (b * (d * max (R t (Fin.last n) - u0) 0 - N t)) t) := by
+  obtain ⟨K, hK⟩ := stagesField_lipschitz n a b c d q0 u0
+  obtain ⟨g, hg0, hg⟩ := global_solution hK (R0, N0)
+  refine ⟨fun t => (g t).1, fun t => (g t).2, by simp [hg0], by simp [hg0], fun t i => ?_, fun t => ?_⟩
+  · have h1 := (ContinuousLinearMap.fst ℝ (Fin (n + 1) → ℝ) ℝ).hasFDerivAt.comp_hasDerivAt t (hg t)
+    have h2 : HasDerivAt (fun s => (g s).1) (stagesField n a b c d q0 u0 (g t)).1 t := h1
+    exact (hasDerivAt_pi.mp h2) i
+  · have h1 := (ContinuousLinearMap.snd ℝ (Fin (n + 1) → ℝ) ℝ).hasFDerivAt.comp_hasDerivAt t (hg t)
+    exact h1
+
+end Stages
+
+/-! ## The composition model -/
+
+section Composition
+
+/-- The quotient `H / (H + L)`, made safe: `H` is kept in `[0, B]`, `L` is kept nonnegative, and the
+denominator is kept at least `σ`. Where `0 ≤ H ≤ B`, `L ≥ 0` and `H ≥ σ` it is the quotient itself. -/
+noncomputable def Qm (σ B H L : ℝ) : ℝ :=
+  min (max H 0) B / max (min (max H 0) B + max L 0) σ
+
+theorem Qm_eq {σ B H L : ℝ} (hσ : 0 < σ) (hH0 : 0 ≤ H) (hHB : H ≤ B) (hL : 0 ≤ L) (hHσ : σ ≤ H) :
+    Qm σ B H L = H / (H + L) := by
+  unfold Qm
+  rw [max_eq_left hH0, min_eq_left hHB, max_eq_left hL, max_eq_left (by linarith)]
+
+theorem Qm_mem {σ B H L : ℝ} (hσ : 0 < σ) (hB : 0 ≤ B) : 0 ≤ Qm σ B H L ∧ Qm σ B H L ≤ 1 := by
+  unfold Qm
+  have h0 : 0 ≤ min (max H 0) B := le_min (le_max_right _ _) hB
+  have hM : 0 < max (min (max H 0) B + max L 0) σ := lt_of_lt_of_le hσ (le_max_right _ _)
+  refine ⟨div_nonneg h0 hM.le, ?_⟩
+  rw [div_le_one hM]
+  have : min (max H 0) B ≤ min (max H 0) B + max L 0 := by linarith [le_max_right L 0]
+  exact le_trans this (le_max_left _ _)
+
+theorem Qm_lipschitz {σ B H L H' L' D : ℝ} (hσ : 0 < σ) (hB : 0 ≤ B) (hH : |H - H'| ≤ D)
+    (hL : |L - L'| ≤ D) : |Qm σ B H L - Qm σ B H' L'| ≤ (1 / σ + 2 * B / σ ^ 2) * D := by
+  unfold Qm
+  set h := min (max H 0) B with hh
+  set h' := min (max H' 0) B with hh'
+  set M := max (h + max L 0) σ with hM
+  set M' := max (h' + max L' 0) σ with hM'
+  have hD : 0 ≤ D := le_trans (abs_nonneg _) hH
+  have hhh : |h - h'| ≤ D := by
+    have h1 := abs_min_sub_min_le_max (max H 0) B (max H' 0) B
+    rw [sub_self, abs_zero] at h1
+    have h2 := abs_max_sub_max_le_abs H H' 0
+    have h3 : max |max H 0 - max H' 0| 0 ≤ D := max_le (le_trans h2 hH) hD
+    exact le_trans h1 h3
+  have hll : |max L 0 - max L' 0| ≤ D := le_trans (abs_max_sub_max_le_abs L L' 0) hL
+  have hMM : |M - M'| ≤ 2 * D := by
+    have h1 := abs_max_sub_max_le_abs (h + max L 0) (h' + max L' 0) σ
+    have h2 : |h + max L 0 - (h' + max L' 0)| ≤ |h - h'| + |max L 0 - max L' 0| := by
+      have := abs_add_le (h - h') (max L 0 - max L' 0)
+      have e : h - h' + (max L 0 - max L' 0) = h + max L 0 - (h' + max L' 0) := by ring
+      rwa [e] at this
+    linarith
+  have hMσ : σ ≤ M := le_max_right _ _
+  have hM'σ : σ ≤ M' := le_max_right _ _
+  have hMpos : 0 < M := lt_of_lt_of_le hσ hMσ
+  have hM'pos : 0 < M' := lt_of_lt_of_le hσ hM'σ
+  have hh'0 : 0 ≤ h' := le_min (le_max_right _ _) hB
+  have hh'B : h' ≤ B := min_le_right _ _
+  have e : h / M - h' / M' = (h - h') / M + h' * (M' - M) / (M * M') := by
+    field_simp; ring
+  rw [e]
+  have b1 : |(h - h') / M| ≤ D / σ := by
+    rw [abs_div, abs_of_pos hMpos]
+    exact div_le_div₀ hD hhh hσ hMσ
+  have b2 : |h' * (M' - M) / (M * M')| ≤ B * (2 * D) / (σ * σ) := by
+    rw [abs_div, abs_mul, abs_of_nonneg hh'0, abs_of_pos (mul_pos hMpos hM'pos), abs_sub_comm]
+    exact div_le_div₀ (by positivity) (mul_le_mul hh'B hMM (abs_nonneg _) hB) (by positivity)
+      (mul_le_mul hMσ hM'σ hσ.le hMpos.le)
+  have e2 : (1 / σ + 2 * B / σ ^ 2) * D = D / σ + B * (2 * D) / (σ * σ) := by field_simp
+  rw [e2]
+  exact le_trans (abs_add_le _ _) (add_le_add b1 b2)
+
+/-- The right-hand side of the composition equations with the safe quotient, on triples `(R, H, L)`. -/
+noncomputable def compField (a bH bL m σ B : ℝ) (F : ℝ → ℝ) (p : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  ![a * (Qm σ B (p 1) (p 2) - p 0), bH * (F (p 0) - p 1), bL * (m * p 0 - p 2)]
+
+theorem compField_lipschitz (a bH bL m : ℝ) {σ B KF : ℝ} (hσ : 0 < σ) (hB : 0 ≤ B) (hKF : 0 ≤ KF)
+    {F : ℝ → ℝ} (hF : ∀ x y, |F x - F y| ≤ KF * |x - y|) :
+    ∃ K : ℝ≥0, LipschitzWith K (compField a bH bL m σ B F) := by
+  have hq : 0 ≤ 1 / σ + 2 * B / σ ^ 2 := by positivity
+  have hC : 0 ≤ |a| * (1 / σ + 2 * B / σ ^ 2 + 1) + |bH| * (KF + 1) + |bL| * (|m| + 1) := by positivity
+  refine ⟨Real.toNNReal (|a| * (1 / σ + 2 * B / σ ^ 2 + 1) + |bH| * (KF + 1) + |bL| * (|m| + 1)),
+    LipschitzWith.of_dist_le_mul fun p q => ?_⟩
+  rw [Real.coe_toNNReal _ hC]
+  have hD : 0 ≤ dist p q := dist_nonneg
+  have hd : ∀ i, |p i - q i| ≤ dist p q := fun i => by
+    rw [← Real.dist_eq]; exact dist_le_pi_dist p q i
+  have t1 : 0 ≤ |a| * (1 / σ + 2 * B / σ ^ 2 + 1) * dist p q := by positivity
+  have t2 : 0 ≤ |bH| * (KF + 1) * dist p q := by positivity
+  have t3 : 0 ≤ |bL| * (|m| + 1) * dist p q := by positivity
+  have e3 : (|a| * (1 / σ + 2 * B / σ ^ 2 + 1) + |bH| * (KF + 1) + |bL| * (|m| + 1)) * dist p q
+      = |a| * (1 / σ + 2 * B / σ ^ 2 + 1) * dist p q + |bH| * (KF + 1) * dist p q
+        + |bL| * (|m| + 1) * dist p q := by ring
+  have z0 : |(0 : ℝ)| * 0 = 0 := by simp
+  rw [dist_pi_le_iff (mul_nonneg hC hD)]
+  intro i
+  rw [Real.dist_eq, e3]
+  fin_cases i
+  · show |a * (Qm σ B (p 1) (p 2) - p 0) - a * (Qm σ B (q 1) (q 2) - q 0)| ≤ _
+    have h1 := Qm_lipschitz hσ hB (hd 1) (hd 2)
+    have h4 := abs_lin (k1 := a) (k2 := a) h1 (hd 0)
+    have e2 : a * (Qm σ B (p 1) (p 2) - p 0) - a * (Qm σ B (q 1) (q 2) - q 0)
+        = a * (Qm σ B (p 1) (p 2) - Qm σ B (q 1) (q 2)) - a * (p 0 - q 0) := by ring
+    rw [e2]
+    linarith
+  · show |bH * (F (p 0) - p 1) - bH * (F (q 0) - q 1)| ≤ _
+    have h1 : |F (p 0) - F (q 0)| ≤ KF * dist p q :=
+      le_trans (hF _ _) (mul_le_mul_of_nonneg_left (hd 0) hKF)
+    have h4 := abs_lin (k1 := bH) (k2 := bH) h1 (hd 1)
+    have e2 : bH * (F (p 0) - p 1) - bH * (F (q 0) - q 1)
+        = bH * (F (p 0) - F (q 0)) - bH * (p 1 - q 1) := by ring
+    rw [e2]
+    linarith
+  · show |bL * (m * p 0 - p 2) - bL * (m * q 0 - q 2)| ≤ _
+    have h2 := abs_lin (k1 := m) (k2 := 1) (hd 0) (hd 2)
+    rw [abs_one] at h2
+    have e2 : bL * (m * p 0 - p 2) - bL * (m * q 0 - q 2)
+        = bL * (m * (p 0 - q 0) - 1 * (p 2 - q 2)) := by ring
+    rw [e2, abs_mul]
+    have h4 := mul_le_mul_of_nonneg_left h2 (abs_nonneg bL)
+    have e4 : |bL| * (|m| * dist p q + 1 * dist p q) = |bL| * (|m| + 1) * dist p q := by ring
+    linarith
+
+/-- Where a solution with the safe quotient lives, from a start with `0 ≤ R ≤ 1`, `0 < H ≤ B` and `L ≥ 0`. -/
+theorem comp_region {a bH bL m σ B : ℝ} {F : ℝ → ℝ} (ha : 0 < a) (hbH : 0 < bH) (hbL : 0 < bL)
+    (hm : 0 ≤ m) (hσ : 0 < σ) (hB1 : 1 ≤ B) (hF01 : ∀ x, 0 ≤ F x ∧ F x ≤ 1) {g : ℝ → Fin 3 → ℝ}
+    (hg : ∀ t, HasDerivAt g (compField a bH bL m σ B F (g t)) t)
+    (hR0 : 0 ≤ g 0 0) (hR1 : g 0 0 ≤ 1) (hHB : g 0 1 ≤ B) (hL0 : 0 ≤ g 0 2) :
+    ∀ t, 0 ≤ t → 0 ≤ g t 0 ∧ g t 0 ≤ 1 ∧ g 0 1 * Real.exp (-(bH * t)) ≤ g t 1 ∧ g t 1 ≤ B ∧
+      0 ≤ g t 2 := by
+  have hB : 0 ≤ B := by linarith
+  have dR : ∀ t, (-1 : ℝ) < t → HasDerivAt (fun s => g s 0)
+      (a * ((fun s => Qm σ B (g s 1) (g s 2)) t - (fun s => g s 0) t)) t :=
+    fun t _ => (hasDerivAt_pi.mp (hg t)) 0
+  have dH : ∀ t, (-1 : ℝ) < t → HasDerivAt (fun s => g s 1)
+      (bH * ((fun s => F (g s 0)) t - (fun s => g s 1) t)) t :=
+    fun t _ => (hasDerivAt_pi.mp (hg t)) 1
+  have dL : ∀ t, (-1 : ℝ) < t → HasDerivAt (fun s => g s 2)
+      (bL * ((fun s => m * g s 0) t - (fun s => g s 2) t)) t :=
+    fun t _ => (hasDerivAt_pi.mp (hg t)) 2
+  have R0 : ∀ t, 0 ≤ t → 0 ≤ g t 0 :=
+    Conditions.lag_stays_ge ha (by norm_num : (-1 : ℝ) < 0) dR (fun t _ => (Qm_mem hσ hB).1) hR0
+  have R1 : ∀ t, 0 ≤ t → g t 0 ≤ 1 :=
+    Conditions.lag_stays_le ha (by norm_num : (-1 : ℝ) < 0) dR (fun t _ => (Qm_mem hσ hB).2) hR1
+  have HB : ∀ t, 0 ≤ t → g t 1 ≤ B :=
+    Conditions.lag_stays_le hbH (by norm_num : (-1 : ℝ) < 0) dH
+      (fun t _ => le_trans (hF01 _).2 hB1) hHB
+  have L0 : ∀ t, 0 ≤ t → 0 ≤ g t 2 :=
+    Conditions.lag_stays_ge hbL (by norm_num : (-1 : ℝ) < 0) dL
+      (fun t ht => mul_nonneg hm (R0 t ht)) hL0
+  intro t ht
+  refine ⟨R0 t ht, R1 t ht, ?_, HB t ht, L0 t ht⟩
+  -- H e^{bH t} does not decrease
+  have hW : ∀ s : ℝ, HasDerivAt (fun u => g u 1 * Real.exp (bH * u))
+      (bH * F (g s 0) * Real.exp (bH * s)) s := by
+    intro s
+    have hE : HasDerivAt (fun u : ℝ => Real.exp (bH * u)) (Real.exp (bH * s) * (bH * 1)) s :=
+      ((hasDerivAt_id s).const_mul bH).exp
+    exact (((hasDerivAt_pi.mp (hg s)) 1).mul hE).congr_deriv (by
+      show bH * (F (g s 0) - g s 1) * Real.exp (bH * s) + g s 1 * (Real.exp (bH * s) * (bH * 1)) = _
+      ring)
+  have hmono : MonotoneOn (fun u => g u 1 * Real.exp (bH * u)) (Icc 0 t) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
+    · exact fun s _ => (hW s).continuousAt.continuousWithinAt
+    · exact fun s _ => (hW s).differentiableAt.differentiableWithinAt
+    · intro s _
+      rw [(hW s).deriv]
+      have := (hF01 (g s 0)).1
+      positivity
+  have h1 := hmono (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) ht
+  simp only [mul_zero, Real.exp_zero, mul_one] at h1
+  have h2 : Real.exp (bH * t) * Real.exp (-(bH * t)) = 1 := by rw [← Real.exp_add]; simp
+  calc g 0 1 * Real.exp (-(bH * t)) ≤ g t 1 * Real.exp (bH * t) * Real.exp (-(bH * t)) :=
+        mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
+    _ = g t 1 := by rw [mul_assoc, h2, mul_one]
+
+set_option maxHeartbeats 1600000 in
+/-- **The composition equations have a solution for all later time**, from every start with `0 ≤ R ≤ 1`,
+`H > 0` and `L ≥ 0`, for any `F` with values in `[0, 1]` that is Lipschitz, any pressure `m ≥ 0` and all
+positive speeds. Along it `H + L` stays positive, so the quotient `H / (H + L)` makes sense. -/
+theorem composition_solution_exists {a bH bL m KF : ℝ} {F : ℝ → ℝ} (ha : 0 < a) (hbH : 0 < bH)
+    (hbL : 0 < bL) (hm : 0 ≤ m) (hKF : 0 ≤ KF) (hF : ∀ x y, |F x - F y| ≤ KF * |x - y|)
+    (hF01 : ∀ x, 0 ≤ F x ∧ F x ≤ 1) {R0 H0 L0 : ℝ} (hR0 : 0 ≤ R0) (hR1 : R0 ≤ 1) (hH0 : 0 < H0)
+    (hL0 : 0 ≤ L0) :
+    ∃ R H L : ℝ → ℝ, R 0 = R0 ∧ H 0 = H0 ∧ L 0 = L0 ∧ ∀ t, 0 ≤ t →
+      0 < H t + L t ∧ HasDerivAt R (a * (H t / (H t + L t) - R t)) t ∧
+      HasDerivAt H (bH * (F (R t) - H t)) t ∧ HasDerivAt L (bL * (m * R t - L t)) t := by
+  set B : ℝ := max H0 1 with hB
+  have hB1 : 1 ≤ B := le_max_right _ _
+  have hHB : H0 ≤ B := le_max_left _ _
+  set σ : ℕ → ℝ := fun n => H0 * Real.exp (-(bH * ((n : ℝ) + 1))) with hσ
+  have hσpos : ∀ n, 0 < σ n := fun n => mul_pos hH0 (Real.exp_pos _)
+  have hσanti : ∀ n k : ℕ, n ≤ k → σ k ≤ σ n := by
+    intro n k hnk
+    have h1 : (n : ℝ) ≤ k := Nat.cast_le.mpr hnk
+    apply mul_le_mul_of_nonneg_left _ hH0.le
+    apply Real.exp_le_exp.mpr
+    nlinarith
+  have hex : ∀ n : ℕ, ∃ g : ℝ → Fin 3 → ℝ, g 0 = ![R0, H0, L0] ∧
+      ∀ t, HasDerivAt g (compField a bH bL m (σ n) B F (g t)) t := by
+    intro n
+    obtain ⟨K, hK⟩ := compField_lipschitz a bH bL m (hσpos n) (by linarith) hKF hF
+    exact global_solution hK _
+  choose f hf0 hf using hex
+  have reg : ∀ n t, 0 ≤ t → 0 ≤ f n t 0 ∧ f n t 0 ≤ 1 ∧ H0 * Real.exp (-(bH * t)) ≤ f n t 1 ∧
+      f n t 1 ≤ B ∧ 0 ≤ f n t 2 := by
+    intro n t ht
+    have h := comp_region ha hbH hbL hm (hσpos n) hB1 hF01 (hf n) (by simp [hf0]; exact hR0)
+      (by simp [hf0]; exact hR1) (by simp [hf0]; exact hHB) (by simp [hf0]; exact hL0) t ht
+    simpa [hf0] using h
+  -- on [0, n + 1] the safe quotient of any later level is the quotient itself
+  have Qval : ∀ n k : ℕ, n ≤ k → ∀ t, 0 ≤ t → t ≤ (n : ℝ) + 1 →
+      Qm (σ k) B (f n t 1) (f n t 2) = f n t 1 / (f n t 1 + f n t 2) := by
+    intro n k hnk t ht htn
+    obtain ⟨-, -, hlow, hup, hl⟩ := reg n t ht
+    have h1 : σ n ≤ f n t 1 := by
+      refine le_trans ?_ hlow
+      apply mul_le_mul_of_nonneg_left _ hH0.le
+      apply Real.exp_le_exp.mpr
+      nlinarith
+    have h2 : σ k ≤ f n t 1 := le_trans (hσanti n k hnk) h1
+    exact Qm_eq (hσpos k) (le_trans (hσpos k).le h2) hup hl h2
+  have fieldeq : ∀ n k : ℕ, n ≤ k → ∀ t, 0 ≤ t → t ≤ (n : ℝ) + 1 →
+      compField a bH bL m (σ n) B F (f n t) = compField a bH bL m (σ k) B F (f n t) := by
+    intro n k hnk t ht htn
+    unfold compField
+    rw [Qval n k hnk t ht htn, Qval n n le_rfl t ht htn]
+  have agree : ∀ n k : ℕ, n ≤ k → EqOn (f n) (f k) (Icc 0 ((n : ℝ) + 1)) := by
+    intro n k hnk
+    obtain ⟨K, hK⟩ := compField_lipschitz a bH bL m (hσpos k) (by linarith) hKF hF
+    have hk1 : (n : ℝ) ≤ k := Nat.cast_le.mpr hnk
+    refine ODE_solution_unique (v := fun _ => compField a bH bL m (σ k) B F) (K := K) (fun _ => hK)
+      (fun t _ => (hf n t).continuousAt.continuousWithinAt) (fun t ht => ?_)
+      (fun t _ => (hf k t).continuousAt.continuousWithinAt)
+      (fun t _ => (hf k t).hasDerivWithinAt) ((hf0 n).trans (hf0 k).symm)
+    rw [← fieldeq n k hnk t ht.1 ht.2.le]
+    exact (hf n t).hasDerivWithinAt
+  set Γ : ℝ → Fin 3 → ℝ := fun t => f ⌈t⌉₊ t with hΓ
+  have key : ∀ t0 : ℝ, 0 ≤ t0 → ∃ M : ℕ, t0 ≤ (M : ℝ) + 1 ∧ Γ =ᶠ[𝓝 t0] f M := by
+    intro t0 ht0
+    rcases ht0.lt_or_eq with hpos | hzero
+    · refine ⟨⌈t0⌉₊ + 1, ?_, ?_⟩
+      · have := Nat.le_ceil t0
+        push_cast; linarith
+      · refine Filter.eventuallyEq_of_mem (Ioo_mem_nhds hpos (lt_add_one t0)) (fun s hs => ?_)
+        have h1 : s ≤ ((⌈t0⌉₊ + 1 : ℕ) : ℝ) := by
+          have := Nat.le_ceil t0
+          push_cast; linarith [hs.2]
+        have hle : ⌈s⌉₊ ≤ ⌈t0⌉₊ + 1 := Nat.ceil_le.mpr h1
+        have h2 : s ≤ (⌈s⌉₊ : ℝ) + 1 := by linarith [Nat.le_ceil s]
+        exact agree _ _ hle ⟨hs.1.le, h2⟩
+    · refine ⟨0, by rw [← hzero]; norm_num, ?_⟩
+      rw [← hzero]
+      refine Filter.eventuallyEq_of_mem (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1)) (fun s hs => ?_)
+      rcases le_or_gt s 0 with h | h
+      · have : ⌈s⌉₊ = 0 := Nat.ceil_eq_zero.mpr h
+        show f ⌈s⌉₊ s = f 0 s
+        rw [this]
+      · have h1 : ⌈s⌉₊ = 1 := by
+          apply le_antisymm
+          · exact Nat.ceil_le.mpr (by norm_num; exact (mem_Iio.mp hs).le)
+          · exact Nat.one_le_iff_ne_zero.mpr (fun h0 => by
+              have := Nat.ceil_eq_zero.mp h0; linarith)
+        show f ⌈s⌉₊ s = f 0 s
+        rw [h1]
+        exact (agree 0 1 (by norm_num) ⟨h.le, by norm_num; exact (mem_Iio.mp hs).le⟩).symm
+  refine ⟨fun t => Γ t 0, fun t => Γ t 1, fun t => Γ t 2, ?_, ?_, ?_, fun t ht => ?_⟩
+  · show f ⌈(0 : ℝ)⌉₊ 0 0 = R0
+    simp [hf0]
+  · show f ⌈(0 : ℝ)⌉₊ 0 1 = H0
+    simp [hf0]
+  · show f ⌈(0 : ℝ)⌉₊ 0 2 = L0
+    simp [hf0]
+  · obtain ⟨M, htM, heq⟩ := key t ht
+    have hval : Γ t = f M t := heq.eq_of_nhds
+    obtain ⟨-, -, hlow, -, hl⟩ := reg M t ht
+    have hHpos : 0 < f M t 1 := lt_of_lt_of_le (mul_pos hH0 (Real.exp_pos _)) hlow
+    have hd : HasDerivAt Γ (compField a bH bL m (σ M) B F (f M t)) t :=
+      (hf M t).congr_of_eventuallyEq heq
+    have hq := Qval M M le_rfl t ht htM
+    have d0 := (hasDerivAt_pi.mp hd) 0
+    have d1 := (hasDerivAt_pi.mp hd) 1
+    have d2 := (hasDerivAt_pi.mp hd) 2
+    show 0 < Γ t 1 + Γ t 2 ∧ HasDerivAt (fun s => Γ s 0) (a * (Γ t 1 / (Γ t 1 + Γ t 2) - Γ t 0)) t ∧
+      HasDerivAt (fun s => Γ s 1) (bH * (F (Γ t 0) - Γ t 1)) t ∧
+      HasDerivAt (fun s => Γ s 2) (bL * (m * Γ t 0 - Γ t 2)) t
+    rw [hval]
+    refine ⟨by linarith, ?_, d1, d2⟩
+    rw [← hq]
+    exact d0
+
+end Composition
+
 /-! ## News that arrives late: the delay equation -/
 
 section Delay

@@ -427,6 +427,39 @@ theorem composition_slow_unwanted_unstable (ha : 0 < a) (hbH : 0 < bH) (hbL : 0 
   have := mul_nonpos_of_nonneg_of_nonpos hc2.le hc1
   linarith
 
+/-- **Proposition 9 (ii) for the equations: fast unwanted users keep the channel stable.** If `P < 2 - R*`
+(the tipping point has not been reached) and the unwanted users are fast, `bL (a + bH) ≥ a bH`, the working
+channel is stable. -/
+theorem composition_fast_unwanted_stable (ha : 0 < a) (hbH : 0 < bH) (hbL : 0 < bL) (hRs : 0 < Rs)
+    (hRs1 : Rs < 1) (hF0 : 0 < F0) (hS : 0 < F0 + m * Rs) (hQ : F0 / (F0 + m * Rs) = Rs)
+    (hP : P = (1 - Rs) * Rs * F' / F0)
+    (hCF : 0 ≤ CF) (hr0 : 0 < r0) (hF2 : ∀ s, |s| ≤ r0 → |F (Rs + s) - F0 - F' * s| ≤ CF * s ^ 2)
+    (hP2 : P < 2 - Rs) (hfast : a * bH ≤ bL * (a + bH)) :
+    ∃ δ0 A μ : ℝ, 0 < δ0 ∧ 0 ≤ A ∧ 0 < μ ∧
+      ∀ ρ η lam : ℝ → ℝ, |ρ 0| < δ0 → |η 0| < δ0 → |lam 0| < δ0 →
+        IsDevSolution a bH bL m Rs F0 F ρ η lam →
+        ∀ t, 0 ≤ t → ρ t ^ 2 + η t ^ 2 + lam t ^ 2
+          ≤ A * (ρ 0 ^ 2 + η 0 ^ 2 + lam 0 ^ 2) * Real.exp (-(μ * t)) := by
+  refine composition_rest_stable ha hbH hbL hRs hF0 hS hQ hP hCF hr0 hF2 ?_ ?_
+  · have : 0 < 2 - Rs - P := by linarith
+    positivity
+  · have key : (a + bH + bL) * (a * bH * (1 - P) + a * bL * (2 - Rs) + bH * bL)
+        - a * bH * bL * (2 - Rs - P)
+        = bL ^ 2 * (a * (2 - Rs) + bH) + bL * (a ^ 2 * (2 - Rs) + 2 * (a * bH) + bH ^ 2)
+          - a * bH * (a + bH) * (P - 1) := by ring
+    have h1 : P - 1 < 1 := by linarith
+    have h2 : 0 < a * bH * (a + bH) := by positivity
+    have h3 : a * bH * (a + bH) * (P - 1) < a * bH * (a + bH) := by nlinarith
+    have h4 : a * bH * (a + bH) ≤ bL * (a + bH) * (a + bH) :=
+      mul_le_mul_of_nonneg_right hfast (by positivity)
+    have h5 : bL * (a + bH) * (a + bH) ≤ bL * (a ^ 2 * (2 - Rs) + 2 * (a * bH) + bH ^ 2) := by
+      have : (a + bH) * (a + bH) ≤ a ^ 2 * (2 - Rs) + 2 * (a * bH) + bH ^ 2 := by nlinarith [sq_nonneg a]
+      nlinarith
+    have h6 : 0 < bL ^ 2 * (a * (2 - Rs) + bH) := by
+      have : 0 < 2 - Rs := by linarith
+      positivity
+    linarith
+
 end Rest
 
 end Crowding.Composition
