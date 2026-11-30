@@ -7,7 +7,7 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 |---|---|---|
 | `Crowding.lean` | The algebraic step on which each numbered result turns | 33 |
 | `Plateau.lean` | Every path leads to the plateau (Proposition 1), and the ceiling of Proposition 3, from the equations of motion | 18 |
-| `Overshoot.lean` | The overshoot rule (Proposition 3) and the height of the peak (Proposition 4) from the equations of motion | 13 |
+| `Overshoot.lean` | The overshoot rule (Proposition 3) and the height of the peak (Proposition 4) from the equations of motion | 15 |
 | `Dynamics.lean` | The gain rule (Theorem 6 (i)) from the equations of motion | 12 |
 | `Stability.lean` | The stability rules for two and three equations (Routh-Hurwitz), and Propositions 2, 7 (three and four stages), 8, 9 and 13 | 34 |
 | `Stages.lean` | Hands as well as age (Proposition 7) for any number of stages, as a statement about roots | 6 |
@@ -16,7 +16,7 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the six octants that solutions never leave, the order of moves, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 61 |
 | `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement; and that statement's conditions, checked | 4 |
 
-That is 206 theorems, 194 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each file except the last can be checked alone.
+That is 208 theorems, 196 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each file except the last can be checked alone.
 
 ## `Crowding.lean`: the algebra
 
@@ -48,9 +48,9 @@ A fresh start is `N(0) = 0`, `R(0) = q0`.
 - `overshoot_iff`: **from a fresh start the crowd rises above its long-run level `N*` at some time if and only if `(a - b)² < 4 a b G` (the approach rings) or `a < b (1 + 2 G)`.** This is the first part of Proposition 3, in full. (`overshoot_rule` in `Crowding.lean` shows that the condition is the same as "rings, or `b > a`".)
 - How: with `r = R - R*`, `n = N - N*`, the equations are linear as long as `n ≤ 0`, because reputation then stays above its long-run level (`r_nonneg`, `n_linear`). With real roots `λ₂ ≤ λ₁`, the quantity `w = n' - λ₂ n` obeys `w' = λ₁ w` and keeps its sign, so `n e^{-λ₂ t}` rises without bound (`real_overshoot`) or never reaches zero (`real_no_overshoot`). With complex roots, `p sin ωt - m ω cos ωt` is constant (`m = n e^{σt}`, `p = m'`), which makes `n` positive by time `π/ω` (`complex_overshoot`).
 - `overshoot_iff_deviations`: the same rule in the variables `r`, `n`.
-- `first_peak_value`: **let `t` be the first moment at which the crowd stops growing. If the crowd is then above `N*`, it equals `N* (1 + √(G b / a) e^{-σ t})` with `σ = (a + b) / 2`.** This is the peak formula of Proposition 4, for ringing and non-ringing approaches alike.
-- How: `regime_before_first_peak` shows that the equations are linear up to that moment. In the linear regime the energy `p² + (a b (1 + G) - σ²) m²` is constant (`m = n e^{σt}`, `p = m'`), and at a moment when the crowd is momentarily constant `p = σ m`, which gives `(N - N*)² = N*² (G b / a) e^{-(a+b) t}` (`peak_sq_deviations`, `peak_sq`, `peak_value`).
-- Not proved: the closed form for the time of the peak (`t_p = θ / ω` with `tan θ = 2ω / (b - a)`), and that the crowd is above `N*` at its first peak (assumed in `first_peak_value`).
+- `first_peak_formula`: **let `t` be the first moment at which the crowd stops growing. Then the crowd is above `N*` and equals `N* (1 + √(G b / a) e^{-σ t})` with `σ = (a + b) / 2`.** This is the peak formula of Proposition 4, for ringing and non-ringing approaches alike.
+- How: `regime_before_first_peak` shows that the equations are linear up to that moment. In the linear regime the energy `p² + (a b (1 + G) - σ²) m²` is constant (`m = n e^{σt}`, `p = m'`), and at a moment when the crowd is momentarily constant `p = σ m`, which gives `(N - N*)² = N*² (G b / a) e^{-(a+b) t}` (`peak_sq_deviations`, `peak_sq`, `peak_value`, `first_peak_value`). `first_peak_above` shows that the crowd is above `N*` there: if it were below, its growth rate would be rising through zero at that moment, which it cannot do after being positive.
+- Not proved: the closed form for the time of the peak (`t_p = θ / ω` with `tan θ = 2ω / (b - a)`).
 
 ## `Dynamics.lean`: the gain rule from the equations of motion
 
@@ -175,4 +175,4 @@ Every file except `Theorem14.lean` also stands alone. From any project that depe
 
 prints nothing when every proof in that file is accepted. `Theorem14.lean` imports `Chase.lean` and `ChaseConditions.lean`, so it needs the project.
 
-All 206 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 208 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
