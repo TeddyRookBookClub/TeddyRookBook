@@ -455,4 +455,35 @@ theorem mix_unstable_roots {A a bF c0 : ℝ} (h0 : 0 < c0)
       ∀ z : ℂ, cubicC (a + bF - A) (a * bF - A * (a + bF)) c0 z = 0 → z = (r : ℂ) ∨ 0 < z.re :=
   cubic_one_stable_two_unstable h0 h
 
+/-! ## Three equal stages (Proposition 7 with n = 3) -/
+
+/-- With three equal first-order lags in the loop the characteristic polynomial is `(λ + b)³ + G b³`. -/
+theorem three_stages_poly (b G : ℝ) (z : ℂ) :
+    (z + (b : ℂ)) ^ 3 + (G : ℂ) * (b : ℂ) ^ 3 = cubicC (3 * b) (3 * b ^ 2) (b ^ 3 * (1 + G)) z := by
+  unfold cubicC
+  push_cast
+  ring
+
+/-- **The secant bound for three stages.** All its roots have negative real part if and only if `G < 8`. -/
+theorem three_stages_stable_iff {b G : ℝ} (hb : 0 < b) (hG : 0 < G) :
+    (∀ z : ℂ, (z + (b : ℂ)) ^ 3 + (G : ℂ) * (b : ℂ) ^ 3 = 0 → z.re < 0) ↔ G < 8 := by
+  have hb3 : 0 < b ^ 3 := by positivity
+  have key : (∀ z : ℂ, (z + (b : ℂ)) ^ 3 + (G : ℂ) * (b : ℂ) ^ 3 = 0 → z.re < 0) ↔
+      (∀ z : ℂ, cubicC (3 * b) (3 * b ^ 2) (b ^ 3 * (1 + G)) z = 0 → z.re < 0) := by
+    constructor
+    · intro h z hz; exact h z (by rw [three_stages_poly]; exact hz)
+    · intro h z hz; exact h z (by rw [← three_stages_poly]; exact hz)
+  rw [key, routh_hurwitz_cubic]
+  constructor
+  · rintro ⟨_, _, h⟩
+    have e : 3 * b * (3 * b ^ 2) = b ^ 3 * 9 := by ring
+    rw [e] at h
+    have := lt_of_mul_lt_mul_left h hb3.le
+    linarith
+  · intro h
+    refine ⟨by positivity, by positivity, ?_⟩
+    have e : 3 * b * (3 * b ^ 2) = b ^ 3 * 9 := by ring
+    rw [e]
+    exact mul_lt_mul_of_pos_left (by linarith) hb3
+
 end Crowding
