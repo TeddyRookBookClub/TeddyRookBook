@@ -19,6 +19,7 @@ A solution is a triple of functions satisfying them at every time after some sta
 Checked with Lean 4.36.0 and Mathlib v4.36.0:   lake env lean ChaseConditions.lean
 -/
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Artanh
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -161,6 +162,63 @@ theorem sign_pattern {a bI bF β βF γ : ℝ} (ha : 0 < a) (hbI : 0 < bI) (hbF 
     linarith
   · have := one_sub_tanh_sq_pos (βF * z)
     positivity
+
+/-- `tanh` is smooth. -/
+theorem contDiff_tanh {n : WithTop ℕ∞} : ContDiff ℝ n Real.tanh := by
+  have e : Real.tanh = fun x => Real.sinh x / Real.cosh x := funext Real.tanh_eq_sinh_div_cosh
+  rw [e]
+  exact Real.contDiff_sinh.div Real.contDiff_cosh fun x => (Real.cosh_pos x).ne'
+
+/-- **The equations are smooth:** the right-hand side, as a map of `(x, z, y)`, has continuous derivatives
+of every order. -/
+theorem contDiff_field {n : WithTop ℕ∞} (a bI bF β βF κ γ : ℝ) :
+    ContDiff ℝ n (fun p : ℝ × ℝ × ℝ =>
+      (fx bI β κ γ p.1 p.2.2, fz a p.1 p.2.1, fy bF βF p.2.1 p.2.2)) := by
+  have hx : ContDiff ℝ n (fun p : ℝ × ℝ × ℝ => p.1) := contDiff_fst
+  have hz : ContDiff ℝ n (fun p : ℝ × ℝ × ℝ => p.2.1) := contDiff_fst.comp contDiff_snd
+  have hy : ContDiff ℝ n (fun p : ℝ × ℝ × ℝ => p.2.2) := contDiff_snd.comp contDiff_snd
+  have h1 : ContDiff ℝ n (fun p : ℝ × ℝ × ℝ => fx bI β κ γ p.1 p.2.2) := by
+    unfold fx
+    exact contDiff_const.mul ((contDiff_tanh.comp
+      (contDiff_const.mul ((contDiff_const.mul hx).sub (contDiff_const.mul hy)))).sub hx)
+  have h2 : ContDiff ℝ n (fun p : ℝ × ℝ × ℝ => fz a p.1 p.2.1) := by
+    unfold fz
+    exact contDiff_const.mul (hx.sub hz)
+  have h3 : ContDiff ℝ n (fun p : ℝ × ℝ × ℝ => fy bF βF p.2.1 p.2.2) := by
+    unfold fy
+    exact contDiff_const.mul ((contDiff_tanh.comp (contDiff_const.mul hz)).sub hy)
+  exact h1.prodMk (h2.prodMk h3)
+
+/-- `tanh` is analytic. -/
+theorem analyticAt_tanh (u : ℝ) : AnalyticAt ℝ Real.tanh u := by
+  have e : Real.tanh = fun x => Real.sinh x / Real.cosh x := funext Real.tanh_eq_sinh_div_cosh
+  rw [e]
+  exact Real.analyticAt_sinh.div Real.analyticAt_cosh (Real.cosh_pos u).ne'
+
+/-- **The equations are analytic:** near every point the right-hand side is the sum of a power series. -/
+theorem analyticAt_field (a bI bF β βF κ γ : ℝ) (p : ℝ × ℝ × ℝ) :
+    AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ =>
+      (fx bI β κ γ p.1 p.2.2, fz a p.1 p.2.1, fy bF βF p.2.1 p.2.2)) p := by
+  have hx : AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ => p.1) p := analyticAt_fst
+  have hz : AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ => p.2.1) p := analyticAt_fst.comp analyticAt_snd
+  have hy : AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ => p.2.2) p := analyticAt_snd.comp analyticAt_snd
+  have h1 : AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ => fx bI β κ γ p.1 p.2.2) p := by
+    unfold fx
+    have hin : AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ => β * (κ * p.1 - γ * p.2.2)) p :=
+      analyticAt_const.mul ((analyticAt_const.mul hx).sub (analyticAt_const.mul hy))
+    have ht : AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ => Real.tanh (β * (κ * p.1 - γ * p.2.2))) p :=
+      (analyticAt_tanh _).comp hin
+    exact analyticAt_const.mul (ht.sub hx)
+  have h2 : AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ => fz a p.1 p.2.1) p := by
+    unfold fz
+    exact analyticAt_const.mul (hx.sub hz)
+  have h3 : AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ => fy bF βF p.2.1 p.2.2) p := by
+    unfold fy
+    have hin : AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ => βF * p.2.1) p := analyticAt_const.mul hz
+    have ht : AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ => Real.tanh (βF * p.2.1)) p :=
+      (analyticAt_tanh _).comp hin
+    exact analyticAt_const.mul (ht.sub hy)
+  exact h1.prod (h2.prod h3)
 
 /-! ## Resting points -/
 
@@ -1089,5 +1147,276 @@ theorem rest_not_reached (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < �
   solution_unique ha hbI hbF hβ hβF hκ hγ h₁ (rest_isSolution a bI bF β βF κ γ T0) ht0 hx0 hz0 hy0
 
 end Unique
+
+/-! ## The six octants
+
+Split space into eight octants by the signs of `(x, z, y)`. The published theorem starts from the fact that six
+of them form a set that solutions never leave; the two left out are `O⁺ = {x ≥ 0, z ≤ 0, y ≥ 0}` and its
+mirror image `O⁻`. This section proves that fact for the chase equations: a solution outside `O⁺` never
+enters it, and likewise for `O⁻`. -/
+
+theorem tanh_nonpos {u : ℝ} (hu : u ≤ 0) : Real.tanh u ≤ 0 := by
+  have := tanh_strictMono.monotone hu
+  rwa [Real.tanh_zero] at this
+
+theorem tanh_nonneg {u : ℝ} (hu : 0 ≤ u) : 0 ≤ Real.tanh u := by
+  have := tanh_strictMono.monotone hu
+  rwa [Real.tanh_zero] at this
+
+/-- A continuous function that is positive at a point is positive on a short interval to its left. -/
+theorem pos_on_left_interval {f : ℝ → ℝ} {t0 ts : ℝ} (hf : ContinuousAt f ts) (hpos : 0 < f ts)
+    (ht : t0 < ts) : ∃ s, t0 ≤ s ∧ s < ts ∧ ∀ u ∈ Icc s ts, 0 < f u := by
+  have hev : ∀ᶠ u in 𝓝 ts, 0 < f u := hf.eventually (lt_mem_nhds hpos)
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp hev
+  refine ⟨max t0 (ts - ε / 2), le_max_left _ _, max_lt ht (by linarith), fun u hu => hball ?_⟩
+  have h1 : ts - ε / 2 ≤ u := le_trans (le_max_right t0 (ts - ε / 2)) hu.1
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith [hu.2]
+
+section Octants
+
+variable {a bI bF β βF κ γ T0 : ℝ} {x z y : ℝ → ℝ}
+
+/-- While insiders are not on the negative side, a positive belief stays positive. -/
+theorem belief_stays_pos (ha : 0 < a) (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ}
+    (hs : T0 < s) (hst : s ≤ t) (hz : 0 < z s) (hx : ∀ u ∈ Icc s t, 0 ≤ x u) : 0 < z t := by
+  have hg : ∀ u, T0 < u → HasDerivAt (fun v => z v * Real.exp (a * v))
+      (Real.exp (a * u) * (a * x u)) u := by
+    intro u hu
+    have h2 : HasDerivAt (fun v => Real.exp (a * v)) (Real.exp (a * u) * a) u :=
+      (hasDerivAt_const_mul a).exp
+    exact ((h.hz u hu).mul h2).congr_deriv (by ring)
+  have hmono : MonotoneOn (fun v => z v * Real.exp (a * v)) (Icc s t) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Icc s t)
+    · exact fun u hu => (hg u (lt_of_lt_of_le hs hu.1)).continuousAt.continuousWithinAt
+    · exact fun u hu =>
+        (hg u (lt_of_lt_of_le hs (interior_subset hu).1)).differentiableAt.differentiableWithinAt
+    · intro u hu
+      have hu' := interior_subset hu
+      rw [(hg u (lt_of_lt_of_le hs hu'.1)).deriv]
+      exact mul_nonneg (Real.exp_pos _).le (mul_nonneg ha.le (hx u hu'))
+  have hle : z s * Real.exp (a * s) ≤ z t * Real.exp (a * t) :=
+    hmono (left_mem_Icc.mpr hst) (right_mem_Icc.mpr hst) hst
+  have h1 : 0 < z s * Real.exp (a * s) := mul_pos hz (Real.exp_pos _)
+  by_contra hc
+  have : z t * Real.exp (a * t) ≤ 0 :=
+    mul_nonpos_of_nonpos_of_nonneg (not_lt.mp hc) (Real.exp_pos _).le
+  linarith
+
+/-- While the belief is not on the positive side, negative followers stay negative. -/
+theorem followers_stay_neg (hbF : 0 < bF) (hβF : 0 < βF) (h : IsSolution a bI bF β βF κ γ T0 x z y)
+    {s t : ℝ} (hs : T0 < s) (hst : s ≤ t) (hy : y s < 0) (hz : ∀ u ∈ Icc s t, z u ≤ 0) : y t < 0 := by
+  have hg : ∀ u, T0 < u → HasDerivAt (fun v => y v * Real.exp (bF * v))
+      (Real.exp (bF * u) * (bF * Real.tanh (βF * z u))) u := by
+    intro u hu
+    have h2 : HasDerivAt (fun v => Real.exp (bF * v)) (Real.exp (bF * u) * bF) u :=
+      (hasDerivAt_const_mul bF).exp
+    exact ((h.hy u hu).mul h2).congr_deriv (by ring)
+  have hmono : AntitoneOn (fun v => y v * Real.exp (bF * v)) (Icc s t) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc s t)
+    · exact fun u hu => (hg u (lt_of_lt_of_le hs hu.1)).continuousAt.continuousWithinAt
+    · exact fun u hu =>
+        (hg u (lt_of_lt_of_le hs (interior_subset hu).1)).differentiableAt.differentiableWithinAt
+    · intro u hu
+      have hu' := interior_subset hu
+      rw [(hg u (lt_of_lt_of_le hs hu'.1)).deriv]
+      have h3 : Real.tanh (βF * z u) ≤ 0 :=
+        tanh_nonpos (mul_nonpos_of_nonneg_of_nonpos hβF.le (hz u hu'))
+      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
+        (mul_nonpos_of_nonneg_of_nonpos hbF.le h3)
+  have hle : y t * Real.exp (bF * t) ≤ y s * Real.exp (bF * s) :=
+    hmono (left_mem_Icc.mpr hst) (right_mem_Icc.mpr hst) hst
+  have h1 : y s * Real.exp (bF * s) < 0 := mul_neg_of_neg_of_pos hy (Real.exp_pos _)
+  by_contra hc
+  have : 0 ≤ y t * Real.exp (bF * t) := mul_nonneg (not_lt.mp hc) (Real.exp_pos _).le
+  linarith
+
+/-- While followers are not on the negative side, negative insiders stay negative. -/
+theorem insiders_stay_neg (hbI : 0 < bI) (hβ : 0 < β) (hκ : 0 < κ) (hγ : 0 < γ)
+    (h : IsSolution a bI bF β βF κ γ T0 x z y) {s t : ℝ} (hs : T0 < s) (hst : s ≤ t)
+    (hx : x s < 0) (hy : ∀ u ∈ Icc s t, 0 ≤ y u) : x t < 0 := by
+  have hg : ∀ u, T0 < u → HasDerivAt (fun v => x v * Real.exp (bI * v))
+      (Real.exp (bI * u) * (bI * Real.tanh (β * (κ * x u - γ * y u)))) u := by
+    intro u hu
+    have h2 : HasDerivAt (fun v => Real.exp (bI * v)) (Real.exp (bI * u) * bI) u :=
+      (hasDerivAt_const_mul bI).exp
+    exact ((h.hx u hu).mul h2).congr_deriv (by ring)
+  have key : ∀ u ∈ Icc s t, x u < 0 := by
+    by_contra hcon
+    obtain ⟨u0, hu0, hxu0⟩ : ∃ u ∈ Icc s t, 0 ≤ x u := by
+      by_contra hno
+      exact hcon fun u hu => by
+        by_contra hc
+        exact hno ⟨u, hu, not_lt.mp hc⟩
+    have cx : ContinuousOn x (Icc s t) := fun u hu =>
+      (h.hx u (lt_of_lt_of_le hs hu.1)).continuousAt.continuousWithinAt
+    have hSclosed : IsClosed (Icc s t ∩ x ⁻¹' Ici 0) :=
+      cx.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
+    have hScompact : IsCompact (Icc s t ∩ x ⁻¹' Ici 0) :=
+      isCompact_Icc.of_isClosed_subset hSclosed inter_subset_left
+    have hne : (Icc s t ∩ x ⁻¹' Ici 0).Nonempty := ⟨u0, hu0, hxu0⟩
+    set τ := sInf (Icc s t ∩ x ⁻¹' Ici 0) with hτ
+    have hτS : τ ∈ Icc s t ∩ x ⁻¹' Ici 0 := hScompact.sInf_mem hne
+    have hτx : 0 ≤ x τ := hτS.2
+    have hτmin : ∀ u ∈ Icc s t ∩ x ⁻¹' Ici 0, τ ≤ u := fun u hu => csInf_le hScompact.bddBelow hu
+    have hbefore : ∀ u, s ≤ u → u < τ → x u < 0 := by
+      intro u hu1 hu2
+      by_contra hc
+      have : τ ≤ u := hτmin u ⟨⟨hu1, le_trans hu2.le hτS.1.2⟩, not_lt.mp hc⟩
+      linarith
+    have hmono : AntitoneOn (fun v => x v * Real.exp (bI * v)) (Icc s τ) := by
+      apply antitoneOn_of_deriv_nonpos (convex_Icc s τ)
+      · exact fun u hu => (hg u (lt_of_lt_of_le hs hu.1)).continuousAt.continuousWithinAt
+      · exact fun u hu =>
+          (hg u (lt_of_lt_of_le hs (interior_subset hu).1)).differentiableAt.differentiableWithinAt
+      · intro u hu
+        rw [interior_Icc] at hu
+        rw [(hg u (lt_trans hs hu.1)).deriv]
+        have hxu : x u < 0 := hbefore u hu.1.le hu.2
+        have hyu : 0 ≤ y u := hy u ⟨hu.1.le, le_trans hu.2.le hτS.1.2⟩
+        have harg : β * (κ * x u - γ * y u) ≤ 0 := by
+          have h1 : κ * x u ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hκ.le hxu.le
+          have h2 : 0 ≤ γ * y u := mul_nonneg hγ.le hyu
+          exact mul_nonpos_of_nonneg_of_nonpos hβ.le (by linarith)
+        exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
+          (mul_nonpos_of_nonneg_of_nonpos hbI.le (tanh_nonpos harg))
+    have hle : x τ * Real.exp (bI * τ) ≤ x s * Real.exp (bI * s) :=
+      hmono (left_mem_Icc.mpr hτS.1.1) (right_mem_Icc.mpr hτS.1.1) hτS.1.1
+    have h1 : x s * Real.exp (bI * s) < 0 := mul_neg_of_neg_of_pos hx (Real.exp_pos _)
+    have h2 : 0 ≤ x τ * Real.exp (bI * τ) := mul_nonneg hτx (Real.exp_pos _).le
+    linarith
+  exact key t (right_mem_Icc.mpr hst)
+
+/-- **A solution outside `O⁺ = {x ≥ 0, z ≤ 0, y ≥ 0}` never enters it.** -/
+theorem never_enters_Oplus (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hβF : 0 < βF)
+    (hκ : 0 < κ) (hγ : 0 < γ) (h : IsSolution a bI bF β βF κ γ T0 x z y) {t0 : ℝ} (ht0 : T0 < t0)
+    (hout : ¬(0 ≤ x t0 ∧ z t0 ≤ 0 ∧ 0 ≤ y t0)) :
+    ∀ t, t0 ≤ t → ¬(0 ≤ x t ∧ z t ≤ 0 ∧ 0 ≤ y t) := by
+  intro t1 ht1 hin
+  have cx : ContinuousOn x (Icc t0 t1) := fun u hu =>
+    (h.hx u (lt_of_lt_of_le ht0 hu.1)).continuousAt.continuousWithinAt
+  have cz : ContinuousOn z (Icc t0 t1) := fun u hu =>
+    (h.hz u (lt_of_lt_of_le ht0 hu.1)).continuousAt.continuousWithinAt
+  have cy : ContinuousOn y (Icc t0 t1) := fun u hu =>
+    (h.hy u (lt_of_lt_of_le ht0 hu.1)).continuousAt.continuousWithinAt
+  -- the first moment in O⁺
+  have hSclosed : IsClosed ((Icc t0 t1 ∩ x ⁻¹' Ici 0) ∩
+      ((Icc t0 t1 ∩ z ⁻¹' Iic 0) ∩ (Icc t0 t1 ∩ y ⁻¹' Ici 0))) :=
+    (cx.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici).inter
+      ((cz.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic).inter
+        (cy.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici))
+  have hScompact : IsCompact ((Icc t0 t1 ∩ x ⁻¹' Ici 0) ∩
+      ((Icc t0 t1 ∩ z ⁻¹' Iic 0) ∩ (Icc t0 t1 ∩ y ⁻¹' Ici 0))) :=
+    isCompact_Icc.of_isClosed_subset hSclosed fun u hu => hu.1.1
+  have ht1S : t1 ∈ (Icc t0 t1 ∩ x ⁻¹' Ici 0) ∩
+      ((Icc t0 t1 ∩ z ⁻¹' Iic 0) ∩ (Icc t0 t1 ∩ y ⁻¹' Ici 0)) :=
+    ⟨⟨⟨ht1, le_rfl⟩, hin.1⟩, ⟨⟨ht1, le_rfl⟩, hin.2.1⟩, ⟨⟨ht1, le_rfl⟩, hin.2.2⟩⟩
+  set ts := sInf ((Icc t0 t1 ∩ x ⁻¹' Ici 0) ∩
+      ((Icc t0 t1 ∩ z ⁻¹' Iic 0) ∩ (Icc t0 t1 ∩ y ⁻¹' Ici 0))) with hts
+  have htsS := hScompact.sInf_mem ⟨t1, ht1S⟩
+  have hmin : ∀ u ∈ (Icc t0 t1 ∩ x ⁻¹' Ici 0) ∩
+      ((Icc t0 t1 ∩ z ⁻¹' Iic 0) ∩ (Icc t0 t1 ∩ y ⁻¹' Ici 0)), ts ≤ u := fun u hu =>
+    csInf_le hScompact.bddBelow hu
+  have hts0 : t0 ≤ ts := htsS.1.1.1
+  have hts1 : ts ≤ t1 := htsS.1.1.2
+  have hxs : 0 ≤ x ts := htsS.1.2
+  have hzs : z ts ≤ 0 := htsS.2.1.2
+  have hys : 0 ≤ y ts := htsS.2.2.2
+  have hlt : t0 < ts := lt_of_le_of_ne hts0 fun heq => hout (by rw [heq]; exact ⟨hxs, hzs, hys⟩)
+  have htsT : T0 < ts := lt_trans ht0 hlt
+  have hbefore : ∀ u, t0 ≤ u → u < ts → ¬(0 ≤ x u ∧ z u ≤ 0 ∧ 0 ≤ y u) := by
+    intro u hu1 hu2 hc
+    have hu3 : u ≤ t1 := by linarith
+    have := hmin u ⟨⟨⟨hu1, hu3⟩, hc.1⟩, ⟨⟨hu1, hu3⟩, hc.2.1⟩, ⟨⟨hu1, hu3⟩, hc.2.2⟩⟩
+    linarith
+  -- the solution is not at the resting point
+  have hne : ¬(x ts = 0 ∧ z ts = 0 ∧ y ts = 0) := by
+    rintro ⟨e1, e2, e3⟩
+    obtain ⟨f1, f2, f3⟩ := rest_not_reached ha hbI hbF hβ hβF hκ hγ h htsT e1 e2 e3 t0 ht0
+    exact hout ⟨f1.ge, f2.le, f3.ge⟩
+  rcases hxs.lt_or_eq with hxpos | hx0
+  · -- insiders strictly positive at that moment
+    obtain ⟨s, hs0, hsts, hpos⟩ := pos_on_left_interval (h.hx ts htsT).continuousAt hxpos hlt
+    have hsT : T0 < s := lt_of_lt_of_le ht0 hs0
+    have hz_le : ∀ u ∈ Icc s ts, z u ≤ 0 := by
+      intro u hu
+      by_contra hc
+      have := belief_stays_pos ha h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
+        fun v hv => (hpos v ⟨le_trans hu.1 hv.1, hv.2⟩).le
+      linarith
+    have hy_ge : ∀ u ∈ Icc s ts, 0 ≤ y u := by
+      intro u hu
+      by_contra hc
+      have := followers_stay_neg hbF hβF h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
+        fun v hv => hz_le v ⟨le_trans hu.1 hv.1, hv.2⟩
+      linarith
+    have hsmem : s ∈ Icc s ts := left_mem_Icc.mpr hsts.le
+    exact hbefore s hs0 hsts ⟨(hpos s hsmem).le, hz_le s hsmem, hy_ge s hsmem⟩
+  · rcases hys.lt_or_eq with hypos | hy0
+    · -- insiders at zero, followers strictly positive
+      obtain ⟨s, hs0, hsts, hpos⟩ := pos_on_left_interval (h.hy ts htsT).continuousAt hypos hlt
+      have hsT : T0 < s := lt_of_lt_of_le ht0 hs0
+      have hx_ge : ∀ u ∈ Icc s ts, 0 ≤ x u := by
+        intro u hu
+        by_contra hc
+        have := insiders_stay_neg hbI hβ hκ hγ h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
+          fun v hv => (hpos v ⟨le_trans hu.1 hv.1, hv.2⟩).le
+        linarith
+      have hz_le : ∀ u ∈ Icc s ts, z u ≤ 0 := by
+        intro u hu
+        by_contra hc
+        have := belief_stays_pos ha h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
+          fun v hv => hx_ge v ⟨le_trans hu.1 hv.1, hv.2⟩
+        linarith
+      have hsmem : s ∈ Icc s ts := left_mem_Icc.mpr hsts.le
+      exact hbefore s hs0 hsts ⟨hx_ge s hsmem, hz_le s hsmem, (hpos s hsmem).le⟩
+    · -- insiders and followers at zero, so the belief is strictly negative
+      have hzneg : z ts < 0 := by
+        rcases hzs.lt_or_eq with h1 | h1
+        · exact h1
+        · exact absurd ⟨hx0.symm, h1, hy0.symm⟩ hne
+      have hcz : ContinuousAt (fun u => -z u) ts := (h.hz ts htsT).continuousAt.neg
+      obtain ⟨s, hs0, hsts, hpos⟩ := pos_on_left_interval hcz (by linarith : (0 : ℝ) < -z ts) hlt
+      have hsT : T0 < s := lt_of_lt_of_le ht0 hs0
+      have hz_le : ∀ u ∈ Icc s ts, z u ≤ 0 := fun u hu => by
+        have h' : 0 < -z u := hpos u hu
+        linarith
+      have hy_ge : ∀ u ∈ Icc s ts, 0 ≤ y u := by
+        intro u hu
+        by_contra hc
+        have := followers_stay_neg hbF hβF h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
+          fun v hv => hz_le v ⟨le_trans hu.1 hv.1, hv.2⟩
+        linarith
+      have hx_ge : ∀ u ∈ Icc s ts, 0 ≤ x u := by
+        intro u hu
+        by_contra hc
+        have := insiders_stay_neg hbI hβ hκ hγ h (lt_of_lt_of_le hsT hu.1) hu.2 (not_le.mp hc)
+          fun v hv => hy_ge v ⟨le_trans hu.1 hv.1, hv.2⟩
+        linarith
+      have hsmem : s ∈ Icc s ts := left_mem_Icc.mpr hsts.le
+      exact hbefore s hs0 hsts ⟨hx_ge s hsmem, hz_le s hsmem, hy_ge s hsmem⟩
+
+/-- The mirror image: a solution outside `O⁻ = {x ≤ 0, z ≥ 0, y ≤ 0}` never enters it. -/
+theorem never_enters_Ominus (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hβF : 0 < βF)
+    (hκ : 0 < κ) (hγ : 0 < γ) (h : IsSolution a bI bF β βF κ γ T0 x z y) {t0 : ℝ} (ht0 : T0 < t0)
+    (hout : ¬(x t0 ≤ 0 ∧ 0 ≤ z t0 ∧ y t0 ≤ 0)) :
+    ∀ t, t0 ≤ t → ¬(x t ≤ 0 ∧ 0 ≤ z t ∧ y t ≤ 0) := by
+  have hneg := never_enters_Oplus ha hbI hbF hβ hβF hκ hγ h.neg ht0
+    (fun hc => hout ⟨by have := hc.1; linarith, by have := hc.2.1; linarith,
+      by have := hc.2.2; linarith⟩)
+  intro t ht hc
+  exact hneg t ht ⟨by show 0 ≤ -x t; linarith [hc.1], by show -z t ≤ 0; linarith [hc.2.1],
+    by show 0 ≤ -y t; linarith [hc.2.2]⟩
+
+/-- **The six octants are never left.** A solution that is outside both `O⁺` and `O⁻` at one moment is
+outside both at every later moment. -/
+theorem six_octants_invariant (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hβF : 0 < βF)
+    (hκ : 0 < κ) (hγ : 0 < γ) (h : IsSolution a bI bF β βF κ γ T0 x z y) {t0 : ℝ} (ht0 : T0 < t0)
+    (hp : ¬(0 ≤ x t0 ∧ z t0 ≤ 0 ∧ 0 ≤ y t0)) (hm : ¬(x t0 ≤ 0 ∧ 0 ≤ z t0 ∧ y t0 ≤ 0)) :
+    ∀ t, t0 ≤ t → ¬(0 ≤ x t ∧ z t ≤ 0 ∧ 0 ≤ y t) ∧ ¬(x t ≤ 0 ∧ 0 ≤ z t ∧ y t ≤ 0) :=
+  fun t ht => ⟨never_enters_Oplus ha hbI hbF hβ hβF hκ hγ h ht0 hp t ht,
+    never_enters_Ominus ha hbI hbF hβ hβF hκ hγ h ht0 hm t ht⟩
+
+end Octants
 
 end Crowding.Conditions

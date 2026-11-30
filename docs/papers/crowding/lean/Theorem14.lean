@@ -72,13 +72,28 @@ theorem chase_theorem (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) 
 
 /-! ## The outside theorem with its conditions -/
 
-/-- What the theorem of Katz, Giordano and Margaliot asks of a three-dimensional system, written out for the
-chase equations. (It also asks that the equations be smooth, which they are, since `tanh` is; that item is
-not recorded here.) -/
+/-- What the two outside theorems ask of a three-dimensional system, written out for the chase equations:
+the theorem of Katz, Giordano and Margaliot (smoothness, the sign pattern, an invariant box, one resting point,
+a negative determinant there, instability) and that of Zhu and Smith (the same sign pattern read with `z`
+replaced by `-z`, analyticity, and that solutions end up in a bounded set). The six-octant fact is not asked
+by either theorem; the first one proves it, and it is listed because it is proved here directly. -/
 structure OutsideConditions (a bI bF β βF κ γ : ℝ) : Prop where
+  /-- The equations are smooth (twice continuously differentiable is what is asked). -/
+  smooth : ContDiff ℝ 2 (fun p : ℝ × ℝ × ℝ =>
+    (fx bI β κ γ p.1 p.2.2, fz a p.1 p.2.1, fy bF βF p.2.1 p.2.2))
+  /-- The equations are analytic (asked by the second outside theorem, of Zhu and Smith). -/
+  analytic : ∀ p : ℝ × ℝ × ℝ, AnalyticAt ℝ (fun p : ℝ × ℝ × ℝ =>
+    (fx bI β κ γ p.1 p.2.2, fz a p.1 p.2.1, fy bF βF p.2.1 p.2.2)) p
+  /-- Every solution ends up strictly inside the box (also asked by the second theorem). -/
+  dissipative : ∀ (T0 : ℝ) (x z y : ℝ → ℝ), IsSolution a bI bF β βF κ γ T0 x z y →
+    ∃ c, c < 1 ∧ ∀ᶠ t in atTop, |x t| ≤ c ∧ |z t| ≤ c ∧ |y t| ≤ c
   /-- The sign pattern of the Jacobian, at every point. -/
   sign : ∀ x z y : ℝ, -(bI * β * γ * (1 - Real.tanh (β * (κ * x - γ * y)) ^ 2)) < 0 ∧ 0 < a ∧
     0 < bF * βF * (1 - Real.tanh (βF * z) ^ 2)
+  /-- A solution outside both `O⁺` and `O⁻` at one moment is outside both ever after. -/
+  octants : ∀ (T0 : ℝ) (x z y : ℝ → ℝ), IsSolution a bI bF β βF κ γ T0 x z y → ∀ t0, T0 < t0 →
+    ¬(0 ≤ x t0 ∧ z t0 ≤ 0 ∧ 0 ≤ y t0) → ¬(x t0 ≤ 0 ∧ 0 ≤ z t0 ∧ y t0 ≤ 0) →
+    ∀ t, t0 ≤ t → ¬(0 ≤ x t ∧ z t ≤ 0 ∧ 0 ≤ y t) ∧ ¬(x t ≤ 0 ∧ 0 ≤ z t ∧ y t ≤ 0)
   /-- The box is invariant. -/
   box : ∀ (T0 : ℝ) (x z y : ℝ → ℝ), IsSolution a bI bF β βF κ γ T0 x z y → ∀ t0, T0 < t0 →
     |x t0| ≤ 1 → |z t0| ≤ 1 → |y t0| ≤ 1 → ∀ t, t0 ≤ t → |x t| ≤ 1 ∧ |z t| ≤ 1 ∧ |y t| ≤ 1
@@ -94,14 +109,19 @@ structure OutsideConditions (a bI bF β βF κ γ : ℝ) : Prop where
 (`γ > Γ(m)` for all `0 < m < 1`), `γ > γ0`, and an unstable even mix in the sense of Proposition 13 (with
 `A = bI (βκ - 1)`: either `A ≥ a bF / (a + bF)`, or `γ > γ_mix`). -/
 theorem outside_conditions (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 0 < β) (hβF : 0 < βF)
-    (hγ : 0 < γ)
+    (hκ : 0 < κ) (hγ : 0 < γ)
     (hΓ : ∀ m, 0 < m → m < 1 → κ * m - Real.artanh m / β < γ * Real.tanh (βF * m))
     (hγ0 : (β * κ - 1) / (β * βF) < γ)
     (hmix : a * bF ≤ bI * (β * κ - 1) * (a + bF) ∨
       (a + bF - bI * (β * κ - 1)) * (a * bF - bI * (β * κ - 1) * (a + bF))
         < a * (bI * β * γ) * (bF * βF) - bI * (β * κ - 1) * a * bF) :
     OutsideConditions a bI bF β βF κ γ where
+  smooth := contDiff_field a bI bF β βF κ γ
+  analytic := analyticAt_field a bI bF β βF κ γ
+  dissipative := fun _ _ _ _ h => eventually_inside_box ha hbI hbF hβ hβF hκ hγ h
   sign := fun x z y => sign_pattern ha hbI hbF hβ hβF hγ κ x z y
+  octants := fun _ _ _ _ h _ ht0 hp hm =>
+    six_octants_invariant ha hbI hbF hβ hβF hκ hγ h ht0 hp hm
   box := fun _ _ _ _ h _ ht0 hx hz hy => box_invariant ha hbI hbF h ht0 hx hz hy
   rest := fun _ _ _ h => rest_unique ha hbI hbF hβ hγ hΓ h
   det := (det_at_origin_neg ha hbI hbF hβ hβF).mpr hγ0
@@ -131,6 +151,6 @@ theorem chase_theorem_checked (ha : 0 < a) (hbI : 0 < bI) (hbF : 0 < bF) (hβ : 
         ((∃ t, p t < 0) ∧ ∃ t, 0 < p t) ∧ ((∃ t, q t < 0) ∧ ∃ t, 0 < q t) ∧
           ((∃ t, r t < 0) ∧ ∃ t, 0 < r t) :=
   chase_theorem ha hbI hbF hβ hβF hκ hγ hΓ
-    (hpublished (outside_conditions ha hbI hbF hβ hβF hγ hΓ hγ0 hmix)) h
+    (hpublished (outside_conditions ha hbI hbF hβ hβF hκ hγ hΓ hγ0 hmix)) h
 
 end Crowding

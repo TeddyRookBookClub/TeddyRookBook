@@ -11,10 +11,10 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `Stability.lean` | The stability rules for two and three equations (Routh-Hurwitz), and Propositions 2, 7 (three and four stages), 8 (first part), 9 and 13 as statements about roots | 32 |
 | `Delay.lean` | Old news (Proposition 5) at the level of the characteristic equation | 3 |
 | `Chase.lean` | On a chase both groups keep changing venue (Theorem 14 (iii)), from the equations of motion | 16 |
-| `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 37 |
+| `ChaseConditions.lean` | A beginning on the outside theorems behind the chase: their conditions checked for the chase equations, uniqueness of solutions, the six octants that solutions never leave, the paper's own step in Theorem 14 (ii), and what is taken from outside stated exactly | 50 |
 | `Theorem14.lean` | Theorem 14 (ii) and (iii) assembled from the two files above, given the one outside statement; and that statement's conditions, checked | 4 |
 
-That is 155 theorems, 143 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each of the first seven files can be checked alone.
+That is 168 theorems, 156 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that each of the first seven files can be checked alone.
 
 ## `Crowding.lean`: the algebra
 
@@ -44,7 +44,7 @@ The headcount model with smooth reputation is `R' = a (q0 - c N - R)`, `N' = b (
 The crowd obeys `N' = b (d (R - u0)⁺ - N)`, quality is `Q = q0 - c N`, and reputation `R` is any fading-memory average of `Q`.
 
 - `lag_upper`, `lag_lower`: a first-order lag follows its input. If `N' = b (u - N)` and `u` is eventually at most `M`, then `N` is eventually at most `M + ε`; and the mirror image.
-- `FadingMemory Q R`: the definition used in the paper. Eventual bounds on `Q` pass to `R`, up to any margin.
+- `FadingMemory Q R`: the paper's definition, with its two halves taken separately. An eventual upper bound on `Q` passes to `R`, up to any margin, and so does an eventual lower bound.
 - `FadingMemory.refl`, `.delay`, `.stage`, `.trans`: reputation equal to quality, news delayed by an amount that may vary within a bound, one smoothing stage `R' = a (Q - R)`, and any chain of these, are all fading-memory averages.
 - `loop_contracts`: one trip round the loop. If the crowd is eventually within `D` of the plateau, it is eventually within `G D + η`.
 - `gain_rule_dynamics`: **if `G = c d < 1`, then `N(t)` converges to `d (q0 - u0) / (1 + G)`**, for every fading-memory average and every solution.
@@ -94,11 +94,13 @@ Parts (ii) and (iv) of Theorem 14 rest on two published theorems about three-dim
 
 1. It proves, for the chase equations, the conditions those theorems ask for:
    - `hasDerivAt_tanh`, `fx_dx`, `fx_dy`, `fz_dx`, `fy_dz`, `sign_pattern`: the partial derivatives and the sign pattern of the Jacobian (strongly 2-cooperative in the order `(x, z, y)`; competitive after `z ↦ -z`);
+   - `contDiff_tanh`, `contDiff_field`, `analyticAt_tanh`, `analyticAt_field`: the equations are smooth, and analytic;
    - `rest_iff`, `settled_iff_Gamma`, `no_settled_pos`, `rest_unique`, `origin_rest`: the resting points, the formula `γ = Γ(x)` for settled states (Proposition 12), and that the even mix is the only resting point when `γ > Γ(m)` for all `0 < m < 1`;
    - `tanh_lipschitz`, `zero_of_abs_deriv_le`, `solution_unique`, `rest_isSolution`, `rest_not_reached`: two solutions that agree at one moment agree at every moment, so the resting point is not reached in finite time;
    - `IsSolution.neg`: the mirror image of a solution is a solution;
    - `box_invariant`, `eventually_inside_box`: the box `[-1, 1]³` is invariant, and every solution ends up strictly inside it;
    - `jacobian_at_origin`, `det_at_origin`, `det_at_origin_neg`: the Jacobian at the even mix, and that its determinant is negative exactly when `γ > γ0`.
+   - `belief_stays_pos`, `followers_stay_neg`, `insiders_stay_neg`, `never_enters_Oplus`, `never_enters_Ominus`, `six_octants_invariant` (with the tools `tanh_nonpos`, `tanh_nonneg`, `pos_on_left_interval`): **the six octants are never left.** Split space into eight octants by the signs of `(x, z, y)`. A solution that is outside both `O⁺ = {x ≥ 0, z ≤ 0, y ≥ 0}` and its mirror image `O⁻` at one moment is outside both ever after. This is the first step of the published theorem, proved here directly for the chase equations.
    (That the even mix is unstable, with one negative root and two in the right half-plane, is `mix_unstable_roots` in `Stability.lean`.)
 2. It proves the paper's own step in part (ii), `trapped_tends_to_rest`: a solution in the box for which insiders and the followers' belief are never strictly on the same side (`x z ≤ 0` at all times) tends to the resting point. Tools: `lag_upper`, `lag_lower`, `lag_tendsto_zero`, `lag_stays_le`, `lag_stays_ge`, `change_le_of_deriv_le`, `abs_change_le`, and `barbalat` (if a function converges and its derivative changes at a bounded rate, the derivative tends to zero).
 3. It states exactly what is taken from outside, as a definition `OutsideTheorem` (a solution in the box that at some moment has `x z > 0` approaches a cycle), and proves `chase_dichotomy`: **given that statement, every solution in the box either tends to the resting point or approaches a cycle.** `OutsideTheorem` is a definition, not a theorem. Nothing here proves it.
@@ -107,8 +109,8 @@ Parts (ii) and (iv) of Theorem 14 rest on two published theorems about three-dim
 
 - `cycle_changes_venue`: on every cycle, each of `x`, `z` and `y` takes both signs.
 - `chase_theorem`: **given `OutsideTheorem`, and `γ > Γ(m)` for all `0 < m < 1`, every solution of the chase equations, from any start, either tends to the resting point or approaches a cycle on which insiders, the followers' belief and the followers each take both signs.** The outside theorem is a hypothesis of this statement, not an axiom.
-- `OutsideConditions`: what the published theorem asks of a system, written out for the chase equations: the sign pattern at every point, the invariant box, a single resting point, a negative determinant there, and a root with positive real part. (Smoothness, which also holds, is not recorded.)
-- `outside_conditions`: **the chase equations meet every one of these conditions** under the assumptions of Theorem 14.
+- `OutsideConditions`: what the two published theorems ask of a system, written out for the chase equations. For the theorem of Katz, Giordano and Margaliot: smoothness, the sign pattern at every point, the invariant box, a single resting point, a negative determinant there, and a root with positive real part. For the theorem of Zhu and Smith, as it is quoted by Boros and Hofbauer: the same sign pattern (read with `z` replaced by `-z`), analyticity, and that every solution ends up in a bounded set. The list also includes the six-octant fact, which neither theorem asks for; the first proves it, and it is listed because it is proved here directly. One condition of the second theorem, that the pattern is irreducible, is not written as a separate item: it holds because the three entries in the sign pattern are never zero.
+- `outside_conditions`: **the chase equations meet every item on this list** under the assumptions of Theorem 14.
 - `chase_theorem_checked`: the same conclusion as `chase_theorem`, now assuming only the implication "if a system meets the conditions, then the conclusion holds". That implication is the published theorem itself.
 
 ### What a full formal proof of Theorem 14 would still need
@@ -146,4 +148,4 @@ Each of the first seven files also stands alone. From any project that depends o
 
 prints nothing when every proof in that file is accepted. `Theorem14.lean` imports `Chase.lean` and `ChaseConditions.lean`, so it needs the project.
 
-All 155 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 168 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
