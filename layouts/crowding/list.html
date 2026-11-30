@@ -1,0 +1,154 @@
+{{ define "main" }}
+{{- /* /economics/crowding/: "Crowding Out the Good", a working theory of how popular things are spoiled by their own crowds
+   (content/economics/crowding/_index.md, data/crowding/main.yaml). The four simulators, the two questions and the catalogue
+   filter are static/crowding/crowd.js; without JavaScript each simulator shows the paper's figure instead.
+   The models and every number are those of the paper (docs/papers/crowding/); scripts/crowding/check-sim.js checks them.
+   This is a working theory, not a reviewed result, and the page must say so. */ -}}
+{{ partial "inline/ml-css.html" "crowding/crowd.css" }}
+{{ partial "inline/ml-js.html" "crowding/crowd.js" }}
+{{- $D := site.Data.crowding.main -}}{{- $paper := "economics/crowding/paper/" | relURL -}}{{- $pdf := "pdfs/Crowding-Out-the-Good-paper.pdf" | relURL -}}
+{{- $fates := slice
+  (dict "id" "plateau" "name" "A plateau" "line" "The crowd grows, usually too far, then settles at a level where the thing is only a little better than the next-best choice.")
+  (dict "id" "cycle" "name" "A cycle that never ends" "line" "If the crowd spoils it strongly enough and the news is old enough, people keep arriving after it has filled and staying away after it has emptied.")
+  (dict "id" "collapse" "name" "A collapse that does not reverse" "line" "Once unwanted users pass a tipping level, the wanted ones leave, trust drains to nothing, and easing the pressure afterwards does not bring it back.")
+  (dict "id" "chase" "name" "An endless chase" "line" "The people who made it good move on, the crowd follows them, and they move again.") -}}
+<article class="cr">
+  <nav class="cr-crumbs" aria-label="Breadcrumbs"><a href="{{ "economics/" | relURL }}">Economics Ladder</a> <span aria-hidden="true">›</span> <span>Crowding Out the Good</span></nav>
+  <header class="cr-head">
+    <p class="cr-eyebrow">{{ .Params.eyebrow }}</p>
+    <h1>{{ .Title }}</h1>
+    <p class="cr-lede">The fast lane is fast until drivers notice. The airport lounge is quiet until everyone has the card. Something is good, people respond to its being good, and their response removes the thing they came for. But the endings differ: some settle, some cycle, some die, and some are simply abandoned for the next thing. This page is about why.</p>
+    <p class="cr-status"><b>What this is and is not.</b> It is a working theory, with a small model you can run yourself. Each piece has been studied before in its own field; the new part is one table that says which ending to expect. It has not been reviewed by an economist or tested against data. <a href="{{ $paper }}">The paper</a> gives the equations and proofs.</p>
+  </header>
+
+  <section class="cr-sec" id="fates">
+    <h2>Two questions, four fates</h2>
+    <p>First: does the crowd do its damage by its <b>size</b> (too many people for the space, the supply or the profit) or by its <b>make-up</b> (the wrong people, or fakes that look like the real thing)? Second: is there something that changes the story? For size, that is <b>old news</b>. For make-up, it is <b>somewhere else to go</b>.</p>
+    <div class="cr-grid">
+      <span class="cr-ax"></span><span class="cr-ax cr-top">Nothing else going on</span><span class="cr-ax cr-top">With a twist</span>
+      <span class="cr-ax">Size does the damage</span>
+      <a href="#plateau" data-fate="0"><i>Size, nothing else</i><b>Plateau</b><span>Overshoots, then settles barely better than the next-best choice.</span><small>Airport lounges</small></a>
+      <a href="#cycle" data-fate="1"><i>Size, with old news</i><b>Cycle</b><span>Old news: it surges and empties, for good.</span><small>The fast lane</small></a>
+      <span class="cr-ax">Make-up does the damage</span>
+      <a href="#collapse" data-fate="2"><i>Make-up, cheap entry</i><b>Collapse</b><span>Unwanted users get in cheaply: trust dies and stays dead.</span><small>Calls from unknown numbers</small></a>
+      <a href="#chase" data-fate="3"><i>Make-up, with an exit</i><b>Chase</b><span>Somewhere else to go: insiders flee, followers follow.</span><small>Social platforms</small></a>
+    </div>
+    <h3>Which fate? Answer two questions</h3>
+    <div class="cr-quiz" id="cr-quiz" data-fates="{{ $fates | jsonify }}"><p>Think of something that got worse as it got popular, then pick it out of the table above. (With JavaScript on, two questions here pick it for you.)</p></div>
+  </section>
+
+  <section class="cr-sec" id="plateau">
+    <p class="cr-kicker">Fate 1 · Size, nothing else</p>
+    <h2>The plateau: barely better than the alternative</h2>
+    <p>Three things chase each other. The <b>crowd</b> chases the thing's <b>reputation</b>. Reputation chases its <b>true quality</b>. And true quality falls as the crowd grows. The chase always ends at the same place: a crowd just large enough that the thing is only a little better than whatever people would do otherwise.</p>
+    <p>How little? One number decides it: the <b>gain</b>, written <i>G</i>. It measures how much a rise in reputation, through the crowd it draws, lowers quality. The thing keeps 1/(1 + <i>G</i>) of the advantage it started with. At a gain of 5, a lounge that started 0.80 better than the gate ends 0.13 better.</p>
+    <div class="cr-sim" data-sim="1"><noscript><img src="{{ "crowding/fate1.webp" | relURL }}" alt="Left: over time the crowd rises to a peak and falls back to a steady level; reputation falls slowly; true quality dips below the next-best option and recovers a little. Right: the peak crowd, as a multiple of the long-run crowd, rises toward 1 + G as people enter faster." width="785" height="313" loading="lazy"></noscript></div>
+    <p><b>What to look for.</b> If people pile in faster than word of the real quality spreads, the crowd overshoots: a boom, then a hangover. For a while, true quality can sit <i>below</i> the next-best option, and people still come, because the reputation has not caught up. Late arrivals get the worst of it.</p>
+    <details class="cr-math"><summary>The math</summary>
+      <p class="cr-eq">Q = q₀ − cN, &nbsp; R′ = a(Q − R), &nbsp; N′ = b(d·max(R − u₀, 0) − N), &nbsp; G = cd</p>
+      <p><i>N</i> is the crowd, <i>Q</i> the true quality, <i>R</i> the reputation, <i>u₀</i> the value of the next-best option. The resting point is always stable. The approach swings back and forth when (<i>a</i> − <i>b</i>)² &lt; 4<i>abG</i>. Starting from an empty, well-regarded thing, the crowd overshoots exactly when it swings or <i>b</i>(1 + 2<i>G</i>) &gt; <i>a</i>, and it can never exceed 1 + <i>G</i> times its long-run size. Proofs are in the paper, Propositions 1 to 3.</p></details>
+    <p class="cr-egs">Examples: airport lounges, national parks, “hidden gem” restaurants, published stock-market edges, late entrants to a gold rush, animals spreading over feeding grounds.</p>
+  </section>
+
+  <section class="cr-sec" id="cycle">
+    <p class="cr-kicker">Fate 2 · Size, with old news</p>
+    <h2>The cycle: surge, empty, surge</h2>
+    <p>Now suppose people cannot see how crowded the thing is today. They act on last week's traffic report, last season's reviews, or the salaries that graduates earned four years ago. They arrive after it has filled and stay away after it has emptied. If two conditions both hold, it never settles.</p>
+    <div class="cr-sim" data-sim="2"><noscript><img src="{{ "crowding/fate2.webp" | relURL }}" alt="Three charts. With a delay below the critical value the crowd's swings die out, and above it they continue. A map shows that cycles need both a gain above 1 and a long enough delay. A third shows the gain needed for cycles falling as news passes through more stages." width="798" height="290" loading="lazy"></noscript></div>
+    <p><b>What to look for.</b> Old news is not enough. If the gain is 1 or less, the crowd settles <i>however</i> old the news is: try “Weak crowding, very old news”. Above a gain of 1, there is a critical delay, and it gets shorter as the gain rises. At a gain of 2 it is 1.21 entry times; at 5 it is 0.36.</p>
+    <p>Then press <b>News is passed along</b>. Here the news is not late so much as second-hand: visits become reviews, reviews become rankings, rankings become talk. Through one such stage the crowd always settles. Through two it cycles above a gain of 8; through three, above 4; through four, above 2.89. Every extra pair of hands makes a cycle easier.</p>
+    <details class="cr-math"><summary>The math</summary>
+      <p class="cr-eq">N′(t) = b(d·max(Q(t − τ) − u₀, 0) − N(t)), &nbsp; τ<sub>c</sub> = arccos(−1/G) / (b√(G² − 1))</p>
+      <p>The resting point is stable for every delay when <i>G</i> ≤ 1, and for delays below τ<sub>c</sub> when <i>G</i> &gt; 1. With <i>n</i> equal lags in the loop it is stable exactly when <i>G</i> &lt; sec<sup><i>n</i></sup>(π/<i>n</i>). Both are classical results about feedback loops (Hayes 1950; Tyson and Othmer 1978); what may be new is using them to sort crowded goods. Paper, Propositions 4 and 5.</p></details>
+    <p class="cr-egs">Examples: the fast lane, navigation-app shortcuts, college majors and the jobs they lead to, crop and commodity cycles, predators and prey.</p>
+  </section>
+
+  <section class="cr-sec" id="collapse">
+    <p class="cr-kicker">Fate 3 · Make-up, with cheap entry for the unwanted</p>
+    <h2>The collapse: trust that does not come back</h2>
+    <p>Some things are good because of <i>who</i> uses them. A phone call from an unknown number was once probably someone you wanted to hear from. That trust is what drew the spam callers, and they cost almost nothing to add. Each one lowers the share of calls worth answering. Wanted callers give up as trust falls, which lowers the share again.</p>
+    <p>The model has a <b>tipping level</b> of pressure from unwanted users. Below it the channel works, a little degraded. Above it there is no working state at all: trust runs down to zero.</p>
+    <div class="cr-sim" data-sim="3"><noscript><img src="{{ "crowding/fate3.webp" | relURL }}" alt="Left: the levels where trust can rest at each pressure; a working branch that ends at the tipping level, a dashed tipping line beneath it, and the dead channel along the bottom. Right: pressure rises past the tipping level and trust collapses; pressure is then cut to a low level and trust does not return." width="785" height="313" loading="lazy"></noscript></div>
+    <p><b>What to look for.</b> Run “A scare that passes”, then “Past the tipping point”. In the second, pressure ends at the same low level as in the first, but the channel is dead. The same pressure supports two outcomes, and which one you get depends on history. That is why a fix that would have saved the channel early does nothing late.</p>
+    <p><b>One honest edge case.</b> In this model, any pressure above zero keeps a dead channel dead. At <i>exactly</i> zero the model sits on a knife edge: the channel revives if the last unwanted users leave before the last wanted ones, and stays dead if they are slow to go. Try “Past it, then exactly zero” with the box ticked and unticked. Real pressure is never exactly zero, so we read the collapse as permanent in practice, but the model does not prove it for that one case.</p>
+    <details class="cr-math"><summary>The math</summary>
+      <p class="cr-eq">Q = H/(H + L), &nbsp; R′ = a(Q − R), &nbsp; H′ = b<sub>H</sub>(F(R) − H), &nbsp; L′ = b<sub>L</sub>(mR − L)</p>
+      <p><i>H</i> is the wanted users, <i>L</i> the unwanted, <i>R</i> trust, <i>m</i> the pressure, and <i>F</i>(<i>R</i>) the share of wanted users who stay at trust <i>R</i>. A working channel must satisfy <i>mR</i>² = <i>F</i>(<i>R</i>)(1 − <i>R</i>), which has a solution only up to a largest pressure <i>m</i>*. With the curve used here, <i>m</i>* = 1.09, reached at a trust of 0.42. Paper, Proposition 6 and Observation 7.</p></details>
+    <p class="cr-egs">Examples: calls from unknown numbers, email and door-knocking, five-star ratings, warning colors diluted by harmless mimics.</p>
+  </section>
+
+  <section class="cr-sec" id="chase">
+    <p class="cr-kicker">Fate 4 · Make-up, with somewhere else to go</p>
+    <h2>The chase: the next new thing</h2>
+    <p>Give the wanted users an exit and the story changes again. Take two venues, A and B, and two groups. <b>Insiders</b> like being with other insiders and dislike being with followers. <b>Followers</b> go wherever they believe the insiders are, and they find out late.</p>
+    <div class="cr-sim" data-sim="4"><noscript><img src="{{ "crowding/fate4.webp" | relURL }}" alt="Left: the share of insiders in venue A flips back and forth between nearly all and nearly none, and the share of followers trails behind it. Right: the time insiders spend in a venue gets shorter as their dislike of followers grows; below a dislike of about 0.44 both groups settle in one venue." width="785" height="290" loading="lazy"></noscript></div>
+    <p><b>What to look for.</b> When the insiders' dislike is weak, everybody ends up in one venue and stays. Past a threshold (about 0.44 with these settings), no venue can hold both groups. Insiders fill a venue, followers arrive, insiders leave for the other, and it goes on for good. Read each switch as a move to the <i>next</i> new place. The stronger the dislike, the faster the turnover.</p>
+    <details class="cr-math"><summary>The math</summary>
+      <p class="cr-eq">x′ = tanh(β(κx − γy)) − x, &nbsp; z′ = a(x − z), &nbsp; y′ = b<sub>F</sub>(tanh(βz) − y)</p>
+      <p><i>x</i> and <i>y</i> run from −1 (everyone in B) to +1 (everyone in A) for insiders and followers; <i>z</i> is what followers believe about <i>x</i>; γ is the insiders' dislike of followers. This small model is our own, and its threshold was found by simulation; it is not a theorem. Earlier and richer models of the same idea are listed below. Paper, Observation 9.</p></details>
+    <p class="cr-egs">Examples: social platforms, baby names, fashion, slang, music scenes, gentrifying neighborhoods, polite words that pick up a stigma and are replaced.</p>
+  </section>
+
+  <section class="cr-sec" id="examples">
+    <h2>Forty examples</h2>
+    <p>The examples fall into five groups by what the crowd damages. Many real cases mix two; each is listed under its main one. In the model, <b>capacity</b> and <b>edge</b> work through size, <b>composition</b> and <b>signal</b> through make-up, and nature has cases of both.</p>
+    <div id="cr-cat">
+      <div class="cr-filt" role="group" aria-label="Show one group"><button type="button" data-m="all" aria-pressed="true">All</button>{{ range $D.mechanisms }}<button type="button" data-m="{{ .key }}" aria-pressed="false" title="{{ .line }}">{{ .title }}</button>{{ end }}</div>
+      <p class="cr-find"><label for="cr-find">Search</label> <input type="search" id="cr-find" placeholder="lounge, spam, names…"> <span class="cr-count" aria-live="polite"></span></p>
+      <div class="cr-wrap"><table class="cr-t">
+        <thead><tr><th scope="col">Example</th><th scope="col">What was good</th><th scope="col">What the crowd does</th><th scope="col">Group</th></tr></thead>
+        <tbody>{{ range $D.examples }}{{ $m := .m }}<tr data-m="{{ .m }}"><th scope="row">{{ .ex }}</th><td>{{ .good }}</td><td>{{ .crowd }}</td><td>{{ range $D.mechanisms }}{{ if eq .key $m }}<span class="cr-tag">{{ .title }}</span>{{ end }}{{ end }}</td></tr>{{ end }}</tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="cr-sec" id="new">
+    <h2>What may be new</h2>
+    <p>The pieces are not new, and some of the math is in textbooks. Five things may be, and each still needs a careful search for earlier work before anyone should claim it.</p>
+    <ol class="cr-list">
+      <li><b>The table itself.</b> Size or make-up, with or without a twist, decides the fate.</li>
+      <li><b>Old news alone never causes cycles.</b> The gain must be above 1 first. Things that crowding spoils only mildly settle, however stale the news.</li>
+      <li><b>Hands matter as well as age.</b> News smoothed through one stage cannot cause a cycle. Through two or more it can, and each added stage lowers the gain needed.</li>
+      <li><b>The overshoot rule and its ceiling.</b> A new thing's crowd overshoots when the system swings or <i>b</i>(1 + 2<i>G</i>) &gt; <i>a</i>. It never passes 1 + <i>G</i> times its lasting size, and quality can sit below the alternative while reputation catches up.</li>
+      <li><b>Cheap entry decides collapse.</b> A channel dies when pressure passes a level set by how tolerant its wanted users are, and it stays dead when the pressure eases.</li>
+    </ol>
+    <h3>Five predictions that could be tested</h3>
+    <div class="cr-wrap"><table class="cr-t">
+      <thead><tr><th scope="col">If the theory is right</th><th scope="col">Where to look</th></tr></thead>
+      <tbody>
+        <tr><td>Things with fresher news cycle less</td><td>Lane speeds before and after live navigation apps</td></tr>
+        <tr><td>Faster adoption gives a bigger overshoot and a bigger fall</td><td>First names, apps, restaurants, tourist arrivals</td></tr>
+        <tr><td>A small rise in the cost of unwanted entry saves a channel only before the tipping point</td><td>Caller authentication, paid messaging, verification rules</td></tr>
+        <tr><td>Platforms with no substitute decay to a plateau; those with one are abandoned</td><td>Regional or professional networks against general social apps</td></tr>
+        <tr><td>Published trading edges decay faster where entry is cheaper</td><td>How fast each edge faded, by trading cost</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Limits</h3>
+    <ul class="cr-list">
+      <li>The models have no randomness and treat the crowd as one quantity. Real crowds are noisy and connected in networks.</li>
+      <li>Owners respond. Lounges add seats and raise fees; the basic model leaves that out.</li>
+      <li>Many things get <i>better</i> with users before they get worse. That growth phase is missing.</li>
+      <li>The chase swaps between two venues. It does not yet produce a string of new ones.</li>
+      <li>People here follow rules of thumb. People who look ahead would calm some of these swings.</li>
+      <li>Nothing has been fitted to data.</li>
+    </ul>
+  </section>
+
+  <section class="cr-sec cr-read" id="others">
+    <h2>What others have shown</h2>
+    <p>Every one of the four fates already has a model somewhere. Drivers, animals and club members spread out until nobody gains by moving. Stale information is known to turn that balance into a cycle. Fashion has been modeled as a signal that wears out as it spreads, with consumption moving in waves from high status to low. Platform collapse has been modeled as a cascade. And the fading of published stock-market edges has been measured. What a search did not turn up is a single frame that says which of these to expect. The search was not complete.</p>
+    {{ range $D.reading }}<h3>{{ .title }}</h3>
+    <ul>{{ range .items }}<li>{{ if .url }}<a href="{{ .url }}" rel="noopener">{{ .text }}</a>{{ else }}{{ .text }}{{ end }}</li>{{ end }}</ul>{{ end }}
+    <p class="cr-more">Most of these were consulted as abstracts or summaries, not read in full; the paper marks which. Check a paper itself before relying on a number from it.</p>
+  </section>
+
+  <section class="cr-sec" id="paper">
+    <h2>The paper</h2>
+    <div class="cr-paperbox">
+      <p><b>Crowding Out the Good: Toward a Unified Theory of Self-Defeating Popularity</b>, by Teddy Rook. A working paper of 16 pages with the catalogue, the earlier work, the equations, the proofs and the figures.</p>
+      <p class="cr-btns"><a class="cr-btn cr-pri" href="{{ $pdf }}" download>⬇ Download the PDF</a><a class="cr-btn" href="{{ $paper }}">About the paper</a></p>
+    </div>
+    <p class="cr-more">More on this site: <a href="{{ "business/game-theory/" | relURL }}">Game Theory</a>, <a href="{{ "business/econometrics/" | relURL }}">Econometrics</a> and the <a href="{{ "economics/" | relURL }}">Economics Ladder</a>.</p>
+  </section>
+</article>
+{{ end }}

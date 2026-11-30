@@ -1,0 +1,30 @@
+{{ define "main" }}
+{{- /* /economics/crowding/paper/: the working paper "Crowding Out the Good" by Teddy Rook (content/economics/crowding/paper.md
+   holds the abstract, the contents and the PDF's size). The PDF is static/pdfs/Crowding-Out-the-Good-paper.pdf; its source is docs/papers/crowding/. */ -}}
+{{ partial "inline/ml-css.html" "crowding/crowd.css" }}
+{{- $pdf := .Params.pdf | relURL -}}{{- $hub := "economics/crowding/" | relURL -}}
+<article class="cr cr-paper">
+  <nav class="cr-crumbs" aria-label="Breadcrumbs"><a href="{{ "economics/" | relURL }}">Economics Ladder</a> <span aria-hidden="true">›</span> <a href="{{ $hub }}">Crowding Out the Good</a> <span aria-hidden="true">›</span> <span>The paper</span></nav>
+  <header class="cr-head">
+    <p class="cr-eyebrow">Crowding Out the Good · The paper</p>
+    <h1>{{ .Params.paper_title }}</h1>
+    <p class="cr-by">Teddy Rook · {{ .Params.version }}</p>
+    <p class="cr-lede">Everything on the <a href="{{ $hub }}">Crowding Out the Good</a> page, written up as a short paper: the catalogue, the earlier work, the equations, the proofs, four figures and a bibliography.</p>
+    <p class="cr-btns"><a class="cr-btn cr-pri" href="{{ $pdf }}" download>⬇ Download the paper (PDF, {{ .Params.pdf_size }})</a><a class="cr-btn" href="{{ $pdf }}" target="_blank" rel="noopener">Open it in a new tab</a><a class="cr-btn" href="{{ $hub }}">Try the simulators</a></p>
+    <p class="cr-status"><b>What this is and is not.</b> It is a working paper: a first sketch of a theory. It has not been peer reviewed, and nothing in it is fitted to data. The paper says which of its results are textbook mathematics and which may be new.</p>
+  </header>
+  <section class="cr-sec">
+    <h2>Abstract</h2>
+    {{ range .Params.abstract }}<p>{{ . | markdownify }}</p>{{ end }}
+  </section>
+  <section class="cr-sec">
+    <h2>Contents</h2>
+    <ol class="cr-toc">{{ range .Params.contents }}<li><b>{{ .num }}. {{ .title }}.</b> {{ .text }}</li>{{ end }}</ol>
+  </section>
+  <section class="cr-sec">
+    <h2>How to cite it</h2>
+    <p class="cr-cite">Teddy Rook ({{ .Params.year }}). <i>{{ .Params.paper_title }}</i>. Working paper. Teddy Rook Book. {{ .Permalink }}</p>
+    <p class="cr-more">The PDF itself is at {{ .Params.pdf | absURL }}. The full source (the text and the Python scripts that compute every number and draw every figure) is kept with the site's source, so the paper can be rebuilt and checked.</p>
+  </section>
+</article>
+{{ end }}

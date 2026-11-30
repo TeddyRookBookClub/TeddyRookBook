@@ -1,0 +1,356 @@
+% Crowding Out the Good: Toward a Unified Theory of Self-Defeating Popularity
+% Teddy Rook, 2026.  Build: latexmk -xelatex main.tex   (figures: python3 ../compute/figures.py)
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{enumitem}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+\usepackage{titlesec}
+\definecolor{racing}{HTML}{004225}
+\hypersetup{colorlinks=true,linkcolor=racing,citecolor=racing,urlcolor=racing,
+  pdftitle={Crowding Out the Good: Toward a Unified Theory of Self-Defeating Popularity},pdfauthor={Teddy Rook}}
+\titleformat{\section}{\Large\bfseries\color{racing}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{definition}
+\newtheorem{observation}[proposition]{Observation}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\crefname{observation}{Observation}{Observations}
+\newcommand{\nr}{$^{\dagger}$}
+\setlength{\parskip}{0.35em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.15}
+\title{\color{racing}\textbf{Crowding Out the Good}\\[0.3em]\Large Toward a Unified Theory of Self-Defeating Popularity}
+\author{Teddy Rook}
+\date{Working paper, 2026-11-29}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent Good things attract crowds, and crowds spoil them. Lounges fill, fast lanes slow, unknown callers become suspect, and each new social platform is abandoned by the people who made it attractive. Each of these has a formal model in its own field: congestion games, cobweb cycles, the market for lemons, fashion cycles. This paper proposes a classification that says which fate a good thing meets. Two questions decide it. Does the crowd do its damage through its \emph{size} or through its \emph{make-up}? And is there a modifier: stale information in the first case, a substitute venue in the second? The four answers give four fates: a plateau barely better than the alternative, a permanent cycle, an irreversible collapse, and an endless chase. We set out a small model for each, prove the thresholds that separate them, and check every number by simulation. Five results may be new and are listed with the checks they still need. Among them: old news alone never causes cycles, because the feedback gain must first exceed one; and news that passes through more hands destabilizes at a lower gain. The model is a first sketch. It is deterministic, it is not fitted to data, and it has not been peer reviewed.
+\end{abstract}
+
+\section{Introduction}
+The fast lane is fast until drivers notice. An airport lounge is quiet until the cards that admit people to it are common. A phone call from an unknown number was once probably someone you wanted to hear from. A social platform is attractive to the young until their parents and employers arrive. In each case something was good, people responded to its being good, and their response removed the thing they came for.
+
+These cases are usually studied apart. Road traffic belongs to transport science, lounges to club theory, spam to the economics of attention, and platforms to network science. The mechanisms differ, and so do the endings. A lounge does not die; it settles at a level of crowding that makes it only a little better than the gate. A fast lane does not settle; it surges and empties. The unknown call does not recover at all. And the social platform is not so much destroyed as abandoned for the next one.
+
+The claim of this paper is that two questions predict which ending occurs (\cref{tab:fates}).
+
+\begin{table}[H]
+\centering
+\caption{The four fates. Rows: how the crowd does its damage. Columns: whether a modifier is present.}\label{tab:fates}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & No modifier & With modifier\\
+\midrule
+\textbf{Size does the damage} & \textbf{Plateau.} Overshoot, then a level barely better than the alternative (airport lounges). & \emph{Stale information:} \textbf{permanent cycles} (the fast lane).\\[0.3em]
+\textbf{Make-up does the damage} & \emph{Cheap entry for unwanted users:} \textbf{collapse} that does not reverse (unknown callers). & \emph{A substitute venue:} \textbf{an endless chase} (social platforms).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{What is and is not claimed.} The pieces are not new. \Cref{sec:lit} shows that each cell has a close formal model already. What a literature search did not find is the table itself: one framework that states, in a few measurable quantities, which fate applies. The model in \cref{sec:model} is deliberately small, and several of its thresholds are textbook results applied to a new question. \Cref{sec:new} lists the five results that may be original, each of which needs a targeted search for prior work before it is claimed.
+
+\section{A catalogue of examples}\label{sec:catalogue}
+The examples sort into five mechanisms, which differ in what the crowd damages. Many real cases mix two or more; each is listed under its dominant one. In the model these five reduce to two channels: \emph{headcount} (capacity, edge, and habitat choice in nature) and \emph{composition} (identity, signal, and mimicry in nature).
+
+\newcommand{\cathead}{\toprule Example & What was good & What the crowd does\\\midrule}
+\newenvironment{cat}{\small\tabularx{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}X@{}}\cathead}{\bottomrule\endtabularx}
+
+\paragraph{Capacity: headcount degrades it.}\mbox{}\\[0.2em]
+\begin{cat}
+Highway fast lane & Higher speed & Fills until it is no faster, sometimes slower\\
+Airport lounges & Quiet, seats, food & No seats; waiting lists at the door\\
+Navigation-app shortcuts & Empty side streets & Everyone is routed down the same street\\
+``Hidden gem'' beaches, trails, restaurants & Uncrowded, authentic & Queues, price rises, locals leave\\
+National parks, Everest, Venice & Solitude or grandeur & Permits, timed entry, overtourism\\
+Priority lines, fast passes, carpool lanes & Skipping the line & The priority line becomes the line\\
+Gyms in January, ``off-peak'' travel days & Space, low prices & The off-peak becomes a peak\\
+Popular surf breaks, powder days & Open water or snow & Crowding; locals keep others out\\
+\end{cat}
+
+\paragraph{Composition: who joins degrades it.}\mbox{}\\[0.2em]
+\begin{cat}
+Social platforms & Peers of your own age and scene & Parents, employers and brands arrive; the young leave\\
+Baby names & Distinctive but not strange & A name that rises fast becomes dated fast\\
+Fashion, slang, music scenes & Marks you as in the know & Mass adoption strips the meaning; insiders move on\\
+Gentrifying neighborhoods & Cheap, creative, diverse & The people who made it attractive are priced out\\
+Online communities (Usenet's ``Eternal September'') & Good discussion, shared norms & Newcomers outnumber those who can teach the norms\\
+Luxury brands and logos & Signals exclusivity & Wide adoption or counterfeits cheapen it\\
+Festivals and members' clubs & A particular kind of attendee & Becomes a place to be seen; founders stop coming\\
+Dating apps & Balanced, serious user base & Ratios skew; serious users exit first\\
+\end{cat}
+
+\paragraph{Signal: imitation and abuse degrade its meaning.}\mbox{}\\[0.2em]
+\begin{cat}
+Calls from unknown numbers & Probably someone you want to hear from & Spam makes every unknown call suspect\\
+Email, direct mail, door-knocking & A channel that got attention & Cheap to send, so it floods; receivers filter everything\\
+Degrees, job titles & Marked rare ability & Credential inflation; the bar moves to the next degree\\
+Five-star ratings, grades, reference letters & Told good from bad & Everything is five stars or an A\\
+``Organic'', ``artisan'', ``verified'' & Marked a real difference & Adopted by everyone, or sold\\
+Performance metrics (Goodhart's law) & Tracked real performance & Once targeted, gamed until it tracks nothing\\
+Euphemisms and polite terms & Neutral wording & Each acquires the stigma and is replaced\\
+Marketing channels & High response rates & Response decays as every marketer piles in\\
+\end{cat}
+
+\paragraph{Edge: returns are competed away.}\mbox{}\\[0.2em]
+\begin{cat}
+Published stock-market anomalies & Excess returns & Shrink after publication\\
+Crowded trades and popular factors & A profitable strategy & Shared positions unwind together\\
+Initial public offerings & Early access at a low price & Public buyers pay a price that already includes the hype\\
+Multi-level marketing & Early recruiters profit & The market saturates; late entrants cannot recruit\\
+``Up-and-coming'' real estate & Cheap entry, high yield & Prices rise to meet the story; yields fall\\
+College majors and careers & High starting salaries & A wave of graduates arrives years later to a glut\\
+Gold rushes of every kind & Outsized returns to first movers & Entry continues until the average return is zero or negative\\
+Television formats, film genres, food trends & A fresh format draws an audience & Copies split the audience until the format is tired\\
+Sports and game tactics & An under-used edge & Copied by all, then countered\\
+\end{cat}
+
+\paragraph{Nature: the same logic without money.}\mbox{}\\[0.2em]
+\begin{cat}
+Habitat choice and migration & A rich feeding or breeding patch & Animals spread until every patch pays the same\\
+Predator and prey & Abundant prey & Predators multiply, prey crash, predators follow\\
+Warning colors and their mimics & An honest ``I am toxic'' signal & Harmless mimics dilute it until predators stop believing\\
+Rare-type advantage & Being rare & Success makes the type common, and common types lose\\
+Antibiotics and pesticides & A treatment that works & Use selects for resistance\\
+Fisheries and grazing commons & A productive stock & Entry continues past the point of collapse\\
+Vaccination & Others' immunity protects you & Free-riding grows until outbreaks return\\
+\end{cat}
+
+\section{Related work}\label{sec:lit}
+Every one of the four fates already has a formal model somewhere, but each sits in its own field and treats one mechanism. Works marked {\nr} were consulted as abstracts or records only, and several others through automatic summaries of their text, so an exact number taken from this section should be checked against the paper before it is reused.
+
+\paragraph{Congestion and anti-coordination.} The static theory of crowding is settled. When a resource worsens with use, users spread out until nobody gains by switching \cite{wardrop,rosenthal}{\nr}. Ecologists reached the same equilibrium independently as the ideal free distribution, in which animals fill habitats until each pays the same \cite{fretwell,krivan}{\nr}. Open access without limits gives the commons problem \cite{hardin}{\nr}, and limited membership gives club goods \cite{buchanan}{\nr}. Prediction is the harder problem: any forecasting rule that everyone shares defeats itself \cite{arthur}{\nr}, which physicists formalized as the minority game \cite{challet}{\nr}.
+
+Stale information turns that equilibrium into a cycle, and this is already proved. In a two-option congestion game in which a share of agents revises each period on last period's congestion, the rest point is stable only below a threshold that depends on the agents' sensitivity; beyond it the system falls into a two-period cycle \cite{hu}. A continuous-time road model finds the same thing as a Hopf bifurcation at a critical delay, and shows that informing fewer drivers can raise capacity \cite{krall}. Laboratory commuters keep fluctuating between routes \cite{selten}{\nr}. The fast-lane case is therefore fully modeled.
+
+\paragraph{Lagged reputation and capacity.} Reputation that trails quality is modeled in operations research and physics. In a queueing model, customers arrive and leave on perceived waiting time, and the perception of potential customers lags that of current ones; depending on the delays, the customer base shows damped oscillation, persistent oscillation, or a collapse described as nearly impossible to recover from \cite{vanackere}. A model of firms and customers who discount past experience yields either stable reputations or persistent oscillations in customer numbers \cite{huberman}. The older cobweb tradition makes the same point for supply that responds late \cite{ezekiel}{\nr}; it was applied to the supply of new engineers \cite{freeman}{\nr} and extended to chaotic price paths when agents switch forecasting rules \cite{brock}{\nr}.
+
+\paragraph{Status, identity and the chase.} The composition channel is the best-developed part of the literature. Demand that falls as others adopt was named the snob effect \cite{leibenstein}{\nr}, and fashion was modeled as a signal that degrades as it spreads \cite{pesendorfer}{\nr}. The closest prior model to the chase gives each consumer a peer group, a distinction group and an aspiration group; when people gain from those above them and lose from those below, consumption moves as a traveling wave down the status spectrum \cite{cowan}. The same model applied to tourist resorts produces rise, fall and renaissance \cite{swann}. Related models have imitators chasing innovators \cite{caulkins}{\nr} and an elite that abandons a product once outsiders adopt it \cite{bakshi}{\nr}. Delay matters here too: with anti-conformists in the majority, a long enough information delay produces a Hopf bifurcation and synchronized swings \cite{touboul}. A model in which people copy preferences as well as traits reproduces the pattern that fast risers fall fast \cite{acerbi}, a pattern reported for a century of first names in France and the United States \cite{berger}{\nr}. The tourism life cycle remains a descriptive stage diagram \cite{butler}{\nr}.
+
+\paragraph{Collapse of platforms and signals.} Collapse is modeled as a cascade, mostly without a crowding cause. Users who leave when costs exceed the benefit from their remaining friends produce an unraveling that follows the network's core structure \cite{garcia}; a threshold model with a waiting time before departure fits the collapse of a Hungarian network \cite{torok}. Two groups that each prefer their own kind can tip a platform into segregation \cite{lynham}{\nr}. Signal dilution has static foundations: the market for lemons \cite{akerlof}{\nr}, costly signaling \cite{spence}{\nr}, and unsolicited messages competing for scarce attention \cite{anderson,rao}{\nr}. The biological parallel has been tested: protection for mimics and models alike depends on how common the mimics are \cite{lindstrom}{\nr}. Collapse is not inevitable: one large online community absorbed a sustained surge of newcomers through moderation and voting tools \cite{kiene}{\nr}.
+
+\paragraph{Crowded edges in finance.} The decay of an edge is measured directly. Across 97 published return predictors, returns were lower out of sample and lower again after publication, which the authors attribute partly to investors learning from the papers \cite{mclean}. Capital devoted to value and momentum strategies grew strongly from the late 1980s and lowered their returns \cite{hanson}.
+
+\paragraph{The gap.} What is missing is the classification. Each paper read in full treats one mechanism, and none states the conditions that send a good thing to a plateau instead of a cycle, a collapse or a chase. The search was not exhaustive: citations were followed forward from \cite{cowan} but not backward, and no dedicated search of preprint servers was made.
+
+\section{The model}\label{sec:model}
+Two channels, each with one modifier, reproduce the four fates. Time is continuous. Every threshold below was also checked by simulation (\cref{sec:repro}).
+
+\subsection{The headcount channel}
+Let $N(t)\ge 0$ be the crowd, $Q(t)$ the true quality of the thing, and $R(t)$ its reputation. Quality falls with the crowd; reputation chases quality at speed $a>0$; the crowd chases reputation at speed $b>0$:
+\begin{equation}\label{eq:head}
+Q = q_0 - cN,\qquad \dot R = a\,(Q-R),\qquad \dot N = b\,\bigl(d\,(R-u_0)^{+}-N\bigr).
+\end{equation}
+Here $q_0$ is the quality of the thing when empty, $u_0<q_0$ is the value of the next-best option, $c>0$ is how much each user degrades quality, $d>0$ is how strongly demand responds to reputation, and $x^{+}=\max(x,0)$. The product
+\[ G = c\,d \]
+is the \emph{feedback gain}: the amount by which one unit of reputation, through the crowd it draws, lowers quality. A fresh start means $N(0)=0$ and $R(0)=q_0$: nobody has come yet, and the thing is believed to be as good as it is.
+
+\begin{proposition}[Plateau]\label{prop:plateau}
+System \eqref{eq:head} has exactly one resting point, with
+\[ Q^{*}=R^{*}=u_0+\frac{q_0-u_0}{1+G},\qquad N^{*}=\frac{d\,(q_0-u_0)}{1+G}, \]
+and it is locally stable for all $a,b,G>0$.
+\end{proposition}
+\begin{proof}
+At rest $R=Q$ and $N=d(Q-u_0)^{+}$. If $Q\le u_0$ then $N=0$ and $Q=q_0>u_0$, a contradiction; so $N=d(Q-u_0)$ and $Q=q_0-G(Q-u_0)$, which gives the formulas. Near the resting point write $r=R-R^{*}$, $n=N-N^{*}$; then $\dot r=-ar-ac\,n$ and $\dot n=bd\,r-bn$. The matrix has trace $-(a+b)<0$ and determinant $ab(1+G)>0$.
+\end{proof}
+The surplus over the alternative shrinks by the factor $1+G$. With $G=5$, a thing that started $0.80$ above its alternative ends $0.13$ above it. The more responsive the crowd, the closer the good thing is driven to the merely acceptable.
+
+\begin{proposition}[Ringing]\label{prop:ring}
+The approach to the plateau swings back and forth (the eigenvalues are complex) exactly when $(a-b)^{2}<4abG$.
+\end{proposition}
+\begin{proof}
+The eigenvalues are complex when the squared trace is less than four times the determinant: $(a+b)^{2}<4ab(1+G)$, which is the stated inequality.
+\end{proof}
+
+\begin{proposition}[Overshoot]\label{prop:over}
+From a fresh start, the crowd rises above its long-run level $N^{*}$ at some time if and only if the system rings or $b\,(1+2G)>a$. In every case $N(t)<(1+G)\,N^{*}$ for all $t$, and the peak approaches $(1+G)N^{*}$ as $b/a\to\infty$.
+\end{proposition}
+\begin{proof}
+While $R>u_0$ the system is linear, and $R$ stays above $u_0$ at least until $N$ first reaches $N^{*}$: as long as $N<N^{*}$ we have $Q>Q^{*}$, so $R$ cannot fall below $Q^{*}>u_0$. In the variables of \cref{prop:plateau} the start is $n(0)=-N^{*}$, $r(0)=q_0-Q^{*}=cN^{*}$, so $\dot n(0)=b(dcN^{*}+N^{*})=bN^{*}(1+G)$. If the eigenvalues are complex, $n$ oscillates about zero and so crosses it. If they are real, $\lambda_2\le\lambda_1<0$, then $n(t)=Ae^{\lambda_1t}+Be^{\lambda_2t}$ with $A+B=-N^{*}<0$, and $n$ becomes positive exactly when the slow mode has $A>0$. Solving, $A=N^{*}\bigl(b(1+G)+\lambda_2\bigr)/(\lambda_1-\lambda_2)$, so the condition is $\lambda_2>-b(1+G)$. With $\lambda_2=-\tfrac12\bigl(a+b+\sqrt{(a-b)^2-4abG}\bigr)$ this reads $\sqrt{(a-b)^2-4abG}<b(1+2G)-a$. It fails if the right side is not positive; if it is positive, squaring gives $b^{2}<b^{2}(1+2G)^{2}$, which always holds. For the ceiling: $Q\le q_0$ always, so $R\le q_0$ always, hence $\dot N\le b\bigl(d(q_0-u_0)-N\bigr)$ and $N(t)<d(q_0-u_0)=(1+G)N^{*}$. When $b\gg a$ the crowd reaches $d(R-u_0)$ while $R$ is still near $q_0$.
+\end{proof}
+So a single boom and hangover needs only that entry is not much slower than belief; repeated swings need the stronger condition of \cref{prop:ring}. During the overshoot, true quality can sit \emph{below} the alternative while reputation catches up: with $a=0.5$, $b=1$, $G=2$, $q_0=1$, $u_0=0.2$, the crowd peaks at $0.92$ against a long-run $0.53$, and quality briefly falls to $0.08$ (\cref{fig:fate1}). At $G=2$ and $b/a=10$ the peak is $2.3$ times the long-run crowd.
+
+\subsection{Stale information turns the plateau into a cycle}
+Replace smooth reputation with news that arrives $\tau$ time units late: the crowd responds to what quality was, not to what it is,
+\begin{equation}\label{eq:delay}
+\dot N = b\,\bigl(d\,(Q(t-\tau)-u_0)^{+}-N\bigr),\qquad Q=q_0-cN .
+\end{equation}
+\begin{proposition}[The gain threshold and the critical delay]\label{prop:delay}
+The resting point of \eqref{eq:delay} is the plateau of \cref{prop:plateau}. If $G\le 1$ it is stable for every delay $\tau\ge 0$. If $G>1$ it is stable for $\tau<\tau_c$ and unstable for $\tau>\tau_c$, where
+\[ \tau_c=\frac{\arccos(-1/G)}{b\sqrt{G^{2}-1}} . \]
+\end{proposition}
+\begin{proof}
+Near the resting point $\dot n(t)=-b\,n(t)-bG\,n(t-\tau)$, with characteristic equation $\lambda=-b-bG\,e^{-\lambda\tau}$. At $\tau=0$ the root is $-b(1+G)<0$. Roots can reach the right half-plane only by crossing the imaginary axis; putting $\lambda=i\omega$, $\omega>0$, and separating real and imaginary parts gives $\cos\omega\tau=-1/G$ and $\omega=bG\sin\omega\tau$. The first has no solution if $G<1$. If $G>1$, then $\omega=b\sqrt{G^{2}-1}$ and the smallest delay is $\tau_c$ as stated; at each crossing the roots move to the right. This is the classical stability result for a linear equation with one delay \cite{hayes}. The case $G=1$ gives $\omega=0$, which is not a root.
+\end{proof}
+Beyond $\tau_c$ the swings grow until the floor $N\ge 0$ and the cut-off $(\,\cdot\,)^{+}$ bound them, and a permanent cycle results (\cref{fig:fate2}). At $G=2$ the critical delay is $1.21$ entry times; at $G=5$ it is $0.36$. \emph{When $G\le 1$, no delay of any length produces a cycle.} Staleness is a necessary ingredient of cycles, not a sufficient one.
+
+The number of hands the news passes through matters as much as its age. Suppose reputation reaches the crowd through $m$ smoothing stages in a row (experience, word of mouth, rankings), each a first-order lag at rate $b$, the same as entry. The loop then has $n=m+1$ equal lags.
+\begin{proposition}[Hands as well as age]\label{prop:secant}
+With $n$ equal first-order lags in the loop, the plateau is stable if and only if
+\[ G<\sec^{n}(\pi/n) . \]
+Hence one stage ($n=2$) never cycles, two stages ($n=3$) cycle above $G=8$, three ($n=4$) above $G=4$, four above $G=2.89$, and the bound falls to $1$ as $n\to\infty$.
+\end{proposition}
+\begin{proof}
+The characteristic equation is $(1+\lambda/b)^{n}=-G$, with roots $\lambda_k=b\bigl(-1+G^{1/n}e^{i\pi(2k+1)/n}\bigr)$. The largest real part is $b\bigl(-1+G^{1/n}\cos(\pi/n)\bigr)$, which is negative exactly when $G<\sec^{n}(\pi/n)$. This is the secant condition for cyclic feedback loops \cite{tyson,thron}.
+\end{proof}
+A chain of many quick stages behaves like a pure delay, which is why the bound tends to the threshold $G=1$ of \cref{prop:delay}. Rankings built on reviews built on visits are more destabilizing than any one of them.
+
+\subsection{The composition channel}
+Now quality depends on who is present. Wanted users $H$ stay only while trust $R$ is high enough; unwanted users $L$ are drawn by trust and are cheap to add:
+\begin{equation}\label{eq:comp}
+Q=\frac{H}{H+L},\qquad \dot R=a\,(Q-R),\qquad \dot H=b_H\,\bigl(F(R)-H\bigr),\qquad \dot L=b_L\,(mR-L).
+\end{equation}
+$F(R)\in[0,1]$ is the share of wanted users who stay at trust $R$, increasing in $R$, and $m\ge 0$ is the \emph{pressure}: how many unwanted users each unit of trust attracts. In the examples $F(R)=R^{k}/(R^{k}+h^{k})$ with $k=4$ and $h=0.5$: most wanted users stay while trust is above one half and leave quickly below it.
+\begin{proposition}[Working channels and the tipping point]\label{prop:comp}
+A resting point of \eqref{eq:comp} with $R>0$ satisfies
+\[ m\,R^{2}=F(R)\,(1-R), \]
+and one exists if and only if $m\le m^{*}=\max_{0<R<1}F(R)(1-R)/R^{2}$.
+\end{proposition}
+\begin{proof}
+At rest $H=F(R)$, $L=mR$ and $R=Q=F/(F+mR)$, which rearranges to the equation. The right side divided by $R^{2}$ is a continuous function of $R$ that vanishes at $R=1$ and, when $F(R)=O(R^{k})$ with $k>2$, also as $R\to 0$; so it has a maximum $m^{*}$, and a solution exists exactly for $m\le m^{*}$.
+\end{proof}
+For the example $F$, $m^{*}=1.09$ and trust at the tipping point is $0.42$. Below $m^{*}$ there are two positive solutions: the upper is the working channel, and the lower is a tipping line (\cref{fig:fate3}). At $0.8\,m^{*}$, for instance, they are $R=0.55$ and $R=0.29$.
+
+\begin{observation}[The dead channel]\label{obs:dead}
+For every $m>0$ the state $R=0$ (nobody trusts the channel, the wanted users have gone) attracts nearby states. Near it $H\approx F(R)$ is of order $R^{k}$ while $L\approx mR$, so $Q\approx F(R)/(mR)$ is far smaller than $R$ and trust keeps falling. Above $m^{*}$ it is the only resting state. Once there, lowering the pressure to any positive level does not bring the channel back: in simulation, pressure raised to $1.6\,m^{*}$ and then cut to $0.05\,m^{*}$ leaves trust at zero, although the same low pressure without the episode supports trust above $0.9$.
+\end{observation}
+\begin{remark}
+The statement needs $m>0$. With unwanted entry cut to exactly zero the model is degenerate at $R=0$, where $Q$ is the ratio of two vanishing numbers: the channel revives if the last unwanted users leave faster than the last wanted ones, and stays dead otherwise. In the simulations of \cref{sec:repro}, zero pressure revives trust when $b_L=b_H$ and does not when $b_L=0.2\,b_H$. Since real pressure is never exactly zero, we read the collapse as irreversible in practice, but the model does not prove it for the limiting case.
+\end{remark}
+
+\subsection{A substitute venue turns collapse into a chase}
+Give the wanted users somewhere else to go. There are two venues, A and B. Let $x\in[-1,1]$ say where the insiders are ($+1$: all in A; $-1$: all in B), $y\in[-1,1]$ the same for the followers, and $z$ the followers' belief about $x$, which lags the truth:
+\begin{equation}\label{eq:chase}
+\dot x=b_I\bigl(\tanh\beta(\kappa x-\gamma y)-x\bigr),\qquad \dot z=a\,(x-z),\qquad \dot y=b_F\bigl(\tanh(\beta_F z)-y\bigr).
+\end{equation}
+Insiders are drawn to their own kind with strength $\kappa$ and repelled by followers with strength $\gamma$; followers go where they believe insiders are, and move more slowly ($b_F<b_I$).
+\begin{observation}[The chase]\label{obs:chase}
+If aversion is weak, both groups settle in one venue. If it is strong, no venue can hold both: insiders fill a venue, followers arrive, insiders flee to the other, and the pattern repeats without end. With $\kappa=1$, $\beta=\beta_F=3$, $a=b_F=0.3$, $b_I=1$, the chase begins at $\gamma\approx 0.44$. At $\gamma=1$ insiders stay in a venue for $9.1$ time units, and $86\%$ of followers are in that venue at the moment the insiders leave it.
+\end{observation}
+The reason is simple. Where followers have fully arrived, an insider weighs $\kappa$ against $\gamma$; a settled state needs a solution of $x=\tanh\beta(\kappa x-\gamma\tanh\beta_F x)$ with $x>0$, and for $\gamma$ large enough there is none. The threshold is below $\gamma=\kappa$ because insiders are never perfectly concentrated. This is a statement about one small model, found by simulation; it is not a theorem. Read each switch of venue as a move to the next new thing (\cref{fig:fate4}).
+
+\subsection{The four fates}
+\begin{table}[H]
+\centering\small
+\caption{Channel, modifier, fate and condition.}\label{tab:cond}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Channel & Modifier & Fate & Condition & Examples\\
+\midrule
+Headcount & None & Overshoot, then a plateau near the next-best option & Always; overshoot grows with $b/a$ and $G$ & Lounges, parks, published anomalies, late entrants to a scheme, habitat choice\\
+Headcount & Stale information & Permanent cycle & $G>1$ and delay above $\tau_c$ & Fast lane, navigation shortcuts, college majors, commodity cycles, predator and prey\\
+Composition & Cheap entry for unwanted users & Collapse that does not reverse & Pressure above $m^{*}$ & Unknown calls, email, ratings, warning colors and mimics\\
+Composition & A substitute venue & Chase & Strong aversion, lagging followers & Social platforms, baby names, fashion, slang, neighborhoods, euphemisms\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Simulations}\label{sec:sim}
+Each figure integrates the equations above with illustrative parameters; none is fitted to data. Time is measured in units of how long entry takes ($b=1$).
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/fate1.pdf}
+\caption{Fate 1: boom, hangover, plateau. (a) $a=0.5$, $b=1$, $G=2$, $q_0=1$, $u_0=0.2$. The crowd peaks while reputation is still high; true quality briefly falls below the next-best option. (b) The peak crowd, as a multiple of the long-run crowd, rises toward $1+G$ (dashed) as entry outpaces belief.}\label{fig:fate1}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/fate2.pdf}
+\caption{Fate 2: permanent cycles. (a) $G=2$ with the delay 20\% below and 20\% above $\tau_c$: below, the swings die out; above, they continue. (b) The boundary of \cref{prop:delay}: cycles need both strong feedback and stale news. (c) The gain needed for a cycle when news passes through a chain of smoothing stages (\cref{prop:secant}).}\label{fig:fate2}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/fate3.pdf}
+\caption{Fate 3: collapse. (a) Resting points of the composition model. The working channel exists only up to $m^{*}$; below the dashed line trust drains to zero. (b) Pressure rises to $1.6\,m^{*}$ and is then cut to $0.2\,m^{*}$. Trust collapses as the pressure passes about $1.1\,m^{*}$ and does not return.}\label{fig:fate3}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/fate4.pdf}
+\caption{Fate 4: the chase. (a) Shares of insiders and followers in venue A at $\gamma=1$. (b) The time insiders spend in a venue against their aversion to followers; below $\gamma\approx0.44$ both groups settle in one venue.}\label{fig:fate4}\end{figure}
+
+\section{What may be new, and how to test it}\label{sec:new}
+The candidate contribution is the classification, not any single mechanism. Five claims may be new. Each needs a targeted search for prior work before it is asserted, and the delay threshold and the secant condition are textbook mathematics; only their use as a classifier may be original.
+\begin{enumerate}
+\item \textbf{Two channels, two modifiers.} Whether the crowd damages through headcount or composition, and whether information is stale or a substitute exists, determines the fate (\cref{tab:cond}).
+\item \textbf{The gain threshold.} Staleness alone never causes cycles. The feedback gain must exceed one first, so weakly congestible goods settle however old the news is (\cref{prop:delay}).
+\item \textbf{Hands as well as age.} Reputation smoothed through one stage cannot cycle; through two or more it can, at a gain that falls with each added stage (\cref{prop:secant}).
+\item \textbf{The overshoot rule and its ceiling.} A fresh good's crowd overshoots when the system rings or $b(1+2G)>a$, never exceeds $1+G$ times its sustainable level, and quality can sit below the alternative while reputation catches up (\cref{prop:over}).
+\item \textbf{Cheap entry decides collapse.} A channel dies when pressure passes a threshold $m^{*}$ set by how tolerant the wanted users are, and it stays dead when the pressure eases (\cref{prop:comp,obs:dead}).
+\end{enumerate}
+
+\paragraph{Testable predictions.}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule Prediction & Where to test it\\\midrule
+Goods whose news is fresher cycle less & Lane speeds before and after live navigation apps\\
+Faster adoption gives a larger overshoot and a larger fall & First names, apps, restaurants, tourist arrivals\\
+A small rise in the cost of unwanted entry rescues a channel only before the tipping point & Caller authentication, paid messaging, verification rules\\
+Platforms with no substitute decay to a plateau; those with one are abandoned & Regional or professional networks against general social apps\\
+Published trading edges decay faster where entry is cheaper & Predictor decay by trading cost, extending \cite{mclean}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Limits.}
+\begin{itemize}
+\item The models are deterministic and use aggregate quantities; real crowds are noisy and networked.
+\item Operators respond. Lounges add capacity and raise fees, which the base model omits and \cite{vanackere} include.
+\item Many goods first improve with users before they worsen. A hump-shaped quality curve would add a growth phase.
+\item The chase alternates between two venues and does not yet generate a sequence of new ones.
+\item Agents here follow rules of thumb. Forward-looking agents would dampen some of these dynamics.
+\item The collapse is irreversible for any remaining pressure, but the model is degenerate when pressure is exactly zero (the remark after \cref{obs:dead}).
+\item Nothing here has been fitted to data or reviewed by an economist.
+\end{itemize}
+
+\paragraph{Next steps.} Search for prior work on the five claims, beginning with the multi-stage reputation result. Add a hump-shaped quality curve and an operator who adjusts capacity or price. Extend the chase to an open-ended sequence of venues with fading stigma. Fit one fate to data: first names for the chase, or lane speeds for the cycle.
+
+\appendix
+\section{Reproducing the numbers}\label{sec:repro}
+The scripts are in the folder \texttt{docs/papers/crowding/compute} of the site's source. \texttt{crowd.py} defines the four models and checks the numbers quoted in this paper: the plateau, the peak of \cref{fig:fate1}, the overshoot ratio at $b/a=10$, the overshoot rule of \cref{prop:over} on 150 random parameter sets, the critical delays, the absence of cycles at $G=0.8$ with a delay of fifty entry times, the secant bounds and simulations on both sides of them, $m^{*}$ and the tipping trust, the ramp of \cref{fig:fate3} with three variations of the final pressure, and the chase threshold. \texttt{figures.py} draws the figures from the same functions. Integration is by the fourth-order Runge--Kutta method for \eqref{eq:head} and by Euler's method with a small step for the others.
+
+\begin{thebibliography}{99}\small
+\bibitem{wardrop} J. G. Wardrop, ``Some theoretical aspects of road traffic research'', \emph{Proceedings of the Institution of Civil Engineers} (1952). \href{https://doi.org/10.1680/ipeds.1952.11259}{doi:10.1680/ipeds.1952.11259}
+\bibitem{rosenthal} R. W. Rosenthal, ``A class of games possessing pure-strategy Nash equilibria'', \emph{International Journal of Game Theory} (1973). \href{https://doi.org/10.1007/BF01737559}{doi:10.1007/BF01737559}
+\bibitem{fretwell} S. D. Fretwell and H. L. Lucas, ``On territorial behavior and other factors influencing habitat distribution in birds: I. Theoretical development'', \emph{Acta Biotheoretica} (1969). \href{https://doi.org/10.1007/BF01601953}{doi:10.1007/BF01601953}
+\bibitem{krivan} V. Křivan, R. Cressman and C. Schneider, ``The ideal free distribution: a review and synthesis of the game-theoretic perspective'', \emph{Theoretical Population Biology} (2008). \href{https://doi.org/10.1016/j.tpb.2007.12.009}{doi:10.1016/j.tpb.2007.12.009}
+\bibitem{hardin} G. Hardin, ``The tragedy of the commons'', \emph{Science} (1968). \href{https://doi.org/10.1126/science.162.3859.1243}{doi:10.1126/science.162.3859.1243}
+\bibitem{buchanan} J. M. Buchanan, ``An economic theory of clubs'', \emph{Economica} (1965). \href{https://doi.org/10.2307/2552442}{doi:10.2307/2552442}
+\bibitem{arthur} W. B. Arthur, ``Inductive reasoning and bounded rationality'', \emph{American Economic Review} (1994).
+\bibitem{challet} D. Challet and Y.-C. Zhang, ``Emergence of cooperation and organization in an evolutionary game'', \emph{Physica A} (1997). \href{https://doi.org/10.1016/S0378-4371(97)00419-6}{doi:10.1016/S0378-4371(97)00419-6}
+\bibitem{hu} Hu, ``Information lags induce cycles in congestion games'', working paper (2009), seminar paper, University of Copenhagen. Not indexed; cited from the seminar copy.
+\bibitem{krall} V. Krall, M. F. Burg, F. Pagenkopf, H. Wolf, M. Timme and others, ``Obscuring digital route-choice information prevents delay-induced congestion'', \emph{Chaos} (2021). \href{https://doi.org/10.1063/5.0056234}{doi:10.1063/5.0056234}
+\bibitem{selten} R. Selten, T. Chmura, T. Pitz, S. Kube and M. Schreckenberg, ``Commuters route choice behaviour'', \emph{Games and Economic Behavior} (2007). \href{https://doi.org/10.1016/j.geb.2006.03.012}{doi:10.1016/j.geb.2006.03.012}
+\bibitem{vanackere} A. van Ackere, C. Haxholdt and E. R. Larsen, ``Dynamic capacity adjustments with reactive customers'', \emph{Omega} (2013). \href{https://doi.org/10.1016/j.omega.2012.09.007}{doi:10.1016/j.omega.2012.09.007}
+\bibitem{huberman} B. A. Huberman and F. Wu, ``The dynamics of reputations'', \emph{Journal of Statistical Mechanics} (2004). \href{https://doi.org/10.1088/1742-5468/2004/04/P04006}{doi:10.1088/1742-5468/2004/04/P04006}
+\bibitem{ezekiel} M. Ezekiel, ``The cobweb theorem'', \emph{Quarterly Journal of Economics} (1938). \href{https://doi.org/10.2307/1881734}{doi:10.2307/1881734}
+\bibitem{freeman} R. B. Freeman, ``A cobweb model of the supply and starting salary of new engineers'', \emph{Industrial and Labor Relations Review} (1976). \href{https://doi.org/10.1177/001979397602900204}{doi:10.1177/001979397602900204}
+\bibitem{brock} W. A. Brock and C. H. Hommes, ``A rational route to randomness'', \emph{Econometrica} (1997). \href{https://doi.org/10.2307/2171879}{doi:10.2307/2171879}
+\bibitem{leibenstein} H. Leibenstein, ``Bandwagon, snob, and Veblen effects in the theory of consumers' demand'', \emph{Quarterly Journal of Economics} (1950). \href{https://doi.org/10.2307/1882692}{doi:10.2307/1882692}
+\bibitem{pesendorfer} W. Pesendorfer, ``Design innovation and fashion cycles'', \emph{American Economic Review} (1995).
+\bibitem{cowan} R. Cowan, W. Cowan and G. M. P. Swann, ``Waves in consumption with interdependence among consumers'', \emph{Canadian Journal of Economics} (2004). \href{https://doi.org/10.1111/j.0008-4085.2004.008_1.x}{doi:10.1111/j.0008-4085.2004.008\_1.x}
+\bibitem{swann} G. M. P. Swann, ``The rise, fall and renaissance of the resort: a simple economic model'', \emph{Tourism Economics} (2010). \href{https://doi.org/10.5367/000000010790872051}{doi:10.5367/000000010790872051}
+\bibitem{caulkins} J. P. Caulkins, R. F. Hartl, P. M. Kort and G. Feichtinger, ``Explaining fashion cycles: imitators chasing innovators in product space'', \emph{Journal of Economic Dynamics and Control} (2007). \href{https://doi.org/10.1016/j.jedc.2006.05.008}{doi:10.1016/j.jedc.2006.05.008}
+\bibitem{bakshi} N. Bakshi, K. Hosanagar and C. Van den Bulte, ``Chase and flight: new product diffusion with social attraction and repulsion'', working paper (2013). Not indexed; cited from a record of the working paper.
+\bibitem{touboul} J. Touboul, ``The hipster effect: when anti-conformists all look the same'', \emph{Discrete and Continuous Dynamical Systems B} (2019). \href{https://doi.org/10.3934/dcdsb.2019124}{doi:10.3934/dcdsb.2019124}
+\bibitem{acerbi} A. Acerbi, S. Ghirlanda and M. Enquist, ``The logic of fashion cycles'', \emph{PLoS ONE} (2012). \href{https://doi.org/10.1371/journal.pone.0032541}{doi:10.1371/journal.pone.0032541}
+\bibitem{berger} J. Berger and G. Le Mens, ``How adoption speed affects the abandonment of cultural tastes'', \emph{Proceedings of the National Academy of Sciences} (2009). \href{https://doi.org/10.1073/pnas.0812647106}{doi:10.1073/pnas.0812647106}
+\bibitem{butler} R. W. Butler, ``The concept of a tourist area cycle of evolution: implications for management of resources'', \emph{Canadian Geographer} (1980). \href{https://doi.org/10.1111/j.1541-0064.1980.tb00970.x}{doi:10.1111/j.1541-0064.1980.tb00970.x}
+\bibitem{garcia} D. Garcia, P. Mavrodiev and F. Schweitzer, ``Social resilience in online communities: the autopsy of Friendster'', \emph{Proceedings of the First ACM Conference on Online Social Networks} (2013). \href{https://doi.org/10.1145/2512938.2512946}{doi:10.1145/2512938.2512946}
+\bibitem{torok} J. Török and J. Kertész, ``Cascading collapse of online social networks'', \emph{Scientific Reports} (2017). \href{https://doi.org/10.1038/s41598-017-17135-1}{doi:10.1038/s41598-017-17135-1}
+\bibitem{lynham} J. Lynham and P. R. Neary, ``Online segregation'', working paper (2021). Not indexed; cited from a record of the working paper.
+\bibitem{akerlof} G. A. Akerlof, ``The market for `lemons': quality uncertainty and the market mechanism'', \emph{Quarterly Journal of Economics} (1970). \href{https://doi.org/10.2307/1879431}{doi:10.2307/1879431}
+\bibitem{spence} M. Spence, ``Job market signaling'', \emph{Quarterly Journal of Economics} (1973). \href{https://doi.org/10.2307/1882010}{doi:10.2307/1882010}
+\bibitem{anderson} S. P. Anderson and A. de Palma, ``Information congestion'', \emph{RAND Journal of Economics} (2009). \href{https://doi.org/10.1111/j.1756-2171.2009.00085.x}{doi:10.1111/j.1756-2171.2009.00085.x}
+\bibitem{rao} J. M. Rao and D. H. Reiley, ``The economics of spam'', \emph{Journal of Economic Perspectives} (2012). \href{https://doi.org/10.1257/jep.26.3.87}{doi:10.1257/jep.26.3.87}
+\bibitem{lindstrom} L. Lindström, R. V. Alatalo and J. Mappes, ``Imperfect Batesian mimicry: the effects of the frequency and the distastefulness of the model'', \emph{Proceedings of the Royal Society B} (1997). \href{https://doi.org/10.1098/rspb.1997.0022}{doi:10.1098/rspb.1997.0022}
+\bibitem{kiene} C. Kiene, A. Monroy-Hernández and B. M. Hill, ``Surviving an `Eternal September': how an online community managed a surge of newcomers'', \emph{Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems} (2016). \href{https://doi.org/10.1145/2858036.2858356}{doi:10.1145/2858036.2858356}
+\bibitem{mclean} R. D. McLean and J. Pontiff, ``Does academic research destroy stock return predictability?'', \emph{Journal of Finance} (2016). \href{https://doi.org/10.1111/jofi.12365}{doi:10.1111/jofi.12365}
+\bibitem{hanson} S. G. Hanson and A. Sunderam, ``The growth and limits of arbitrage: evidence from short interest'', \emph{Review of Financial Studies} (2014). \href{https://doi.org/10.1093/rfs/hht066}{doi:10.1093/rfs/hht066}
+\bibitem{hayes} N. D. Hayes, ``Roots of the transcendental equation associated with a certain difference-differential equation'', \emph{Journal of the London Mathematical Society} (1950).
+\bibitem{tyson} J. J. Tyson and H. G. Othmer, ``The dynamics of feedback control circuits in biochemical pathways'', \emph{Progress in Theoretical Biology} 5 (1978).
+\bibitem{thron} C. D. Thron, ``The secant condition for instability in biochemical feedback control'', \emph{Bulletin of Mathematical Biology} (1991).
+\end{thebibliography}
+\end{document}
