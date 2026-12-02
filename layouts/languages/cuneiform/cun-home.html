@@ -1,0 +1,54 @@
+{{ define "main" }}
+{{- /* /languages/cuneiform/: the start page. Counts come from data/cuneiform.yaml (scripts/cuneiform/build-data.py). */ -}}
+{{ partial "languages/cuneiform/head.html" . }}
+{{- $D := site.Data.cuneiform -}}
+<div class="lang cun">
+  <header class="lang-hero">
+    <p class="lang-eyebrow"><a href="{{ "languages/" | relURL }}" style="color:inherit">Languages</a> · Cuneiform</p>
+    <h1>{{ partial "languages/cuneiform/wedges.html" . }}Cuneiform</h1>
+    <p>Cuneiform is among the oldest writing in the world: wedges pressed into wet clay, first in the cities of southern Iraq more than five thousand years ago. Hundreds of thousands of tablets survive, and many have never been put into a modern language. Here is how the script is read, how a tablet becomes a translation, and a small project of ours that needs people to check it.</p>
+  </header>
+  {{ partial "languages/cuneiform/nav.html" . }}
+
+  <section class="lang-cards">
+    <a class="lang-card" href="{{ "languages/cuneiform/how-it-is-read/" | relURL }}">
+      <span class="big cun-card-big" aria-hidden="true">a-na</span>
+      <h2>How Cuneiform Is Read</h2>
+      <p>What the wedges are, the three jobs a sign can do, how the script was read again in the 1800s, and the four steps from a clay tablet to an English sentence, with the opening of a letter from King Hammurabi.</p>
+      <span class="go">Read the guide →</span>
+    </a>
+    <a class="lang-card" href="{{ "languages/cuneiform/old-translations/" | relURL }}">
+      <span class="big cun-card-big" aria-hidden="true">1893–1920</span>
+      <h2>Old Translations, Matched</h2>
+      <p>We matched translations printed a century ago to {{ lang.FormatNumber 0 $D.reader.tablets }} tablets whose online records have the signs but no translation. What was done, what can be trusted, what cannot, and three ways to help check it.</p>
+      <span class="go">See the project →</span>
+    </a>
+    <a class="lang-card" href="{{ "languages/cuneiform/reader/" | relURL }}">
+      <span class="big cun-card-big" aria-hidden="true">{{ lang.FormatNumber 0 $D.reader.texts }}</span>
+      <h2>The Reader</h2>
+      <p>Every matched text, one at a time: the signs in our letters, the translation as it was printed, and an English version beside it. Each has a link to the page of the old book and a button to report a mistake.</p>
+      <span class="go">Open the reader →</span>
+    </a>
+  </section>
+
+  <section class="cun-sec">
+    <h2>Cuneiform in four numbers</h2>
+    <ul class="cun-facts">
+      <li><b>About 3300 BC</b>The first tablets, from the city of Uruk in what is now southern Iraq. Sources put the start between about 3350 and 3200 BC.</li>
+      <li><b>AD 75</b>The date of the latest cuneiform text found so far, a tablet of astronomy. The script was in use for more than three thousand years.</li>
+      <li><b>Over 500,000</b>Tablets and pieces of tablets thought to be in collections today, by the estimate of the Cuneiform Digital Library Initiative.</li>
+      <li><b>1857</b>The year four scholars translated the same newly found inscription without seeing each other’s work. Their versions agreed, and the decipherment was accepted.</li>
+    </ul>
+  </section>
+
+  <section class="cun-sec">
+    <h2>Where to start</h2>
+    <ul>
+      <li><b>New to all of this?</b> Read <a href="{{ "languages/cuneiform/how-it-is-read/" | relURL }}">how cuneiform is read</a>. It takes about fifteen minutes and needs no other language.</li>
+      <li><b>Read German?</b> Open <a href="{{ "languages/cuneiform/reader/" | relURL }}">the reader</a> and compare an English version with the German it was made from. That is the check we most need.</li>
+      <li><b>Read Akkadian?</b> The <a href="{{ "languages/cuneiform/old-translations/" | relURL }}#help">project page</a> says what we would ask you to look at first.</li>
+      <li><b>Curious about other old scripts?</b> See <a href="{{ "languages/hieroglyphs/" | relURL }}">Egyptian hieroglyphs</a> and <a href="{{ "languages/linear-b/" | relURL }}">Linear B</a>.</li>
+    </ul>
+  </section>
+</div>
+{{ end }}

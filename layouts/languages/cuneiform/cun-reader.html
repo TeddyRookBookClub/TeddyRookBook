@@ -1,0 +1,44 @@
+{{ define "main" }}
+{{- /* /languages/cuneiform/reader/: one matched text at a time. The texts are loaded one book at a time from
+   static/languages/cuneiform/data/<key>.json (scripts/cuneiform/build-data.py); the script is static/languages/cuneiform/reader.js.
+   Addresses: ?ed=<key>&q=<words>&p=<page>, and #<text id> (for example #lih-23) opens one text. */ -}}
+{{ partial "languages/cuneiform/head.html" . }}
+{{- $D := site.Data.cuneiform -}}
+{{- $eds := slice }}{{ range $D.editions }}{{ $eds = $eds | append (dict "key" .key "short" .short "lang" .lang "name" (printf "%s, %s (%s)" .author .title .year) "year" .year "texts" .texts) }}{{ end -}}
+<div class="lang cun">
+  <header class="lang-hero">
+    <p class="lang-eyebrow"><a href="{{ "languages/" | relURL }}" style="color:inherit">Languages</a> · <a href="{{ "languages/cuneiform/" | relURL }}" style="color:inherit">Cuneiform</a></p>
+    <h1>The Reader</h1>
+    <p>{{ lang.FormatNumber 0 $D.reader.texts }} old translations, each beside the signs of its tablet. Pick a book, find a text, and tell us what is wrong with it.</p>
+  </header>
+  {{ partial "languages/cuneiform/nav.html" . }}
+
+  <div class="cun-note" role="note">
+    <p><b>Not reviewed.</b> The transliteration is CDLI’s, as of August 2022. The printed translation was read from a scan by machine and is 100 years old or more. The English version of a German text was made by machine from that German. <a href="{{ "languages/cuneiform/old-translations/" | relURL }}#limits">What you should know before trusting it</a>.</p>
+  </div>
+
+  <form class="cun-bar" id="cun-bar" onsubmit="return false">
+    <label>Book
+      <select id="cun-ed">
+      {{- range $D.editions }}
+        <option value="{{ .key }}">{{ .short }}: {{ .author }} ({{ .year }}), {{ .texts }} texts</option>
+      {{- end }}
+      </select>
+    </label>
+    <label>Find in this book
+      <input type="search" id="cun-q" placeholder="a number, a name, a word" autocomplete="off">
+    </label>
+    <label class="chk"><input type="checkbox" id="cun-lq"> Only flagged texts</label>
+  </form>
+  <p class="cun-count" id="cun-count" aria-live="polite">Loading…</p>
+  <noscript><p class="cun-note">The reader needs JavaScript. The texts are also in the <a href="{{ "languages/cuneiform/old-translations/" | relURL }}#files">tables to download</a>.</p></noscript>
+  <div id="cun-list"></div>
+  <div class="cun-pager" id="cun-pager" hidden>
+    <button type="button" id="cun-prev">← Earlier</button>
+    <span id="cun-pg"></span>
+    <button type="button" id="cun-next">Later →</button>
+  </div>
+</div>
+<script id="cun-eds" type="application/json">{{ $eds | jsonify | safeJS }}</script>
+<script src="{{ "languages/cuneiform/reader.js" | relURL }}?v={{ (partialCached "fv.html" "static/languages/cuneiform/reader.js" "static/languages/cuneiform/reader.js") }}" data-base="{{ "languages/cuneiform/data/" | relURL }}" defer></script>
+{{ end }}

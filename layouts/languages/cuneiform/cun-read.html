@@ -1,0 +1,97 @@
+{{ define "main" }}
+{{- /* /languages/cuneiform/how-it-is-read/: a short guide. The example is CDLI P275098 (King, LIH 23), lines 1 to 4, with
+   King's printed translation of 1900. Keep the notation table to what the ATF documentation and CDLI's own texts show. */ -}}
+{{ partial "languages/cuneiform/head.html" . }}
+<div class="lang cun">
+  <header class="lang-hero">
+    <p class="lang-eyebrow"><a href="{{ "languages/" | relURL }}" style="color:inherit">Languages</a> · <a href="{{ "languages/cuneiform/" | relURL }}" style="color:inherit">Cuneiform</a></p>
+    <h1>How Cuneiform Is Read</h1>
+    <p>What the wedges are, what a sign can stand for, how the script was read again after two thousand years, and how a clay tablet becomes an English sentence.</p>
+  </header>
+  {{ partial "languages/cuneiform/nav.html" . }}
+
+  <section class="cun-sec">
+    <h2>Wedges in clay</h2>
+    <p>A scribe held a tablet of damp clay in one hand and pressed the cut end of a reed into it with the other. Each press left a small wedge. Groups of wedges make a sign. The name comes from the Latin <i>cuneus</i>, “wedge”.</p>
+    <p>Cuneiform is a script, not a language. Its first known language is Sumerian. It was then used for Akkadian, the language of Babylon and Assyria, and later for Hittite, Elamite and others, much as our own letters are used for English, French and Turkish.</p>
+    <p>The oldest tablets come from the city of Uruk and are a little more than five thousand years old. The latest one found so far is a tablet of astronomy from AD 75.</p>
+  </section>
+
+  <section class="cun-sec">
+    <h2>Three jobs for a sign</h2>
+    <p>A cuneiform sign can do one of three jobs.</p>
+    <ul>
+      <li><b>A word sign</b> stands for a whole word, such as “king” or “troops”. In Akkadian texts these are often old Sumerian words used as shorthand.</li>
+      <li><b>A syllable sign</b> stands for a sound, such as <span class="cun-tl">a</span>, <span class="cun-tl">na</span> or <span class="cun-tl">um</span>.</li>
+      <li><b>A determinative</b> is not spoken. It tells the reader what kind of thing the next word is: a god, a place, something made of wood.</li>
+    </ul>
+    <p>Many signs can do more than one of these jobs, and many have several sounds. Which is meant depends on the words around it. That is the main reason reading cuneiform takes years to learn.</p>
+  </section>
+
+  <section class="cun-sec">
+    <h2>How it was read again</h2>
+    <p>By the time of the later Roman Empire no one alive could read cuneiform. The way back began with the inscriptions of the Persian kings, which use a far simpler script of a few dozen signs. In 1802 Georg Friedrich Grotefend, a German schoolteacher, worked out several royal names in them.</p>
+    <p>In the 1830s and 1840s Henry Rawlinson copied the great inscription of King Darius on the cliff at Behistun in Iran. It says the same thing in three languages: Old Persian, Elamite and Babylonian. Once the Persian could be read, the Babylonian could be attacked, and the Irish clergyman Edward Hincks did much of the hardest work on it.</p>
+    <p>In 1857 the Royal Asiatic Society in London ran a test, at the suggestion of William Henry Fox Talbot. Rawlinson, Hincks, Talbot and Julius Oppert each translated a newly found inscription of the Assyrian king Tiglath-pileser I without seeing the others’ work. The four versions agreed closely, and the decipherment was accepted.</p>
+  </section>
+
+  <section class="cun-sec">
+    <h2>From tablet to translation</h2>
+    <p>Reading a tablet today is done in steps, and each step is written down so that others can check it.</p>
+    <ol class="cun-steps">
+      <li><b>The tablet</b>A photograph, or a drawing made sign by sign, called a hand copy.</li>
+      <li><b>Transliteration</b>Each sign written in our letters, with hyphens between the signs of one word.</li>
+      <li><b>Normalization</b>The words written as they were spoken, without the hyphens.</li>
+      <li><b>Translation</b>The meaning in a modern language.</li>
+    </ol>
+    <p>Here are the first lines of a letter from King Hammurabi of Babylon to his official Sin-iddinam, written about 1760 BC. The transliteration is the one in the Cuneiform Digital Library Initiative (CDLI). Nearly every letter of that age opens with the same formula.</p>
+    <div class="cun-ex">
+      <table>
+        <tr><td><span class="cun-tl" lang="akk">a-na {d}suen-i-di2-nam</span></td><td><b>To Sin-iddinam.</b> <span class="cun-tl">a-na</span> is “to”. <span class="cun-tl">{d}</span> is a determinative: the name of a god follows, here the moon god Sin, who forms part of the man’s name.</td></tr>
+        <tr><td><span class="cun-tl" lang="akk">qi2-bi2-ma</span></td><td><b>Say.</b> An order to the messenger who will read the letter aloud.</td></tr>
+        <tr><td><span class="cun-tl" lang="akk">um-ma ha-am-mu-ra-pi2-ma</span></td><td><b>Thus Hammurabi.</b> <span class="cun-tl">um-ma</span> is “thus”. The king’s name is spelled out in six syllable signs.</td></tr>
+        <tr><td><span class="cun-tl" lang="akk">_2(disz) me 4(u) erin2 … lugal#_</span></td><td><b>Two hundred and forty men … of the king.</b> The underscores mark word signs: <span class="cun-tl">erin2</span> is “troops” and <span class="cun-tl">lugal</span> is “king”. <span class="cun-tl">2(disz) me</span> is two hundreds and <span class="cun-tl">4(u)</span> is four tens. The <span class="cun-tl">#</span> says the last sign is damaged.</td></tr>
+      </table>
+      <p>Normalized, the first three lines read <i lang="akk">ana Sîn-iddinam qibī-ma umma Ḫammurapi-ma</i>. In 1900 Leonard King printed them as: “Unto Sin-idinnam say: Thus saith Hammurabi.”</p>
+      <p class="cun-src">Tablet BM 12863 in the British Museum; <a href="https://cdli.earth/P275098" rel="noopener">CDLI P275098</a>; King, <i>Letters and Inscriptions of Hammurabi</i>, no. 23. It is in <a href="{{ "languages/cuneiform/reader/" | relURL }}#lih-23">our reader</a>.</p>
+    </div>
+  </section>
+
+  <section class="cun-sec">
+    <h2>Reading a transliteration</h2>
+    <p>CDLI writes its transliterations in a plain-keyboard notation called ATF, so that they can be typed and searched without special letters. These are the marks you will meet in <a href="{{ "languages/cuneiform/reader/" | relURL }}">the reader</a>.</p>
+    <div class="cun-scroll">
+    <table class="cun-table">
+      <thead><tr><th>You see</th><th>It means</th></tr></thead>
+      <tbody>
+        <tr><td><span class="cun-tl">a-na</span></td><td>Hyphens join the signs of one word.</td></tr>
+        <tr><td><span class="cun-tl">{d}</span> <span class="cun-tl">{ki}</span></td><td>Determinatives, in braces. <span class="cun-tl">{d}</span> stands before the name of a god and <span class="cun-tl">{ki}</span> after the name of a place.</td></tr>
+        <tr><td><span class="cun-tl">_lugal_</span></td><td>Underscores mark word signs inside an Akkadian text.</td></tr>
+        <tr><td><span class="cun-tl">sz</span> <span class="cun-tl">s,</span> <span class="cun-tl">t,</span> <span class="cun-tl">h</span></td><td>The sounds printed in books as š (English sh), ṣ, ṭ and ḫ.</td></tr>
+        <tr><td><span class="cun-tl">qi2</span> <span class="cun-tl">i3</span></td><td>A number after a sign tells apart different signs that have the same sound: <span class="cun-tl">qi2</span> is the second sign read “qi”.</td></tr>
+        <tr><td><span class="cun-tl">2(disz)</span> <span class="cun-tl">4(u)</span></td><td>Numbers: how many, then the number sign in parentheses. <span class="cun-tl">disz</span> is the wedge for one and <span class="cun-tl">u</span> the wedge for ten.</td></tr>
+        <tr><td><span class="cun-tl">#</span> <span class="cun-tl">?</span> <span class="cun-tl">!</span></td><td>After a sign: it is damaged; the reading is uncertain; the editor has corrected it.</td></tr>
+        <tr><td><span class="cun-tl">[ ]</span> <span class="cun-tl">x</span> <span class="cun-tl">...</span></td><td>Signs in square brackets are broken away and restored. <span class="cun-tl">x</span> is a sign that cannot be made out, and three dots are an unknown number of lost signs.</td></tr>
+        <tr><td><span class="cun-tl">&lt; &gt;</span> <span class="cun-tl">&lt;&lt; &gt;&gt;</span></td><td>Single angle brackets: signs the scribe left out, added by the editor. Double: signs the scribe wrote by mistake.</td></tr>
+        <tr><td><span class="cun-tl">1.</span> <span class="cun-tl">2'.</span></td><td>Line numbers. A prime mark means the count starts after a break, so the true line number is not known.</td></tr>
+        <tr><td><span class="cun-tl">@obverse</span> <span class="cun-tl">@reverse</span></td><td>The front and the back of the tablet.</td></tr>
+        <tr><td><span class="cun-tl">&amp;P275098</span></td><td>The tablet’s number in CDLI’s catalog. Every tablet has one.</td></tr>
+        <tr><td><span class="cun-tl">$ …</span> <span class="cun-tl"># …</span></td><td>A line that starts with a dollar sign describes the state of the tablet, such as a break. A line that starts with a hash sign is a note; <span class="cun-tl">#atf: lang akk</span> says the language is Akkadian.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="cun-sec">
+    <h2>Why people are the scarce part</h2>
+    <p>The tablets far outnumber the people trained to read them. Photographs and transliterations are now online by the hundred thousand, but a translation still has to be made, or at least checked, by a person.</p>
+    <p>Not every check needs years of training. Comparing a printed page with a typed copy of it needs only care. Comparing a German translation with an English one needs German. That is where <a href="{{ "languages/cuneiform/old-translations/" | relURL }}">our project</a> asks for help.</p>
+    <h3>Where the work is done</h3>
+    <ul>
+      <li><a href="https://cdli.earth/" rel="noopener">The Cuneiform Digital Library Initiative (CDLI)</a>: a catalog of cuneiform objects with photographs, transliterations and, for some, translations.</li>
+      <li><a href="https://www.ebl.lmu.de/" rel="noopener">The Electronic Babylonian Library (eBL)</a> at the University of Munich: editions of Babylonian literature and a library of fragments in which broken pieces are matched and joined.</li>
+      <li><a href="https://oracc.museum.upenn.edu/" rel="noopener">The Open Richly Annotated Cuneiform Corpus (Oracc)</a>: edited and translated texts from many research projects.</li>
+    </ul>
+  </section>
+</div>
+{{ end }}

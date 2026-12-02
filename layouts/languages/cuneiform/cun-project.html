@@ -1,0 +1,112 @@
+{{ define "main" }}
+{{- /* /languages/cuneiform/old-translations/: what was done, what can be trusted, how to help. Counts of the reader come from
+   data/cuneiform.yaml (scripts/cuneiform/build-data.py), which is built from the table offered for download. This is the one page that says how the English versions were made:
+   the owner chose to say so here, in the method, and nowhere else. */ -}}
+{{ partial "languages/cuneiform/head.html" . }}
+{{- $D := site.Data.cuneiform }}{{ $R := $D.reader -}}
+<div class="lang cun">
+  <header class="lang-hero">
+    <p class="lang-eyebrow"><a href="{{ "languages/" | relURL }}" style="color:inherit">Languages</a> · <a href="{{ "languages/cuneiform/" | relURL }}" style="color:inherit">Cuneiform</a></p>
+    <h1>Old Translations, Matched to Tablets</h1>
+    <p>Thousands of tablets have their signs online but no translation beside them. For some, a translation was printed more than a century ago and has never been joined to the record. We matched {{ lang.FormatNumber 0 $R.texts }} of them. No specialist has checked the result yet, and that is the help we are asking for.</p>
+  </header>
+  {{ partial "languages/cuneiform/nav.html" . }}
+
+  <div class="cun-note" role="note">
+    <p><b>Read this first.</b> Nothing here has been reviewed by an Assyriologist. The translations are a century old, the text was read from scans by machine, and the English versions of the German were made by machine. Use it as a lead to the printed page, not as a source to quote.</p>
+  </div>
+
+  <section class="cun-sec">
+    <h2>What we did</h2>
+    <p>The <a href="https://cdli.earth/" rel="noopener">Cuneiform Digital Library Initiative (CDLI)</a> keeps a public catalog of cuneiform tablets. For many it has a transliteration, the signs written in our letters, but no translation. Yet many of those tablets were translated in books printed between 1893 and 1920, which are now out of copyright in the United States and scanned at the Internet Archive.</p>
+    <p>We took nine such books, cut each into its single texts, and looked for the CDLI record of each one.</p>
+    <ul class="cun-facts">
+      <li><b>{{ lang.FormatNumber 0 $D.table.cut }}</b>texts cut from the nine books</li>
+      <li><b>{{ lang.FormatNumber 0 $D.table.linked }}</b>linked to a CDLI record</li>
+      <li><b>{{ lang.FormatNumber 0 $D.table.gap }}</b>fill a gap: CDLI had the signs and no translation</li>
+      <li><b>{{ lang.FormatNumber 0 $R.texts }}</b>of those passed our checks and are in the reader, for {{ lang.FormatNumber 0 $R.tablets }} tablets</li>
+    </ul>
+    <p>A text passed our checks when its heading was read, its beginning and end were found, and its link to a tablet rested on two things that agree: for example the number printed in the book and the museum number, or a printed number and personal names that also appear in CDLI’s transliteration. The reader marks the {{ lang.FormatNumber 0 $R.by_names }} texts matched in that second way.</p>
+    <p><a class="cun-btn" href="{{ "languages/cuneiform/reader/" | relURL }}">Open the reader →</a></p>
+  </section>
+
+  <section class="cun-sec">
+    <h2>The books</h2>
+    <div class="cun-scroll">
+    <table class="cun-table">
+      <thead><tr><th>Book</th><th>What it holds</th><th>Language</th><th class="n">Texts in the reader</th></tr></thead>
+      <tbody>
+      {{- range $D.editions }}
+        <tr><td>{{ .author }}, <i>{{ .title }}</i> ({{ .year }})</td><td>{{ .about }}</td><td>{{ if eq .lang "de" }}German{{ else }}English{{ end }}</td><td class="n"><a href="{{ "languages/cuneiform/reader/" | relURL }}?ed={{ .key }}">{{ lang.FormatNumber 0 .texts }}</a></td></tr>
+      {{- end }}
+      </tbody>
+    </table>
+    </div>
+    <p>Two more books were cut up and linked, but none of their texts is in the reader. CDLI already had translations for the letters in R. Campbell Thompson’s <i>Late Babylonian Letters</i> (1906). The scans of L. W. King’s <i>Babylonian Boundary-Stones</i> (1912) ran two printed columns together, so phrases are missing.</p>
+  </section>
+
+  <section class="cun-sec" id="limits">
+    <h2>What you should know before trusting it</h2>
+    <ul>
+      <li><b>The text was read by machine.</b> It comes from optical character reading of old print and was not proofread by hand. Two separate readings agree on about 83 words in 100. Accents and special letters are often lost. In four spot checks against the page images, three texts matched the page and one had about 6 wrong words in 45. The 45 English letters from King’s book were also corrected by a second machine reading of the text, without the page image.</li>
+      <li><b>The translations are old.</b> They are the work of the editors of 1893 to 1920. Many readings have been improved since, and some have been given up.</li>
+      <li><b>The English versions of the German were made by machine.</b> {{ lang.FormatNumber 0 $R.rendered }} German texts, about {{ lang.FormatNumber 0 (div (add $R.rendered_words 500) 1000) }},000 words, were put into plain English in December 2026 by Claude, an AI model made by Anthropic. They are versions of the German editors’ translations, not new translations from the Akkadian, so they carry every reading of the old edition with them. Where the same tablet is in two books, the two English versions differ because the two editors differed.</li>
+      <li><b>{{ lang.FormatNumber 0 $R.flagged }} English versions are flagged.</b> Their German was read badly from the scan, and the English needs extra checking against the page. Where the German was too broken, the English gives only the phrases that could be read and says so in brackets.</li>
+      <li><b>Some links will be wrong.</b> Texts were paired with tablets by publication number, museum number and personal names. We expect mistakes.</li>
+      <li><b>CDLI may have moved on.</b> “No translation” means none in CDLI’s public data file of August 2022. Some gaps may have been filled since.</li>
+    </ul>
+    <h3>How to read the brackets</h3>
+    <p>In the translations, square brackets mark words the editor restored where the tablet is broken, or a note added to the English version. Round brackets mark words the editor added to make sense. Three dots mark a gap. A bracketed question mark, or a figure with a question mark, is a number that was lost or garbled in the machine reading.</p>
+    <h3>Where this stands with CDLI</h3>
+    <p>We have written to CDLI to ask whether the table is of use to it and in what form. This page is ours alone. CDLI has not reviewed or endorsed it.</p>
+  </section>
+
+  <section class="cun-sec" id="help">
+    <h2>Three ways to help</h2>
+    <p>Each text in <a href="{{ "languages/cuneiform/reader/" | relURL }}">the reader</a> has a link to its page in the scanned book and a button marked “Report a problem with this text”.</p>
+    <ul class="cun-ways">
+      <li><span class="who">Anyone</span><b>Check the print</b>Open the scan beside the text and see whether the printed translation was copied correctly. Wrong numbers and names matter most.</li>
+      <li><span class="who">Readers of German</span><b>Check the English</b>Compare the English version with the German beside it. Tell us where the sense has shifted, a line is missing, or a number differs.</li>
+      <li><span class="who">Readers of Akkadian</span><b>Check the match and the reading</b>Is this translation of this tablet? Does the old reading still stand? A short note such as “wrong tablet” or “superseded by a later edition” is a great help.</li>
+    </ul>
+    <p>The button gathers the number of the text and your note. Nothing is sent from the page: you copy the details and paste them in a message to us. We will correct the table and credit you if you wish.</p>
+  </section>
+
+  <section class="cun-sec" id="files">
+    <h2>The tables</h2>
+    <ul class="cun-dl">
+      <li><a href="{{ "languages/cuneiform/files/ALL_editions_master.csv" | relURL }}" download>ALL_editions_master.csv</a> <span class="sz">(5.8 MB)</span>: all {{ lang.FormatNumber 0 $D.table.cut }} texts cut from the nine books, linked or not, with CDLI’s transliteration, what each match rests on, and why a text failed a check.</li>
+      <li><a href="{{ "languages/cuneiform/files/english_renderings.csv" | relURL }}" download>english_renderings.csv</a> <span class="sz">(2.2 MB)</span>: the {{ lang.FormatNumber 0 $R.rendered }} German texts with their English versions, the CDLI number, the book and number, and the scan page.</li>
+      <li><a href="{{ "languages/cuneiform/files/gilgamesh_full_text_matches.csv" | relURL }}" download>gilgamesh_full_text_matches.csv</a>: the hits of the Gilgamesh test below that turned out not to be Gilgamesh.</li>
+      <li><a href="{{ "languages/cuneiform/files/ebl_untagged_fragment_matches.csv" | relURL }}" download>ebl_untagged_fragment_matches.csv</a> <span class="sz">(0.3 MB)</span>: a by-product of an earlier, smaller test. It lists leads, not identifications.</li>
+    </ul>
+    <p>The printed books are in the public domain in the United States; we have not checked other countries. CDLI’s transliterations are shown under its terms of use, which allow text to be copied and reused in fair academic practice with CDLI named as the source.</p>
+  </section>
+
+  <section class="cun-sec" id="gilgamesh">
+    <h2>A test that found nothing: lost lines of Gilgamesh</h2>
+    <p>Parts of the Epic of Gilgamesh are still missing, and now and then a piece turns up among the unidentified fragments in museum drawers. We wondered whether a simple search could find one.</p>
+    <p>The <a href="https://www.ebl.lmu.de/" rel="noopener">Electronic Babylonian Library</a> publishes an open set of 23,289 fragments. We took the twelve tablets of the Standard Babylonian epic from its website, 146 manuscripts and 5,524 lines of signs, and compared every fragment with every manuscript, looking for runs of four signs that recur on lines in the same order.</p>
+    <p><b>Result: nothing new.</b> There were 35 hits of three or more matching lines.</p>
+    <ul>
+      <li>7 are manuscripts of Gilgamesh already on the list. Nine are in the open set; the two we missed have two and six short lines.</li>
+      <li>3 are pieces the library has already joined to Gilgamesh manuscripts.</li>
+      <li>{{ len $D.gilgamesh }} are not Gilgamesh. Six match only a scribe’s closing note, which several tablets share. The rest are chance overlaps with texts of other kinds.</li>
+    </ul>
+    <p>The open set is a snapshot from 2023 and far smaller than the library’s live collection. A search of this kind can only find pieces that overlap lines already known, never lines that are wholly lost. The library’s own tools are surely better than ours.</p>
+    <details>
+      <summary>The {{ len $D.gilgamesh }} hits that are not Gilgamesh</summary>
+      <div class="cun-scroll">
+      <table class="cun-table">
+        <thead><tr><th>Fragment</th><th class="n">Lines matched</th><th>Tablet of the epic</th><th>Manuscript matched</th><th>What the fragment is listed as</th></tr></thead>
+        <tbody>
+        {{- range $D.gilgamesh }}
+          <tr><td>{{ .id }}</td><td class="n">{{ .lines }}</td><td>{{ .tablet }}</td><td>{{ .ms }}</td><td>{{ with .genre }}{{ replace (replace . "CANONICAL > " "") " > " ", " }}{{ else }}not listed{{ end }}</td></tr>
+        {{- end }}
+        </tbody>
+      </table>
+      </div>
+    </details>
+  </section>
+</div>
+{{ end }}

@@ -1,0 +1,7 @@
+{{- /* the cuneiform pages' tab bar; the page's front matter `cnav` marks the current tab */ -}}
+{{- $cur := .Params.cnav -}}
+<nav class="cun-nav" aria-label="Cuneiform pages">
+{{- range slice (slice "home" "" "Start") (slice "read" "how-it-is-read/" "How it is read") (slice "project" "old-translations/" "Old translations") (slice "reader" "reader/" "The reader") }}
+  <a href="{{ printf "languages/cuneiform/%s" (index . 1) | relURL }}"{{ if eq $cur (index . 0) }} aria-current="page"{{ end }}>{{ index . 2 }}</a>
+{{- end }}
+</nav>
