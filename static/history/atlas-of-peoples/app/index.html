@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas of Peoples | Teddy Rook Book</title>
+<link rel="canonical" href="https://teddyrookbook.com/history/atlas-of-peoples/app/">
+<link rel="icon" href="/favicon.ico">
+<script>/* Follow the light or dark choice made on the rest of the site. */try{var t=localStorage.getItem("pref-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<meta name="description" content="An interactive world map of peoples, empires and migrations from 123,000 BC to today, with four reading levels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a museum atlas: calm, exact, curious; history told plainly.
+   IDEA: a wall-sized historical atlas you can scrub through like a film strip.
+   PICTURE: the world map itself, full bleed, colored by who held each land.
+   COLOR and TYPE: deep sea teal, bone land, saturated group colors; Literata for names and years, Inter for controls.
+   LAYOUT: map fills the screen; search bar on top, a side panel of stories, a timeline rail along the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0c1519);--ink:light-dark(#17201f,#e8ece9);--mute:light-dark(#5b6764,#9aa8a4);--sea:light-dark(#a9c9cc,#0f2a30);--land:light-dark(#e9e2d2,#26302f);--shelf:light-dark(#d3dcc9,#1c3230);--edge:light-dark(#8a8370,#5d6a66);--panel:light-dark(#fffdf8,#121d21);--line:light-dark(#d9d3c4,#24343a);--acc:light-dark(#004225,#6cc79a);--onacc:light-dark(#fff,#0c1519);--gold:#b8963e;--river:light-dark(#6fa3ab,#2f6a75)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.year{font-family:Literata,Georgia,serif;font-weight:650;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:8}
+.top h1{font-size:22px;white-space:nowrap}
+.usel select{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 13px Inter,sans-serif;padding:0 8px}
+.top .home{font:600 12px Inter,sans-serif;color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px;white-space:nowrap;border-bottom:2px solid var(--gold)}.top .home .hs{display:none}@media(max-width:900px){.top .home .hl{display:none}.top .home .hs{display:inline}}.top .home:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.top h1 small{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}
+.search{position:relative;flex:1 1 220px;max-width:400px}
+.search input{width:100%;height:42px;border:1px solid var(--line);border-radius:21px;padding:0 16px;background:var(--bg);font-size:16px}
+.sugg{position:absolute;left:0;right:0;top:46px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #0003;max-height:340px;overflow:auto;display:none;z-index:20}
+.sugg button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 14px;min-height:44px}
+.sugg button:hover,.sugg button.on{background:var(--bg)}
+.sugg small{color:var(--mute);margin-left:auto;white-space:nowrap}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #0002}
+.lvl{display:flex;align-items:center;gap:8px;margin-left:auto}
+.lvl>span{font-size:12px;color:var(--mute)}
+.seg{display:flex;border:1px solid var(--line);border-radius:21px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:none;padding:0 12px;height:40px;font-size:13px;font-weight:500;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.pill{height:42px;border:1px solid var(--line);border-radius:21px;background:var(--bg);padding:0 16px;font-size:14px;font-weight:500;white-space:nowrap}
+.pill.go{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.tog{display:none;position:absolute;top:100%;right:12px;width:min(340px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--panel);padding:12px 14px;border:1px solid var(--line);border-radius:0 0 14px 14px;box-shadow:0 14px 30px #0003;z-index:30}
+.tog.open{display:block}
+.tog h3{font:600 12px Inter,sans-serif;color:var(--mute);margin:10px 0 4px}
+.tog h3:first-child{margin-top:0}
+.tog label{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;cursor:pointer;user-select:none}
+.tog input{accent-color:var(--acc);width:17px;height:17px;margin:0;flex:none}
+@media(max-width:900px){.top{padding:8px 12px}.top h1 small{display:none}.top h1{font-size:19px}.lvl>span{display:none}.search{order:5;flex-basis:100%;max-width:none}.seg button{padding:0 9px;height:36px;font-size:12px}.pill{height:36px;padding:0 12px;font-size:13px}}
+</style>
+<div class="app">
+<header class="top">
+  <a class="home" href="../" target="_top" aria-label="Back to Teddy Rook Book: about this atlas">← <span class="hl">Teddy Rook Book</span><span class="hs">Site</span></a>
+  <h1>Atlas of Peoples<small>Who lived where, 123,000 BC to today</small></h1>
+  <div class="search"><input id="q" type="search" placeholder="Find a people, empire, voyage or event…" autocomplete="off" aria-label="Search"><div class="sugg" id="sugg" role="listbox"></div></div>
+  <div class="lvl"><span>Reading level</span><div class="seg" id="levels" role="group" aria-label="Reading level"></div></div>
+  <button class="pill go" id="quizbtn">Quiz</button>
+  <button class="pill" id="layersbtn" aria-expanded="false">Layers ▾</button>
+  <div class="tog" id="tog">
+    <h3>People and borders</h3>
+    <label><input type="checkbox" id="tBorders" checked> Borders</label>
+    <label><input type="checkbox" id="tLabels" checked> Names on the map</label>
+    <label><input type="checkbox" id="tRuler" checked> Ruled lands in their ruler's color</label>
+    <label><input type="checkbox" id="tModern"> Today's country borders</label>
+    <h3>Stories on the map</h3>
+    <label><input type="checkbox" id="tMig"> Migrations</label>
+    <label><input type="checkbox" id="tSlave"> Slavery and abolition</label>
+    <label><input type="checkbox" id="tEvents"> Events and inventions</label>
+    <label><input type="checkbox" id="tVoy"> Voyages of explorers</label>
+    <label><input type="checkbox" id="tTrade"> Trade routes</label>
+    <label><input type="checkbox" id="tFacts"> “Meanwhile…” facts</label>
+    <h3>Geography</h3>
+    <label><input type="checkbox" id="tTerrain" checked> Mountains, rivers and deserts</label>
+    <label><input type="checkbox" id="tIce" checked> Ice Age coasts and ice sheets</label>
+    <label><input type="checkbox" id="tGlobe"> Globe</label>
+    <h3>Distances</h3>
+    <label class="usel"><select id="units" aria-label="Distances"><option value="both">Miles and kilometers</option><option value="mi">Miles</option><option value="km">Kilometers</option></select></label>
+  </div>
+</header>
+
+<style>
+.main{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 370px;min-height:0}
+.mapbox{position:relative;background:var(--bg);overflow:hidden;cursor:grab}.mapbox:active{cursor:grabbing}
+.mapbox.globe{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--sea) 35%,var(--bg)),var(--bg) 70%)}
+#map,#relief,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+#map{touch-action:none}
+#relief,#ov{pointer-events:none}
+.sphere{stroke:var(--edge);stroke-opacity:.5;vector-effect:non-scaling-stroke}
+.land path{stroke:var(--edge);stroke-width:.7;stroke-linejoin:round}
+.land.nob path{stroke:none}
+.land path.sel{stroke:var(--ink);stroke-width:1.4}
+.modern{fill:none;stroke:var(--ink);stroke-opacity:.55;stroke-width:.7;stroke-dasharray:3 3}
+.grat{fill:none;stroke:var(--ink);stroke-opacity:.07}
+.rivers{fill:none;stroke:var(--river);stroke-width:.9;stroke-linecap:round;pointer-events:none}
+.lakes{fill:var(--sea);stroke:var(--river);stroke-width:.4;pointer-events:none}
+.ice{fill:#fff;stroke:#9fb6c4;stroke-width:.6;pointer-events:none}
+.migl{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.lbl{font:600 12px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:color-mix(in srgb,var(--panel) 88%,transparent);stroke-width:3.2px;stroke-linejoin:round;text-anchor:middle}
+.lbl.big{font-family:Literata,serif;font-size:14.5px;font-weight:650}
+.tlbl{font:italic 500 11px Literata,serif;fill:var(--mute);paint-order:stroke;stroke:var(--land);stroke-width:2.5px;text-anchor:middle;letter-spacing:.04em}
+.tlbl.w{fill:var(--river);stroke:var(--land)}
+.tlbl.i{fill:#48606e;stroke:#fff;font-size:12px}
+.mlbl{font:600 12px Inter,sans-serif;paint-order:stroke;stroke:var(--sea);stroke-width:3.5px}
+#pins{pointer-events:auto;cursor:pointer}
+#pins circle{stroke:#fff;stroke-width:1.5}
+#pins text{font:600 11px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 6px 18px #0003;display:none;max-width:260px;z-index:4}
+.tip b{display:block;font-family:Literata,serif;font-size:14px}
+.tip span{color:var(--mute)}
+.zoom{position:absolute;left:12px;top:12px;display:grid;gap:6px;z-index:3}
+.zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:20px;line-height:1}
+.busy{position:absolute;right:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-size:13px;color:var(--mute);display:none;z-index:3}
+.snapnote{position:absolute;left:62px;top:14px;right:12px;width:fit-content;background:color-mix(in srgb,var(--panel) 88%,transparent);border-radius:8px;padding:4px 10px;font-size:13px;color:var(--mute);z-index:3}
+.snapnote b{color:var(--ink);font-weight:600}
+.fact{position:absolute;left:12px;bottom:12px;max-width:min(430px,calc(100% - 24px));background:color-mix(in srgb,var(--panel) 93%,transparent);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:8px 12px;font-size:13.5px;z-index:3;display:none}
+.fact b{font-family:Literata,serif;display:block;font-size:13px;color:var(--acc)}
+.fact button{float:right;border:0;background:none;font-size:18px;line-height:1;padding:0 0 4px 10px;color:var(--mute)}
+</style>
+<main class="main">
+  <div class="mapbox" id="mapbox">
+    <svg id="map" aria-label="World map"><g id="zg"><path class="sphere" id="sea"></path><path id="shelf"></path><path id="deep"></path><path class="grat" id="grat"></path><g class="land" id="land"></g><path class="lakes" id="lakes"></path><path class="rivers" id="rivers"></path><path class="ice" id="ice"></path><path class="modern" id="modern"></path><g id="migs"></g></g></svg>
+    <canvas id="relief"></canvas>
+    <svg id="ov"><g id="tlabels"></g><g id="labels"></g><g id="heads"></g><g id="pins"></g></svg>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Show whole world" style="font-size:15px">⤢</button></div>
+    <div class="snapnote" id="snapnote">Loading the atlas…</div>
+    <div class="busy" id="busy">Loading map…</div>
+    <div class="fact" id="fact"></div>
+    <div class="tip" id="tip"></div>
+  </div>
+
+<style>
+.side{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:18px 18px 28px;position:relative}
+.side h2{font-size:26px;margin:2px 0 6px;text-wrap:balance}
+.side h3{font-size:17px;margin:22px 0 8px}
+.side p{margin:0 0 10px}
+.side .lead{font-size:17px;line-height:1.5}
+.l1 .side p,.l1 .side li{font-size:17px;line-height:1.55}
+.meta{color:var(--mute);font-size:13px;margin-bottom:10px}
+.back{border:0;background:none;color:var(--acc);padding:6px 0;font-weight:600;min-height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:0 12px;min-height:34px;font-size:13px}
+.chip:hover{border-color:var(--edge)}
+.mlist{display:grid;gap:2px}
+.mlist button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;border-radius:8px;background:none;padding:7px 6px;min-height:42px}
+.mlist button:hover{background:var(--bg)}
+.mlist small{color:var(--mute);white-space:nowrap;font-size:12px}
+.mlist i{display:block;height:3px;border-radius:2px}
+.card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--ink);background:var(--bg);border-radius:10px;padding:12px 14px;margin:8px 0}
+.card b{font-family:Literata,serif;font-size:17px;display:block}
+.card span{font-size:13px;color:var(--mute)}
+.fig{position:relative;height:150px;margin:6px 0 4px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.acts button,.acts a{border:1px solid var(--line);background:var(--bg);border-radius:18px;padding:0 14px;min-height:38px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;text-decoration:none;color:var(--ink)}
+.acts .pri{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.note{font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
+.note a,.src a{color:inherit}
+.now{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.now span{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px 8px}
+.moments{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.moments li{position:relative;padding:0 0 2px 12px}
+.moments li::before{content:"";position:absolute;left:-5px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.moments button{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;text-align:left;border:0;background:none;padding:6px 4px;border-radius:6px;width:100%;font-size:14px}
+.moments button:hover{background:var(--bg)}
+.moments b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.why{background:var(--bg);border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.chap{border-top:1px solid var(--line)}
+.chap>button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:11px 2px;font-weight:600;font-size:15px}
+.chap>button small{font-weight:400;color:var(--mute);white-space:nowrap}
+.chap div{padding:0 2px 12px}
+.ideas{padding-left:20px;margin:6px 0 12px}
+.ideas li{margin-bottom:6px}
+.qopt{display:grid;gap:8px;margin:12px 0}
+.qopt button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;text-align:left;font-size:15px;font-weight:500;min-height:48px}
+.qopt button.ok{background:#2b8a3e;border-color:#2b8a3e;color:#fff}
+.qopt button.no{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.qopt button:disabled{cursor:default}
+details.gl summary{cursor:pointer;font-weight:600;padding:8px 0}
+details.gl dt{font-weight:600;margin-top:6px}details.gl dd{margin:0 0 4px}
+.handle{display:none}
+@media(max-width:760px){
+  .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .side{position:absolute;left:0;right:0;bottom:0;max-height:52%;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -10px 30px #0003;z-index:6;padding-top:8px}
+  .side.min{max-height:56px;overflow:hidden}
+  .handle{display:block;width:100%;border:0;background:none;padding:4px 0 8px;color:var(--mute);font-size:12px}
+  .handle::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+  .snapnote{font-size:12px}.fact{bottom:64px;font-size:12px;padding:6px 10px}
+}
+</style>
+  <aside class="side min-ready" id="side"><button class="handle" id="handle">Stories, groups and details</button><div id="panel"></div></aside>
+</main>
+
+<style>
+.tl{border-top:1px solid var(--line);background:var(--panel);padding:10px 16px 12px;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:6px 16px;align-items:center;position:relative;z-index:7}
+.year{font-size:clamp(26px,3.4vw,40px);min-width:6.4ch;font-variant-numeric:tabular-nums;white-space:nowrap}
+.era{font-size:12px;color:var(--mute);white-space:nowrap}
+.btns{display:flex;gap:6px}
+.btns button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.btns #play{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.spd{display:grid;gap:0;font-size:12px;color:var(--mute);width:100px}.spd span{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.spd input{width:100%;accent-color:var(--acc);margin:0;height:28px}
+.rail{position:relative;height:72px}
+.rail input{position:absolute;left:0;right:0;top:4px;width:100%;margin:0;height:28px;accent-color:var(--acc);z-index:2;background:transparent}
+.ticks{position:absolute;left:0;right:0;top:0;height:72px}
+.ticks i{position:absolute;top:28px;width:2px;height:7px;background:var(--edge);opacity:.55;transform:translateX(-1px)}
+.ticks b{position:absolute;top:36px;font:500 11px Inter,sans-serif;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.ticks em{position:absolute;height:4px;border-radius:2px;opacity:.85}
+@media(max-width:760px){.tl{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;padding:8px 12px}.era{overflow:hidden;text-overflow:ellipsis}.year{font-size:24px;min-width:0}.rail{grid-column:1/-1}.btns button{width:40px;height:40px}.ticks b.minor{display:none}.spd{width:84px}}
+/* the full timeline: every people, journey and event as a bar on the same scale as the rail */
+.gbtn{position:absolute;left:50%;top:0;transform:translate(-50%,-58%);box-shadow:0 2px 8px #0002;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 14px;font:600 12.5px Inter,sans-serif;color:var(--ink);min-height:32px}
+.gbtn:hover{border-color:var(--acc)}
+.gantt{grid-column:1/-1;display:none;max-height:min(38vh,380px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);position:relative;overscroll-behavior:contain}
+.tl.open .gantt{display:block}
+.tl.open .rail,.tl.open .ticks{height:50px}.tl.open .ticks em{display:none}.tl.al .rail,.tl.al .ticks{height:34px}.tl.al .ticks b{display:none}
+.gin{position:relative;min-width:760px}
+.grow{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;min-height:24px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.grow:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.grow>button{position:sticky;left:0;z-index:2;background:var(--bg);border:0;border-right:1px solid var(--line);text-align:left;font:500 12.5px Inter,sans-serif;color:var(--ink);padding:3px 8px 3px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:100%;cursor:pointer}
+.grow>button:hover{color:var(--acc);text-decoration:underline}
+.grow.on>button{font-weight:700;color:var(--acc)}
+.gtrack{position:relative;height:24px;overflow:hidden}
+.gtrack i{position:absolute;top:6px;height:12px;border-radius:3px;min-width:3px;cursor:pointer}
+.gtrack i.dot{top:5px;width:14px;height:14px;min-width:0;border-radius:50%;transform:translateX(-7px);border:2px solid var(--bg)}
+.gtrack i.fact{top:3px;height:18px;border-radius:0;border-left:1px solid var(--bg);background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.gtrack i.fact:nth-child(even){background:color-mix(in srgb,var(--acc) 38%,transparent)}
+.gtrack i:hover{outline:2px solid var(--ink);outline-offset:1px}
+.ghead{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:170px minmax(0,1fr);background:var(--panel);border-bottom:1px solid var(--line);height:24px;font:500 11px Inter,sans-serif;color:var(--mute)}
+.ghead>span{position:sticky;left:0;background:var(--panel);border-right:1px solid var(--line);padding:5px 8px 0 12px;z-index:5}
+.ghead .gtrack b{position:absolute;top:5px;transform:translateX(-50%);white-space:nowrap;font-weight:500}
+.gsec{position:sticky;top:24px;z-index:3;display:block;box-sizing:border-box;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:var(--panel);font:600 12.5px Literata,serif;color:var(--ink);padding:5px 12px;cursor:pointer}
+.gsec small{font:500 11.5px Inter,sans-serif;color:var(--mute);margin-left:8px}
+.gsec span{position:sticky;left:12px;display:inline-block}.gsec span::before{content:"▾ ";color:var(--acc)}.gsec[aria-expanded=false] span::before{content:"▸ "}
+.gcur{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--acc);z-index:1;pointer-events:none}
+.gfact{padding:6px 12px 8px;font-size:13px;color:var(--ink);border-bottom:1px solid var(--line)}
+.gfact b{color:var(--acc);font-family:Literata,serif}
+@media(max-width:760px){.grow,.ghead{grid-template-columns:118px minmax(0,1fr)}.gantt{max-height:44vh}.gbtn{position:static;transform:none;grid-column:1/-1;justify-self:center;box-shadow:none}}
+</style>
+<footer class="tl" id="tl">
+  <div><div class="year" id="year">—</div><div class="era" id="era"></div></div>
+  <div class="btns"><button id="prev" aria-label="Previous map">⏮</button><button id="play" aria-label="Play">▶</button><button id="next" aria-label="Next map">⏭</button></div>
+  <label class="spd" title="Playback speed"><span id="spdv">1.0×</span><input type="range" id="speed" min="0" max="100" value="50" aria-label="Playback speed"></label>
+  <div class="rail"><div class="ticks" id="ticks"></div><input type="range" id="slider" min="0" max="1000" value="1000" aria-label="Year"></div>
+  <button class="gbtn" id="gbtn" aria-expanded="false" aria-controls="gantt">Show the full timeline ▾</button>
+  <div class="gantt" id="gantt" tabindex="0" aria-label="Full timeline of peoples, journeys and events"></div>
+</footer>
+</div>
+
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson.min.js"></script>
+<script src="content/groups.js"></script>
+<script src="content/extra.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+// distances: shown in miles, in kilometers, or both (Layers > Distances). Text is written in either; numbers are converted when shown.
+let UNITS = 'both';
+const sig2 = v => { if (v < 10) return String(Math.round(v)); const p = 10 ** (Math.floor(Math.log10(v)) - 1); return (Math.round(v / p) * p).toLocaleString('en-US'); };
+const UCONV = {km: [.621371, 'miles', 'mile'], mile: [1.609344, 'km', 'km'], meter: [3.28084, 'feet', 'foot']};
+const units = t => String(t).replace(/(\d[\d,]*(?:\.\d+)?)([ -])(km|kilometers?|miles?|meters?|m)(?![\w²])/g, (all, num, sep, u) => {
+  const k = u[0] === 'k' ? 'km' : u.startsWith('mi') ? 'mile' : 'meter', metric = k !== 'mile', [f, plural, single] = UCONV[k];
+  if (UNITS === 'both' ? false : (UNITS === 'km') === metric) return all;
+  const other = sig2(parseFloat(num.replace(/,/g, '')) * f) + sep + (sep === '-' ? single : plural);
+  return UNITS === 'both' ? `${all} (${other})` : other;
+});
+const esc = s => units(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const {LINEAGES, MIGRATIONS} = window.STORIES, X = window.EXTRA;
+const DATA = 'data/';
+const store = {get(k, d) { try { const v = localStorage.getItem('atlas.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('atlas.' + k, JSON.stringify(v)); } catch (e) {} }};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let LEVEL = clamp(+store.get('level', 2) || 2, 1, 4);
+const bce = () => false;
+const fmtY = y => { const n = Math.abs(Math.round(y)).toLocaleString(); return y < 0 ? `${n} ${bce() ? 'BCE' : 'BC'}` : bce() ? `${Math.round(y)} CE` : `AD ${Math.round(y)}`; };
+const fmtA1 = (k, u) => k >= 1000 ? `${(k/1000).toFixed(k >= 10000 ? 0 : 1)} million ${u}` : `${Math.round(k).toLocaleString()},000 ${u}`;
+const fmtA = k => UNITS === 'km' ? fmtA1(k, 'km²') : UNITS === 'mi' ? fmtA1(k * .386102, 'sq mi') : `${fmtA1(k, 'km²')} (${fmtA1(k * .386102, 'sq mi')})`;
+
+// ----- routes: migrations, voyages, trade routes, slave trades all share one shape
+MIGRATIONS.forEach(m => m.kind = m.id === 'slave' ? 'slavery' : 'migration');
+const ROUTES = [...MIGRATIONS, ...X.ROUTES];
+const KIND = {migration: {t: 'tMig', label: 'Migration'}, voyage: {t: 'tVoy', label: 'Voyage'}, trade: {t: 'tTrade', label: 'Trade route'}, slavery: {t: 'tSlave', label: 'Slave trade'}};
+const kindOn = k => $(KIND[k].t).checked && (k !== 'slavery' || LEVEL > 1);
+const chapterOf = m => X.SLAVERY.chapters.find(c => c.route === m.id);
+const routeKid = m => m.kid || X.KID_M[m.id];
+const EVCOL = {idea: '#1971c2', build: '#b08900', conflict: '#c92a2a', disaster: '#5f3dc4', abolition: '#2b8a3e'};
+const EVNAME = {idea: 'Ideas and inventions', build: 'Great building', conflict: 'Turning point', disaster: 'Disaster', abolition: 'Abolition'};
+const evOn = e => e.k === 'abolition' ? $('tSlave').checked && LEVEL > 1 : $('tEvents').checked && (LEVEL > 1 || e.k === 'idea' || e.k === 'build');
+
+// ----- time scale (piecewise so the deep past doesn't swallow the rail)
+const SEG = [[-125000,0],[-75000,.03],[-10000,.17],[-3000,.29],[0,.47],[1500,.74],[2012,1]];
+const y2u = y => { for (let i=1;i<SEG.length;i++) if (y <= SEG[i][0]) { const [a,ua]=SEG[i-1],[b,ub]=SEG[i]; return ua+(ub-ua)*(y-a)/(b-a); } return 1; };
+const u2y = u => { for (let i=1;i<SEG.length;i++) if (u <= SEG[i][1]) { const [a,ua]=SEG[i-1],[b,ub]=SEG[i]; return a+(b-a)*(u-ua)/(ub-ua); } return 2012; };
+const roundY = y => { const a = Math.abs(y), s = a > 20000 ? 500 : a > 5000 ? 50 : a > 1000 && y < 0 ? 10 : 1; let r = Math.round(y/s)*s; return r === 0 ? 1 : r; };
+const lerpTab = (tab, y) => { if (y <= tab[0][0]) return tab[0][1]; for (let i = 1; i < tab.length; i++) if (y <= tab[i][0]) { const [a, va] = tab[i-1], [b, vb] = tab[i]; return va + (vb - va) * (y - a) / (b - a); } return tab[tab.length-1][1]; };
+// rough global sea level (meters relative to today) through the last ice age
+const SEA = [[-123000,5],[-115000,-20],[-105000,-45],[-80000,-25],[-65000,-85],[-50000,-70],[-30000,-85],[-24000,-125],[-18000,-125],[-12000,-65],[-9000,-30],[-6000,-5],[-4000,0]];
+const popAt = y => Math.exp(lerpTab(X.POP.map(([a, b]) => [a, Math.log(b)]), y));
+const fmtPop = m => m < 1 ? 'under 1 million' : m < 10 ? `about ${Math.round(m)} million` : m < 1000 ? `about ${Math.round(m / 10) * 10} million` : `about ${(m / 1000).toFixed(1)} billion`;
+
+// ----- state
+const S = {year: 2012, snap: null, snapKey: '', feats: [], sel: null, lam: 0, phi: 0, ty: 0, k: 1, globe: false, playing: false, playGroup: null, quiz: null};
+let CAT, YEARS, STR, lineageOf = new Map(), nameYears = new Map();
+const cache = new Map();
+
+// ----- lineage lookup and colors
+const hashHue = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) % 360; };
+const hashCol = s => { const h = hashHue(s), j = (hashHue(s+'x') % 3); return d3.hsl(h, .42 + j*.08, .56 + j*.04).formatHex(); };
+LINEAGES.forEach(L => { L.set = new Set(L.names || []); if (L.re) L.rx = new RegExp(L.re); });
+const findLin = n => { if (!n) return null; if (lineageOf.has(n)) return lineageOf.get(n); const L = LINEAGES.find(L => L.set.has(n) || (L.rx && L.rx.test(n))) || null; lineageOf.set(n, L); return L; };
+const colorOf = n => { const L = findLin(n); return L && L.color ? L.color : hashCol(n); };
+const keyOf = p => $('tRuler').checked ? (p.s || p.p || p.n) : p.n;
+const matches = (p, sel) => { if (!sel || !(sel.L || sel.name)) return false; const xs = [p.n, p.s, p.p]; return sel.L ? xs.some(x => x && findLin(x) === sel.L) : xs.includes(sel.name); };
+const probe = document.createElement('i'); probe.style.cssText = 'position:absolute;width:0;height:0;color:var(--land)'; document.body.appendChild(probe);
+const landCol = () => getComputedStyle(probe).color || '#e9e2d2';
+const isDark = () => { const c = d3.color(landCol()); return c ? (c.r + c.g + c.b) / 3 < 110 : false; };
+const quizHidden = () => S.quiz && !S.quiz.done && !S.quiz.cur.answered;
+
+// ----- map setup: the projection itself spins (drag sideways) and zooms
+const svg = d3.select('#map'), landG = d3.select('#land'), migG = d3.select('#migs');
+const labG = d3.select('#labels'), headG = d3.select('#heads'), pinG = d3.select('#pins'), tlabG = d3.select('#tlabels');
+let W = 0, H = 0, s0 = 1, s0g = 1, cy0 = 0, proj = d3.geoNaturalEarth1(), path = d3.geoPath(proj), prevT = d3.zoomIdentity, syncing = false;
+let modernMesh = null, TERR = null, DEEP = null, REG = null, RIMG = null, COUNTRIES = null;
+const R2D = 180 / Math.PI;
+function fixWind(g) { if (!g) return; const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []; for (const p of polys) if (d3.geoArea({type: 'Polygon', coordinates: p}) > 2 * Math.PI) p.forEach(r => r.reverse()); }
+// approximate ice sheets at the last glacial maximum (hand-drawn outlines)
+const ICE = {type: 'MultiPolygon', coordinates: [
+ [[[-140,60],[-135,57],[-130,52],[-125,48],[-122,47],[-115,48],[-108,48],[-100,46.5],[-95,42],[-90,40],[-85,40],[-80,40.5],[-75,40.5],[-70,41],[-66,44],[-60,45],[-53,47],[-55,52],[-60,56],[-63,60],[-65,63],[-62,67],[-70,71],[-78,74],[-80,77],[-75,80],[-65,83],[-80,83.5],[-95,82],[-110,79],[-123,76],[-127,71],[-133,69],[-140,68],[-141,65],[-140,60]]],
+ [[[-73,78],[-60,76],[-54,70],[-52,65],[-48,60],[-43,59.5],[-38,65],[-22,70],[-18,76],[-20,81],[-35,83.5],[-60,82.5],[-73,78]]],
+ [[[-24.5,65.5],[-22,63.5],[-18,63.2],[-13.5,64.8],[-15,66.6],[-22,66.6],[-24.5,65.5]]],
+ [[[-10,52],[-6,51.5],[-3,52],[0,53],[4,54],[8,53.5],[10,53],[14,52.5],[18,52.5],[22,53.5],[26,54.5],[30,56],[34,58],[38,60],[42,62],[46,65],[52,67],[58,68],[66,69],[72,72],[85,75],[100,78],[100,81],[70,81.5],[40,81],[15,80.5],[10,78],[14,72],[8,67],[3,62],[-2,61],[-8,58.5],[-11,55],[-10,52]]],
+ [[[-75,-38],[-71.5,-38],[-71,-45],[-71.5,-50],[-69,-52.5],[-68,-55.5],[-75,-54],[-76,-47],[-75,-38]]],
+ [[[6,44.5],[10,46],[14,46.5],[15,47.5],[10,47.8],[6.5,46.8],[6,44.5]]]]};
+ICE.coordinates.forEach(p => { if (d3.geoArea({type: 'Polygon', coordinates: p}) > 2 * Math.PI) p.forEach(r => r.reverse()); });
+const ICELBL = [['Laurentide Ice Sheet', [-88, 57]], ['Scandinavian Ice Sheet', [28, 66]], ['Beringia (dry land)', [-172, 62]], ['Doggerland', [3, 55.6]], ['Sunda', [108, 3]], ['Sahul', [137, -10]]];
+const RIVLBL = [['Nile', [32.6, 21], 1], ['Amazon', [-60, -3], 1], ['Mississippi', [-90.6, 34], 1], ['Yangtze', [112, 30.4], 1], ['Yellow River', [110.5, 37.6], 2], ['Indus', [69.6, 28], 1], ['Ganges', [83, 25.6], 1], ['Tigris', [44.6, 34.3], 2], ['Euphrates', [40, 35], 2], ['Danube', [24, 44], 2], ['Rhine', [7.6, 50.6], 2], ['Volga', [46, 50], 2], ['Congo', [20, 0.5], 1], ['Niger', [3, 13], 2], ['Mekong', [105, 15], 2], ['Zambezi', [30, -16.2], 2]];
+
+function makeProj(st = S) {
+  if (st.globe) return d3.geoOrthographic().rotate([st.lam, st.phi]).scale(s0g * st.k).translate([W/2, H/2 + 6]).clipAngle(90).precision(.4);
+  return d3.geoNaturalEarth1().rotate([st.lam, 0]).scale(s0 * st.k).translate([W/2, cy0 + st.ty]).precision(.4);
+}
+function clampTy() {
+  if (S.globe) { S.ty = 0; return; }
+  const p = makeProj(), half = Math.abs(p([0, 89.9])[1] - p([0, 0])[1]), lim = Math.max(0, half - (H - 40) / 2);
+  S.ty = clamp(S.ty, -lim, lim);
+}
+const wrap = l => ((l + 540) % 360) - 180;
+const resFor = () => S.k >= 2.5 ? 'hi' : 'lo';
+const zoom = d3.zoom().scaleExtent([1, 60]).clickDistance(5).on('zoom', e => {
+  const t = e.transform, p = prevT; prevT = t;
+  if (syncing) return;
+  const se = e.sourceEvent, kOld = S.k;
+  if (t.k !== p.k) {
+    S.k = t.k;
+    const pt = se && (se.type === 'wheel' || se.touches) ? d3.pointer(se.touches ? se.touches[0] : se, svg.node()) : [W/2, H/2];
+    if (!S.globe) {
+      const before = makeProj({...S, k: kOld}), g = before.invert(pt);
+      if (g && isFinite(g[0])) for (let i = 0; i < 2; i++) {
+        const q = makeProj()(g), d = makeProj({...S, lam: S.lam + 1})(g)[0] - q[0];
+        if (Math.abs(d) > 1e-6) S.lam = wrap(S.lam + (pt[0] - q[0]) / d);
+        S.ty += pt[1] - makeProj()(g)[1];
+      }
+    }
+    if (S.snap !== null && S.snapKey !== curKey()) showSnap(S.snap, true, S.blank);
+  } else {
+    const dx = t.x - p.x, dy = t.y - p.y, s = (S.globe ? s0g : s0) * S.k;
+    if (S.globe) { S.lam = wrap(S.lam + dx / s * R2D); S.phi = clamp(S.phi - dy / s * R2D, -85, 85); }
+    else { S.lam = wrap(S.lam + dx / (s * .8707) * R2D); S.ty += dy; }
+  }
+  clampTy(); requestDraw();
+});
+svg.call(zoom).on('dblclick.zoom', null);
+let drawQueued = false, reliefT = null;
+function requestDraw() { if (drawQueued) return; drawQueued = true; requestAnimationFrame(() => { drawQueued = false; redraw(); }); }
+function redraw() {
+  proj = makeProj(); path = d3.geoPath(proj);
+  d3.select('#sea').attr('d', path({type: 'Sphere'})).attr('fill', 'var(--sea)');
+  d3.select('#grat').attr('d', path(d3.geoGraticule10()));
+  landG.selectAll('path').attr('d', path);
+  drawGeo(); drawModern(); drawRoutes();
+  drawRelief(S.globe ? 5 : 4); clearTimeout(reliefT); reliefT = setTimeout(() => drawRelief(S.globe ? 1.5 : 1), 170);
+}
+function layout() {
+  const r = $('mapbox').getBoundingClientRect(); W = r.width; H = r.height; if (!W || !H) return;
+  const f = d3.geoNaturalEarth1().fitExtent([[8, 34], [W-8, H-8]], {type: 'Sphere'}); s0 = f.scale(); cy0 = f.translate()[1];
+  s0g = Math.max(60, Math.min(W, H - 40) / 2 - 8);
+  zoom.extent([[0,0],[W,H]]);
+  clampTy(); redraw();
+}
+const ro = new ResizeObserver(() => layout()); ro.observe($('mapbox'));
+let anim = null;
+function animateTo(to, ms = 700) {
+  if (anim) anim.stop();
+  if (reduced) ms = 1;
+  const from = {lam: S.lam, phi: S.phi, k: S.k, ty: S.ty};
+  const tgt = {lam: S.lam + wrap((to.lam ?? S.lam) - S.lam), phi: to.phi ?? S.phi, k: to.k ?? S.k, ty: to.ty ?? S.ty};
+  anim = d3.timer(el => {
+    const u = Math.min(1, el / ms), e = d3.easeCubicInOut(u);
+    for (const key in from) S[key] = from[key] + (tgt[key] - from[key]) * e;
+    S.lam = wrap(S.lam);
+    if (u === 1) { anim.stop(); anim = null; clampTy(); syncing = true; svg.call(zoom.transform, d3.zoomIdentity.scale(S.k)); syncing = false; if (S.snap !== null && S.snapKey !== curKey()) showSnap(S.snap, true, S.blank); }
+    redraw();
+  });
+}
+const routeCenter = m => d3.geoCentroid({type: 'MultiPoint', coordinates: m.paths.flat()});
+const centreOn = c => animateTo({lam: -c[0], phi: S.globe ? -clamp(c[1], -60, 60) : S.phi});
+
+// ----- geography layers: ice-age shelf, ice sheets, rivers, lakes
+const seaLevel = () => lerpTab(SEA, S.year);
+function drawGeo() {
+  const sl = seaLevel(), iceOn = $('tIce').checked && sl < -8, f = clamp(-sl / 120);
+  d3.select('#shelf').attr('d', iceOn && DEEP ? path({type: 'Sphere'}) : null).attr('fill', 'var(--shelf)').attr('opacity', f);
+  d3.select('#deep').attr('d', iceOn && DEEP ? path(DEEP) : null).attr('fill', 'var(--sea)');
+  d3.select('#ice').attr('d', iceOn ? path(ICE) : null).attr('opacity', clamp((-sl - 20) / 100) * .82);
+  const t = $('tTerrain').checked && TERR;
+  d3.select('#rivers').attr('d', t ? path(TERR.rivers) : null);
+  d3.select('#lakes').attr('d', t ? path(TERR.lakes) : null);
+}
+// relief shading: a gray hillshade image re-projected onto the map as soft shadows and highlights
+const rc = $('relief'), rctx = rc.getContext('2d');
+function drawRelief(q) {
+  if (!RIMG || !$('tTerrain').checked || !W) { if (rc.width !== 1) rc.width = 1; return; }
+  const cw = Math.max(1, Math.round(W / q)), ch = Math.max(1, Math.round(H / q)); rc.width = cw; rc.height = ch;
+  const out = rctx.createImageData(cw, ch), o = new Uint32Array(out.data.buffer), iw = RIMG.w, ih = RIMG.h, src = RIMG.d;
+  const s = proj.scale(), [tx, ty] = proj.translate(), dark = isDark(), fz = clamp(1.25 - S.k / 14, .45, 1), sh = (dark ? .95 : .62) * fz, hl = (dark ? .14 : .3) * fz;
+  const put = (idx, lon, lat) => {
+    const fu = ((lon + 180) % 360 + 360) % 360 / 360 * iw - .5, fv = clamp((90 - lat) / 180 * ih - .5, 0, ih - 1.001);
+    const u0 = Math.floor(fu), v0 = fv | 0, a = fu - u0, b = fv - v0, ua = ((u0 % iw) + iw) % iw, ub = (ua + 1) % iw, r0 = v0 * iw, r1 = r0 + iw;
+    const d = (src[r0 + ua] * (1 - a) + src[r0 + ub] * a) * (1 - b) + (src[r1 + ua] * (1 - a) + src[r1 + ub] * a) * b - 128;
+    if (d < -3) o[idx] = Math.min(70, (-d * sh) | 0) << 24; else if (d > 3) o[idx] = (Math.min(40, (d * hl) | 0) << 24) | 0xffffff;
+  };
+  if (!S.globe) {
+    const raw = d3.geoNaturalEarth1Raw;
+    for (let j = 0; j < ch; j++) {
+      const y = -((j + .5) * q - ty) / s, ph = raw.invert(0, y)[1];
+      if (!(Math.abs(ph) < 1.5707) || Math.abs(raw(0, ph)[1] - y) > 1e-3) continue;
+      const xs = raw(1, ph)[0], lat = ph * R2D;
+      for (let i = 0; i < cw; i++) { const l = ((i + .5) * q - tx) / s / xs; if (l < -Math.PI || l > Math.PI) continue; put(j * cw + i, l * R2D - S.lam, lat); }
+    }
+  } else {
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+      const px = (i + .5) * q, py = (j + .5) * q, dx = (px - tx) / s, dy = (py - ty) / s; if (dx * dx + dy * dy >= .998) continue;
+      const g = proj.invert([px, py]); if (g) put(j * cw + i, g[0], g[1]);
+    }
+  }
+  rctx.putImageData(out, 0, 0);
+}
+
+// ----- land
+function drawLand(fade) {
+  const lc = landCol(), old = landG.selectAll('g.snap');
+  const g = landG.append('g').attr('class', 'snap');
+  g.selectAll('path').data(S.feats).join('path').attr('d', path).each(function(d){ styleOne(this, d, lc); });
+  const dur = Math.min(450, 500 / speed());
+  if (fade && !reduced && dur > 60) { g.style('opacity', 0); requestAnimationFrame(() => g.style('transition', `opacity ${dur}ms`).style('opacity', 1)); old.classed('old', true); setTimeout(() => old.remove(), dur + 40); }
+  else old.remove();
+  // label anchors (largest piece of each group), kept in lon/lat so they follow any rotation
+  const best = new Map();
+  for (const f of S.feats) {
+    if (!f.properties.n || !f.geometry) continue;
+    const gm = f.geometry, polys = gm.type === 'Polygon' ? [gm.coordinates] : gm.coordinates;
+    let bp = null, ba = -1; for (const c of polys) { const a = d3.geoArea({type:'Polygon',coordinates:c}); if (a > ba) { ba = a; bp = c; } }
+    if (!bp) continue;
+    const c = d3.geoCentroid({type: 'Polygon', coordinates: bp}); if (!isFinite(c[0])) continue;
+    const o = best.get(f.properties.n); if (!o || ba > o.a) best.set(f.properties.n, {n: f.properties.n, a: ba, c, p: f.properties});
+  }
+  S.labels = [...best.values()].sort((a, b) => b.a - a.a);
+  landG.classed('nob', !$('tBorders').checked);
+  drawOverlay();
+}
+function styleOne(el, d, lc) {
+  const p = d.properties;
+  if (!p.n) { el.setAttribute('fill', lc); el.classList.remove('sel'); el.style.opacity = ''; el.style.stroke = ''; return; }
+  const on = matches(p, S.sel), dims = S.sel && (S.sel.L || S.sel.name || S.sel.M), dim = dims && !on;
+  // a land shown in its ruler's color is drawn in a lighter tint of it, so the home country stands out from the lands it ruled
+  const key = keyOf(p), base = colorOf(key), c = quizHidden() ? (on ? '#f2b705' : lc) : key !== p.n ? d3.interpolateRgb(base, lc)(.38) : base;
+  const fill = dim && !quizHidden() ? d3.interpolateRgb(lc, c)(.22) : c;
+  el.setAttribute('fill', fill);
+  // each border is a darker shade of the color it encloses
+  el.style.stroke = on ? '' : (isDark() ? d3.interpolateRgb(fill, '#000')(.55) : d3.interpolateRgb(fill, '#1d2a26')(.5));
+  el.classList.toggle('sel', !!on);
+  el.style.opacity = dim ? '' : '.92';
+}
+function restyle() { const lc = landCol(); landG.selectAll('g.snap:not(.old) path').each(function(d){ styleOne(this, d, lc); }); drawOverlay(); }
+function drawModern() { d3.select('#modern').attr('d', $('tModern').checked && modernMesh ? path(modernMesh) : null); }
+
+// ----- overlay: labels, terrain names, arrowheads and event pins, in screen space so they stay crisp
+const visible = c => !S.globe || d3.geoDistance(c, [-S.lam, -S.phi]) < 1.45;
+const evWin = y => y < -10000 ? 4000 : y < -3000 ? 700 : y < 0 ? 150 : y < 1400 ? 60 : y < 1800 ? 25 : 12;
+const evVisible = e => e === (S.sel && S.sel.E) || (evOn(e) && (e.k === 'abolition' ? S.year >= e.y - 4 && S.year <= e.y + 35 : Math.abs(S.year - e.y) <= evWin(e.y)));
+function drawOverlay() {
+  if (!W) return;
+  const boxes = [], out = [], s = proj.scale(), s2 = s * s, hide = quizHidden();
+  const place = (x, y, w, h) => { const b = [x - w/2, y - h/2, x + w/2, y + h/2]; if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return false; boxes.push(b); return true; };
+  // pins first so labels avoid them
+  const pins = [];
+  if (!S.quiz) for (const e of X.EVENTS) { if (!evVisible(e) || !visible(e.c)) continue; const xy = proj(e.c); if (!xy || xy[0] < 0 || xy[1] < 0 || xy[0] > W || xy[1] > H) continue; pins.push({e, x: xy[0], y: xy[1]}); boxes.push([xy[0] - 9, xy[1] - 9, xy[0] + 9, xy[1] + 9]); }
+  const heads = [], slOpen = S.sel && S.sel.SL;
+  migG.selectAll('g').each(function(d){ const at = d.tip ? d.tip[1] : d.mid; if (!at || !visible(at)) return; const b = proj(at), a = d.tip ? proj(d.tip[0]) : null; if (!b || (a && Math.hypot(b[0]-a[0], b[1]-a[1]) > W / 3)) return;
+    let label = hide || !d.label || (d.m.kind === 'slavery' && !slOpen && !(S.sel && S.sel.M === d.m)) ? '' : d.label; if (label && !place(b[0] + 14 + label.length * 3.4, b[1] - 12, label.length * 6.8 + 8, 15)) label = '';
+    heads.push({a, b, col: d.m.color, label, dim: d.dim}); });
+  if ($('tLabels').checked && S.labels && !hide) {
+    for (const L of S.labels) {
+      if (!visible(L.c)) continue;
+      const xy = proj(L.c); if (!xy) continue; const [x, y] = xy, px = L.a * s2 * (S.globe ? 1.6 : 1);
+      if (px < 330 || x < 0 || y < 0 || x > W || y > H) continue;
+      const big = px > 3300; if (!place(x, y, L.n.length * (big ? 8.3 : 6.9) + 8, big ? 18 : 15)) continue;
+      out.push({x, y, n: L.n, big, on: matches(L.p, S.sel)});
+      if (out.length > 140) break;
+    }
+  }
+  const dims = S.sel && (S.sel.L || S.sel.name || S.sel.M);
+  labG.selectAll('text').data(out).join('text').attr('class', d => 'lbl' + (d.big ? ' big' : '')).attr('x', d => d.x).attr('y', d => d.y + 4)
+    .style('opacity', d => dims && !d.on ? .45 : 1).text(d => d.n.length > 34 ? d.n.slice(0, 32) + '…' : d.n);
+  // terrain, river and ice-age names
+  const tl = [];
+  const addT = (n, c, cls) => { if (!visible(c)) return; const xy = proj(c); if (!xy || xy[0] < 0 || xy[1] < 0 || xy[0] > W || xy[1] > H) return; if (place(xy[0], xy[1], n.length * 6.6 + 8, 14)) tl.push({n, x: xy[0], y: xy[1], cls}); };
+  if (!hide) {
+    const sl = seaLevel(); if ($('tIce').checked && sl < -60) for (const [n, c] of ICELBL) addT(n, c, 'i');
+    if ($('tTerrain').checked && REG) {
+      for (const [n, c, r] of RIVLBL) if (r === 1 ? S.k >= 1.7 : S.k >= 2.8) addT(n, c, 'w');
+      for (const r of REG) if (r.r <= 1 ? S.k >= 1.7 : S.k >= 2.8) addT(r.n, r.c, '');
+    }
+  }
+  tlabG.selectAll('text').data(tl).join('text').attr('class', d => 'tlbl ' + d.cls).attr('x', d => d.x).attr('y', d => d.y + 4).text(d => d.n);
+  // arrowheads and route names
+  headG.selectAll('g').data(heads).join(en => { const g = en.append('g'); g.append('path'); g.append('text').attr('class','mlbl'); return g; })
+    .each(function(d){
+      const g = d3.select(this).style('opacity', d.dim ? .25 : 1);
+      if (d.a) { const ang = Math.atan2(d.b[1]-d.a[1], d.b[0]-d.a[0]), z = 9, P = k => [d.b[0]+Math.cos(ang+k)*z, d.b[1]+Math.sin(ang+k)*z]; g.select('path').attr('d', 'M' + [P(0), P(2.5), P(-2.5)].join('L') + 'Z').attr('fill', d.col).attr('stroke', 'var(--sea)').attr('stroke-width', 1); }
+      else g.select('path').attr('d', null);
+      g.select('text').attr('x', d.b[0] + 10).attr('y', d.b[1] - 8).attr('fill', d.col).text(d.label || '');
+    });
+  const showNames = pins.length <= 7 || S.k >= 2.5;
+  pinG.selectAll('g').data(pins, d => d.e.t).join(en => { const g = en.append('g'); g.append('circle'); g.append('text'); return g; })
+    .attr('transform', d => `translate(${d.x},${d.y})`).on('click', (ev, d) => { ev.stopPropagation(); selectEvent(d.e); })
+    .each(function(d){ const on = S.sel && S.sel.E === d.e; d3.select(this).select('circle').attr('r', on ? 9 : 6.5).attr('fill', EVCOL[d.e.k]); d3.select(this).select('text').attr('x', 11).attr('y', 4).text(showNames || on ? d.e.t : ''); });
+}
+
+// ----- routes
+const cutLine = (pts, t) => {
+  const d = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const x = d3.geoDistance(pts[i-1], pts[i]); d.push(x); tot += x; }
+  let goal = tot * t, out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    if (goal <= d[i-1]) { const f = d[i-1] ? goal / d[i-1] : 0, ip = d3.geoInterpolate(pts[i-1], pts[i]); out.push(ip(f)); return {line: out, tip: [ip(Math.max(0, f - .02 / Math.max(d[i-1], .02) * .3)), ip(f)]}; }
+    goal -= d[i-1]; out.push(pts[i]);
+  }
+  const n = pts.length, ip = d3.geoInterpolate(pts[n-2], pts[n-1]); return {line: out, tip: [ip(.9), pts[n-1]]};
+};
+const routeMode = m => m.kind === 'trade' ? 'static' : m.kind === 'slavery' ? 'flow' : 'grow';
+function routeState(m, y) {
+  if (routeMode(m) !== 'grow') return y >= m.start && y <= m.end ? 1 : null;
+  const span = Math.max(1, m.end - m.start), linger = Math.max(span * .5, 40);
+  if (y < m.start - span * .04 - 1 || y > m.end + linger) return null;
+  return clamp((y - m.start) / span);
+}
+function drawRoutes() {
+  const rows = [];
+  if (!S.quiz) for (const m of ROUTES) {
+    const focus = S.sel && S.sel.M === m; if (!focus && !kindOn(m.kind)) continue;
+    const t = routeState(m, S.year); if (t === null && !focus) continue;
+    const tt = t === null ? 1 : t, mode = routeMode(m);
+    m.paths.forEach((p, i) => { const c = cutLine(p, Math.max(tt, .002)); rows.push({m, mode, full: p, line: c.line, tip: mode !== 'static' && tt > .01 ? c.tip : null, mid: mode === 'static' && i === 0 ? cutLine(p, .5).tip[1] : null, label: i === 0 ? m.short : '', dim: S.sel && S.sel.M && !focus}); });
+  }
+  const g = migG.selectAll('g').data(rows).join(en => { const g = en.append('g'); g.append('path').attr('class', 'migl ghost'); g.append('path').attr('class', 'migl prog'); g.append('path').attr('class', 'hit'); return g; });
+  g.style('opacity', d => d.dim ? .25 : 1).on('click', (e, d) => { e.stopPropagation(); selectRoute(d.m); });
+  g.select('.ghost').attr('d', d => path({type: 'LineString', coordinates: d.full})).attr('stroke', d => d.m.color).attr('stroke-width', d => d.mode === 'static' ? 2.2 : 1.5).attr('stroke-dasharray', d => d.mode === 'static' ? '7 4' : '2 4').attr('stroke-opacity', d => d.mode === 'flow' ? 0 : .85);
+  g.select('.prog').attr('d', d => d.mode === 'static' ? null : path({type: 'LineString', coordinates: d.line})).attr('stroke', d => d.m.color).attr('stroke-width', d => d.mode === 'flow' ? 2.4 : 3.2);
+  g.select('.hit').attr('d', d => path({type: 'LineString', coordinates: d.full}));
+  drawOverlay();
+}
+
+// ----- loading snapshots (low detail for the world view, high detail when zoomed in)
+const snapFor = y => { let s = YEARS[0]; for (const v of YEARS) if (v <= y) s = v; return s; };
+function getSnap(y, res) {
+  const key = res + ':' + y; if (cache.has(key)) return cache.get(key);
+  const e = CAT.years.find(d => d.y === y);
+  const pr = fetch(`${DATA}${res}/${e.file}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(t => topojson.feature(t, t.objects.f).features.map(f => (fixWind(f.geometry), f)));
+  cache.set(key, pr); pr.catch(() => cache.delete(key)); return pr;
+}
+const curKey = () => resFor() + ':' + S.snap + (S.blank ? 'b' : '');
+async function showSnap(y, noFade, blank = false) {
+  const res = resFor(), key = res + ':' + y + (blank ? 'b' : ''); if (S.snapKey === key) return; S.want = key;
+  const slow = setTimeout(() => $('busy').style.display = 'block', 250);
+  let feats = await getSnap(y, res).catch(() => null);
+  if (feats && blank) feats = feats.map(f => ({type: 'Feature', geometry: f.geometry, properties: {n: null, s: null, p: null, a: f.properties.a}}));
+  clearTimeout(slow); $('busy').style.display = 'none';
+  if (!feats || S.want !== key) return;
+  const fade = !noFade && S.snap !== null && (S.snap !== y || S.blank !== blank);
+  S.snap = y; S.blank = blank; S.snapKey = key; S.feats = feats; drawLand(fade); note();
+  const i = YEARS.indexOf(y); [YEARS[i+1], YEARS[i-1]].forEach(v => v !== undefined && getSnap(v, res).catch(() => {}));
+  if (S.sel && (S.sel.L || S.sel.name) && !S.quiz) renderPanel(false);
+}
+function note() {
+  if (S.snap === null) return; const sl = seaLevel();
+  $('snapnote').innerHTML = (S.blank ? `No map of groups for <b>${esc(fmtY(-45000))} to ${esc(fmtY(-10000))}</b>: follow the migration arrows` : `Borders as of <b>${esc(fmtY(S.snap))}</b>`) + ($('tIce').checked && sl < -8 ? ` · seas about <b>${units(Math.round(-sl / 5) * 5 + ' meters')}</b> lower than today` : '');
+}
+function setYear(y, fromSlider) {
+  S.year = clamp(y, -123000, 2012);
+  $('year').textContent = fmtY(S.year);
+  $('era').textContent = eraName(S.year) + ' · world: ' + fmtPop(popAt(S.year)) + ' people';
+  if (!fromSlider) $('slider').value = Math.round(y2u(S.year) * 1000);
+  const sy = snapFor(S.year), pr = showSnap(sy, false, sy === YEARS[0] && S.year > -45000); drawGeo(); drawRoutes(); markChart(); showFact(); note(); markGantt();
+  return pr;
+}
+const eraName = y => y < -12000 ? 'Ice Age' : y < -3300 ? 'Stone Age' : y < -1200 ? 'Bronze Age' : y < 500 ? 'Iron Age · classical era' : y < 1450 ? 'Middle Ages' : y < 1750 ? 'Early modern era' : y < 1914 ? 'Age of empires' : 'Modern era';
+function showFact() {
+  const f = $('tFacts').checked && !S.quiz && X.FACTS.find(f => S.year >= f[0] && S.year < f[1] || (S.year === 2012 && f[1] === 2012)), el = $('fact');
+  if (!f) { el.style.display = 'none'; return; }
+  if (el.dataset.k !== String(f[0])) { el.dataset.k = f[0]; el.innerHTML = `<button aria-label="Hide facts" title="Hide facts">×</button><b>Meanwhile, ${esc(fmtY(f[0]))} to ${esc(fmtY(f[1]))}</b>${esc(f[2])}`; el.querySelector('button').onclick = () => { $('tFacts').checked = false; store.set('tFacts', false); showFact(); }; }
+  el.style.display = 'block';
+}
+
+// ----- timeline rail
+function drawTicks() {
+  const T = [-100000, -10000, -3000, -1000, 1, 500, 1000, 1500, 1800, 1900, 2000];
+  const keepM = new Set([-10000, 1, 1000, 1500, 2000]);
+  let h = YEARS.map(y => `<i style="left:${y2u(y)*100}%"></i>`).join('');
+  h += T.map(y => `<b class="${keepM.has(y) ? '' : 'minor'}" style="left:${clamp(y2u(y)*100, 3, 97)}%">${y < 0 ? (Math.abs(y) >= 10000 ? Math.abs(y)/1000 + 'k' : Math.abs(y)) + (bce() ? ' BCE' : ' BC') : y === 1 ? (bce() ? '1 CE' : 'AD 1') : y}</b>`).join('');
+  h += MIGRATIONS.filter(m => m.kind === 'migration').map(m => `<em style="left:${y2u(m.start)*100}%;width:${Math.max(.4, (y2u(m.end)-y2u(m.start))*100)}%;background:${m.color};top:${54+(m.lane||0)*6}px" title="${esc(m.title)}"></em>`).join('');
+  $('ticks').innerHTML = h;
+}
+// ----- the full timeline: one row per people, journey and kind of event, on the same time scale as the rail
+const G = {open: false, shut: new Set(store.get('gshut', [])), runs: null};
+const gx = y => (y2u(clamp(y, -123000, 2012)) * 100).toFixed(3) + '%';
+const gw = (a, b) => Math.max(.25, (y2u(Math.min(b, 2012)) - y2u(Math.max(a, -123000))) * 100).toFixed(3) + '%';
+function gRuns() {   // for each people: the stretches of maps it appears on, with its size on each
+  if (G.runs) return G.runs; G.runs = new Map();
+  for (const L of LINEAGES) { const d = series({L}), peak = Math.max(1e-9, ...d.map(x => x.a)), segs = []; d.forEach((x, i) => { if (x.a > 0) segs.push([x.y, i + 1 < d.length ? d[i + 1].y : 2012, x.a / peak]); }); G.runs.set(L.id, segs); }
+  return G.runs;
+}
+function drawGantt() {
+  const el = $('gantt'); if (!G.open) { el.innerHTML = ''; alignRail(); return; }
+  const T = [-100000, -10000, -3000, -1000, 1, 500, 1000, 1500, 1800, 2000], runs = gRuns(), secs = [];
+  const bar = (m, sel) => `<i style="left:${gx(m.start)};width:${gw(m.start, m.end)};background:${m.color}" title="${esc(m.title + ', ' + fmtY(m.start) + ' to ' + fmtY(m.end))}"></i>`;
+  const onL = L => S.sel && S.sel.L === L, onM = m => S.sel && S.sel.M === m;
+  secs.push(['peoples', 'Peoples and empires', 'darker where larger', LINEAGES.filter(L => (runs.get(L.id) || []).length).map(L => ({k: 'L:' + L.id, on: onL(L), label: L.label, html: runs.get(L.id).map(([a, b, f]) => `<i style="left:${gx(a)};width:${gw(a, b)};background:${L.color};opacity:${(.3 + .7 * f).toFixed(2)}" title="${esc(L.label + ', map of ' + fmtY(a))}" data-y="${a}"></i>`).join('')}))]);
+  const routes = (kind) => ROUTES.filter(m => m.kind === kind).map(m => ({k: 'M:' + m.id, on: onM(m), label: m.short || m.title, html: bar(m)}));
+  secs.push(['mig', 'Migrations', '', routes('migration')], ['trade', 'Trade routes', '', routes('trade')], ['voy', 'Voyages of explorers', '', routes('voyage')]);
+  const kinds = LEVEL > 1 ? ['idea', 'build', 'conflict', 'disaster', 'abolition'] : ['idea', 'build'];
+  secs.push(['ev', 'Events and inventions', 'tap a dot', kinds.map(k => ({k: '', label: EVNAME[k], html: X.EVENTS.map((e, i) => e.k === k ? `<i class="dot" style="left:${gx(e.y)};background:${EVCOL[k]}" title="${esc(fmtY(e.y) + ': ' + e.t)}" data-ev="${i}"></i>` : '').join('')}))]);
+  if (LEVEL > 1) secs.push(['sl', 'Slavery and abolition', '', [{k: 'SL', on: S.sel && S.sel.SL && !S.sel.M, label: 'The full picture', html: ''}, ...routes('slavery')]]);
+  secs.push(['facts', 'Meanwhile, around the world', 'tap a period', [{k: '', label: 'Period by period', html: X.FACTS.map((f, i) => `<i class="fact" style="left:${gx(f[0])};width:${gw(f[0], f[1])}" title="${esc(fmtY(f[0]) + ' to ' + fmtY(f[1]))}" data-fact="${i}"></i>`).join('')}]]);
+  let h = `<div class="gin"><div class="ghead"><span>Tap any row</span><div class="gtrack">${T.map(y => `<b style="left:${gx(y)}">${y < 0 ? (Math.abs(y) >= 10000 ? Math.abs(y) / 1000 + 'k' : Math.abs(y)) + (bce() ? ' BCE' : ' BC') : y === 1 ? (bce() ? '1 CE' : 'AD 1') : y}</b>`).join('')}</div></div>`;
+  for (const [id, title, hint, rows] of secs) {
+    const shut = G.shut.has(id);
+    h += `<button class="gsec" data-sec="${id}" aria-expanded="${!shut}"><span>${esc(title)}<small>${rows.length > 1 ? rows.length : ''}${hint ? (rows.length > 1 ? ' · ' : '') + hint : ''}</small></span></button>`;
+    if (!shut) h += rows.map(r => `<div class="grow${r.on ? ' on' : ''}" data-k="${esc(r.k)}"><button title="${esc(r.label)}">${esc(r.label)}</button><div class="gtrack">${r.html}</div></div>`).join('');
+    if (id === 'facts' && !shut) h += `<div class="gfact" id="gfact"></div>`;
+  }
+  h += `<div class="ghead" style="position:static;visibility:hidden;height:0;border:0"><span></span><div class="gtrack" id="gscale"></div></div><div class="gcur" id="gcur"></div></div>`;
+  el.innerHTML = h; alignRail(); markGantt();
+}
+function alignRail() {   // on a wide screen, line the slider up with the chart below it, so one year sits at one place in both
+  const rail = document.querySelector('.rail'), g = $('gantt'), sc = $('gscale'); rail.style.gridColumn = rail.style.marginLeft = rail.style.width = ''; $('tl').classList.remove('al');
+  if (!G.open || !sc) return;
+  if (g.scrollWidth > g.clientWidth + 6) { g.scrollLeft = Math.max(0, sc.offsetWidth * y2u(S.year) - (g.clientWidth - sc.offsetLeft) * .6); return; }
+  rail.style.gridColumn = '1/-1'; $('tl').classList.add('al'); const r = sc.getBoundingClientRect(), tl = $('tl'), left = tl.getBoundingClientRect().left + parseFloat(getComputedStyle(tl).paddingLeft);
+  rail.style.marginLeft = (r.left - left) + 'px'; rail.style.width = r.width + 'px';
+}
+addEventListener('resize', () => { if (G.open) { alignRail(); markGantt(); } });
+function markGantt() {
+  if (!G.open) return; const c = $('gcur'), sc = $('gscale'); if (!c || !sc) return;
+  c.style.left = (sc.offsetLeft + sc.offsetWidth * y2u(S.year)) + 'px';
+  const gf = $('gfact'); if (gf) { const f = X.FACTS.find(f => S.year >= f[0] && S.year < f[1] || (S.year === 2012 && f[1] === 2012)); gf.innerHTML = f ? `<b>${esc(fmtY(f[0]))} to ${esc(fmtY(f[1]))}:</b> ${esc(f[2])}` : ''; }
+}
+$('gbtn').onclick = () => { G.open = !G.open; $('tl').classList.toggle('open', G.open); $('gbtn').setAttribute('aria-expanded', G.open); $('gbtn').textContent = G.open ? 'Hide the full timeline ▴' : 'Show the full timeline ▾'; drawGantt(); };
+$('gantt').addEventListener('click', e => {
+  const sec = e.target.closest('.gsec'); if (sec) { const id = sec.dataset.sec; G.shut.has(id) ? G.shut.delete(id) : G.shut.add(id); store.set('gshut', [...G.shut]); const st = $('gantt').scrollTop; drawGantt(); $('gantt').scrollTop = st; return; }
+  const t = e.target, row = t.closest('.grow'); if (!row) return;
+  const keep = () => { const st = $('gantt').scrollTop, sl = $('gantt').scrollLeft; drawGantt(); $('gantt').scrollTop = st; $('gantt').scrollLeft = sl; };
+  if (t.dataset.ev) { selectEvent(X.EVENTS[+t.dataset.ev]); keep(); return; }
+  if (t.dataset.fact) { stopPlay(); setYear(X.FACTS[+t.dataset.fact][0]); return; }
+  const k = row.dataset.k;
+  if (k === 'SL') selectSlavery();
+  else if (k.startsWith('L:')) { const L = LINEAGES.find(L => L.id === k.slice(2)); select({L}); if (t.dataset.y) setYear(+t.dataset.y); }
+  else if (k.startsWith('M:')) selectRoute(ROUTES.find(m => m.id === k.slice(2)));
+  else if (t.classList.contains('gtrack')) { stopPlay(); const r = t.getBoundingClientRect(); setYear(roundY(u2y(clamp((e.clientX - r.left) / r.width, 0, 1)))); return; }
+  else return;
+  keep();
+});
+$('slider').addEventListener('input', e => { stopPlay(); setYear(roundY(u2y(e.target.value / 1000)), true); });
+$('prev').onclick = () => { stopPlay(); const s = snapFor(S.year), i = YEARS.indexOf(s); setYear(S.year > s ? s : YEARS[Math.max(0, i-1)]); };
+$('next').onclick = () => { stopPlay(); const i = YEARS.indexOf(snapFor(S.year)); setYear(YEARS[Math.min(YEARS.length-1, i+1)]); };
+let raf = null, lastT = 0, stepT = 0;
+function speed() { return 10 ** (($('speed').value - 50) / 50); }
+$('speed').addEventListener('input', () => { const v = speed(); $('spdv').textContent = (v < 1 ? v.toFixed(2) : v.toFixed(1)) + '×'; });
+function stopPlay() { S.playU = null; S.playing = false; S.playGroup = null; cancelAnimationFrame(raf); $('play').textContent = '▶'; $('play').setAttribute('aria-label', 'Play'); }
+function startPlay(group) {
+  S.playing = true; S.playGroup = group || null; $('play').textContent = '❚❚'; $('play').setAttribute('aria-label', 'Pause'); lastT = performance.now(); stepT = lastT;
+  if (!group && S.year >= 2012) setYear(-123000);
+  const tick = now => {
+    if (!S.playing) return;
+    if (S.playGroup) {
+      if (now - stepT > 1100 / speed()) { stepT = now; const list = S.playGroup, i = list.findIndex(y => y > S.year); if (i < 0) { stopPlay(); return; } setYear(list[i]); }
+    } else {
+      if (S.playU == null || Math.abs(u2y(S.playU) - S.year) > 600) S.playU = y2u(S.year);
+      S.playU += (now - lastT) * 0.000045 * speed(); if (S.playU >= 1) { setYear(2012); stopPlay(); return; }
+      setYear(roundY(u2y(S.playU)));
+    }
+    lastT = now; raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+$('play').onclick = () => S.playing ? stopPlay() : startPlay();
+document.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return; if (e.key === 'ArrowLeft' && e.target.type !== 'range') $('prev').click(); if (e.key === 'ArrowRight' && e.target.type !== 'range') $('next').click(); if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('play').click(); } if (e.key === 'Escape') { $('tog').classList.remove('open'); clearSel(); } });
+
+// ----- hover + click on map
+const tip = $('tip');
+landG.on('mousemove', e => {
+  const d = e.target.__data__; if (!d || !d.properties || !d.properties.n || quizHidden()) { tip.style.display = 'none'; return; }
+  const p = d.properties, r = $('mapbox').getBoundingClientRect();
+  tip.innerHTML = `<b>${esc(p.n)}</b>` + (p.s ? `<span>under ${esc(p.s)}</span>` : p.p ? `<span>part of ${esc(p.p)}</span>` : '') + `<span style="display:block">≈ ${esc(fmtA(p.a/1000))}</span>`;
+  tip.style.display = 'block'; const x = e.clientX - r.left, y = e.clientY - r.top;
+  tip.style.left = Math.min(x + 14, W - 270) + 'px'; tip.style.top = Math.min(y + 14, H - 80) + 'px';
+}).on('mouseleave', () => tip.style.display = 'none');
+landG.on('click', e => { if (S.quiz) return; const d = e.target.__data__; if (!d || !d.properties) return; if (!d.properties.n) { clearSel(); return; } const p = d.properties; const L = findLin(p.n) || findLin(p.s) || findLin(p.p); select(L ? {L, clicked: p.n} : {name: p.n, clicked: p.n}); });
+d3.select('#sea').on('click', () => { if (!S.quiz) clearSel(); });
+$('zin').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.8);
+$('zout').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1/1.8);
+$('zreset').onclick = () => animateTo({lam: 0, phi: S.globe ? -20 : 0, k: 1, ty: 0}, 600);
+function zoomTo(feats, maxK = 30) {
+  if (!feats.length) return;
+  const fc = {type: 'FeatureCollection', features: feats}, c = d3.geoCentroid(fc), [[a0, b0], [a1, b1]] = d3.geoBounds(fc);
+  const lon = (a1 >= a0 ? a1 - a0 : a1 + 360 - a0) || 1, lat = (b1 - b0) || 1;
+  const sNeed = Math.min(W * .8 / (lon / R2D * (S.globe ? Math.cos(c[1] / R2D) : .87)), H * .8 / (lat / R2D));
+  const k = clamp(sNeed / (S.globe ? s0g : s0), 1, maxK), lamT = -c[0];
+  if (S.globe) { animateTo({lam: lamT, phi: -c[1], k}); return; }
+  animateTo({lam: lamT, k, ty: H / 2 - makeProj({...S, lam: lamT, k, ty: 0})(c)[1]});
+}
+
+// ----- selection
+function series(sel) { return CAT.years.map(Y => { let a = 0; for (const [n, s, p, ar] of Y.f) if (matches({n: STR[n], s: STR[s], p: STR[p]}, sel)) a += ar; return {y: Y.y, a}; }); }
+const setHash = id => { try { history.replaceState(null, '', id ? '#' + id : location.pathname + location.search); } catch (e) {} };
+function select(sel) {
+  stopPlay(); S.sel = sel; sel.series = series(sel);
+  restyle(); drawRoutes(); renderPanel(true); openSide(); setHash(sel.L ? sel.L.id : '');
+  const pres = sel.series.filter(d => d.a > 0);
+  const pr = pres.length && !sel.series.find(d => d.y === S.snap && d.a > 0) ? setYear(pres.reduce((a, b) => b.a > a.a ? b : a).y) : null;
+  if (S.globe) Promise.resolve(pr).then(() => { const fs = S.feats.filter(f => f.geometry && matches(f.properties, sel)); if (fs.length && S.sel === sel) centreOn(d3.geoCentroid({type: 'FeatureCollection', features: fs})); });
+}
+function selectRoute(m, ch) {
+  stopPlay();
+  if (m.kind === 'slavery') { selectSlavery(ch || chapterOf(m)); return; }
+  S.sel = {M: m}; centreOn(routeCenter(m)); if (S.year < m.start - 1 || S.year > m.end) setYear(m.start);
+  restyle(); drawRoutes(); renderPanel(true); openSide(); setHash(m.id);
+}
+function selectEvent(e) { stopPlay(); S.sel = {E: e}; if (!evVisible(e) || Math.abs(S.year - e.y) > evWin(e.y)) setYear(e.y); centreOn(e.c); restyle(); drawRoutes(); renderPanel(true); openSide(); }
+function selectSlavery(ch) {
+  stopPlay();
+  const m = ch && ch.route ? ROUTES.find(r => r.id === ch.route) : null;
+  S.sel = {SL: true, ch: ch ? ch.id : null, M: LEVEL > 1 ? m : null};
+  if (ch) { setYear(ch.y); const c = m ? routeCenter(m) : ch.c; if (c) centreOn(c); }
+  restyle(); drawRoutes(); renderPanel(!ch); openSide(); setHash('slavery');
+}
+function clearSel() { if (!S.sel || S.quiz) return; S.sel = null; restyle(); drawRoutes(); renderPanel(true); setHash(''); }
+
+// ----- "Today this land is in…"
+function countriesIn(sel) {
+  if (!COUNTRIES) return null;
+  const fs = S.feats.filter(f => f.geometry && matches(f.properties, sel)); if (!fs.length) return [];
+  for (const f of fs) if (!f._b) f._b = d3.geoBounds(f);
+  const inB = (b, p) => p[1] >= b[0][1] - .01 && p[1] <= b[1][1] + .01 && (b[0][0] <= b[1][0] ? p[0] >= b[0][0] - .01 && p[0] <= b[1][0] + .01 : p[0] >= b[0][0] || p[0] <= b[1][0]);
+  const out = [];
+  for (const c of COUNTRIES) { let n = 0; for (const p of c.p) if (fs.some(f => inB(f._b, p) && d3.geoContains(f, p))) n++; if (n / c.p.length >= .3) out.push({n: c.n, f: n / c.p.length, w: c.p.length}); }
+  return out.map(c => c.n).sort();
+}
+
+// ----- side panel
+const panel = $('panel');
+function openSide() { $('side').classList.remove('min'); }
+$('handle').onclick = () => $('side').classList.toggle('min');
+const paras = a => a.map(t => `<p>${esc(t)}</p>`).join('');
+// "Read more" goes to Grokipedia; a name marked w: (a page Grokipedia does not have, or a map name we have not checked) goes to Wikipedia
+const wikiLink = (w, label) => { const wp = String(w).startsWith('w:'), slug = encodeURIComponent(wp ? String(w).slice(2) : w).replace(/%20/g, '_'); return `<a href="${wp ? 'https://en.wikipedia.org/wiki/' : 'https://grokipedia.com/page/'}${slug}" target="_blank" rel="noopener">${label || 'Read more'} · ${wp ? 'Wikipedia' : 'Grokipedia'} ↗</a>`; };
+const backBtn = '<button class="back" data-home>← Back to the atlas</button>';
+function renderPanel(scroll) {
+  if (scroll) $('side').scrollTop = 0;
+  document.body.className = 'l' + LEVEL;
+  const sel = S.sel;
+  if (S.quiz) return renderQuiz();
+  if (!sel) { panel.innerHTML = homeHTML(); bindHome(); return; }
+  if (sel.SL) return renderSlavery();
+  if (sel.E) { const e = sel.E; panel.innerHTML = `${backBtn}
+    <div class="meta"><span class="sw" style="display:inline-block;vertical-align:-1px;background:${EVCOL[e.k]}"></span> ${esc(EVNAME[e.k])} · ${esc(fmtY(e.y))}</div>
+    <h2>${esc(e.t)}</h2><p class="lead">${esc(e.x)}</p>
+    <div class="acts"><button class="pri" data-go>Show ${esc(fmtY(e.y))} on the map</button>${e.k === 'abolition' ? '<button data-sl>Slavery: the full picture</button>' : ''}</div>`;
+    panel.querySelector('[data-go]').onclick = () => { setYear(e.y); centreOn(e.c); };
+    const b = panel.querySelector('[data-sl]'); if (b) b.onclick = () => selectSlavery();
+    panel.querySelector('[data-home]').onclick = clearSel; return; }
+  if (sel.M) { const m = sel.M, kid = routeKid(m), mode = routeMode(m);
+    const body = LEVEL === 1 ? `<p class="lead">${esc(kid || m.text[0])}</p>` : LEVEL === 2 ? (kid ? `<p class="lead">${esc(kid)}</p>` : '') + paras(m.text.slice(0, 1)) : paras(m.text);
+    panel.innerHTML = `${backBtn}
+    <div class="meta"><span class="sw" style="display:inline-block;vertical-align:-1px;background:${m.color}"></span> ${esc(KIND[m.kind].label)} · ${esc(fmtY(m.start))} – ${esc(fmtY(m.end))}</div>
+    <h2>${esc(m.title)}</h2>${body}
+    ${X.HOW[m.id] && LEVEL > 1 ? `<h3>What kind of movement was it?</h3><div class="now">${X.HOW[m.id].map(k => `<span title="${esc(X.HOWDEF[k][1])}"><b>${esc(X.HOWDEF[k][0])}</b>${LEVEL > 2 ? ': ' + esc(X.HOWDEF[k][1]) : ''}</span>`).join('')}</div>` : ''}
+    <div class="acts">${mode === 'grow' ? '<button class="pri" data-mplay>▶ Watch it unfold</button>' : `<button class="pri" data-mgo>Show it on the map</button>`}${LEVEL > 1 ? wikiLink(m.wiki) : ''}</div>
+    ${LEVEL > 1 ? '<p class="meta">Lines show the general direction and timing that scholars reconstruct from archaeology, ancient DNA, language and written records. They are not exact paths.</p>' : ''}`;
+    panel.querySelector('[data-home]').onclick = clearSel;
+    const pb = panel.querySelector('[data-mplay]'); if (pb) pb.onclick = () => { setYear(m.start); startPlay(d3.range(0, 41).map(i => roundY(m.start + (m.end - m.start) * i / 40)).filter((y, i, a) => a.indexOf(y) === i)); };
+    const gb = panel.querySelector('[data-mgo]'); if (gb) gb.onclick = () => { if (S.year < m.start || S.year > m.end) setYear(Math.round((m.start + m.end) / 2)); centreOn(routeCenter(m)); };
+    return; }
+  const L = sel.L, title = L ? L.label : sel.name, col = L && L.color ? L.color : colorOf(sel.name), id = L && L.id;
+  const pres = sel.series.filter(d => d.a > 0), peak = pres.reduce((a, b) => !a || b.a > a.a ? b : a, null);
+  const cur = sel.series.find(d => d.y === S.snap), wiki = L ? L.wiki : 'w:' + sel.name;
+  const nowNames = [...new Set(S.feats.filter(f => f.properties.n && matches(f.properties, sel)).map(f => f.properties.n))];
+  const span = L && L.span ? L.span : pres.length ? `On these maps ${fmtY(pres[0].y)} – ${fmtY(pres[pres.length-1].y)}` : '';
+  const kid = id && X.KID_L[id], moments = id ? (X.MOMENTS[id] || []).filter(m => (m[2] || 1) <= LEVEL) : [], end = id && X.END[id], deep = id && X.DEEP[id];
+  let body;
+  if (!L || !L.text) body = `<p>${esc(title)} appears on ${pres.length} of the ${YEARS.length} maps in this atlas. There is no summary here for this group yet; the Wikipedia link below is a good next step.</p>`;
+  else if (LEVEL === 1) body = `<p class="lead">${esc(kid || L.text[0])}</p>`;
+  else if (LEVEL === 2) body = (kid ? `<p class="lead">${esc(kid)}</p>` : '') + paras(L.text.slice(0, 1));
+  else body = paras(L.text) + (LEVEL === 4 && deep ? `<h3>Going deeper</h3><p>${esc(deep)}</p>` : '');
+  panel.innerHTML = `${backBtn}
+    <div class="meta"><span class="sw" style="display:inline-block;vertical-align:-1px;background:${col}"></span> ${esc(L ? L.kind || 'Group' : 'Group')} · ${esc(span)}</div>
+    <h2>${esc(title)}</h2>
+    ${sel.clicked && sel.clicked !== title ? `<p class="meta">You clicked <b>${esc(sel.clicked)}</b>.</p>` : ''}
+    ${body}
+    <div class="acts"><button class="pri" data-gplay>▶ Play its history</button><button data-zoom>Zoom to it</button>${peak && LEVEL > 1 ? '<button data-peak>Go to its largest</button>' : ''}${LEVEL > 1 || !L ? wikiLink(wiki) : ''}</div>
+    ${moments.length ? `<h3>Key moments</h3><ul class="moments">${(LEVEL === 1 ? moments.slice(0, 5) : moments).map(m => `<li><button data-y="${m[0]}"><b>${esc(fmtY(m[0]))}</b><span>${esc(m[1])}</span></button></li>`).join('')}</ul>` : ''}
+    ${end && LEVEL >= 3 ? `<h3>Why did it end or change?</h3><p class="why">${esc(end)}</p>` : ''}
+    <h3>${LEVEL === 1 ? 'How big was it?' : 'Territory over time'}</h3>
+    <div class="meta">${cur && cur.a ? `In ${esc(fmtY(S.snap))}: about ${esc(fmtA(cur.a))}. ` : `Not on the ${esc(fmtY(S.snap))} map. `}${peak && LEVEL > 1 ? `Largest on these maps: ${esc(fmtA(peak.a))} in ${esc(fmtY(peak.y))}.` : ''}</div>
+    <div class="fig" id="chart"></div>
+    <div class="meta">Tap the chart to jump to that year.${LEVEL > 1 ? ' Areas are measured from the map shapes and are rough.' : ''}</div>
+    ${LEVEL > 1 && nowNames.length ? `<h3>Today this land is in</h3><div class="now" id="today"><span>Working it out…</span></div>` : ''}
+    ${LEVEL > 2 && nowNames.length > 1 ? `<h3>On the map now</h3><div class="now">${nowNames.slice(0, 40).map(n => `<span>${esc(n)}</span>`).join('')}${nowNames.length > 40 ? `<span>+${nowNames.length - 40} more</span>` : ''}</div>` : ''}`;
+  panel.querySelector('[data-home]').onclick = clearSel;
+  panel.querySelector('[data-zoom]').onclick = () => zoomTo(S.feats.filter(f => matches(f.properties, sel)));
+  const pk = panel.querySelector('[data-peak]'); if (pk) pk.onclick = () => setYear(peak.y);
+  panel.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { stopPlay(); setYear(+b.dataset.y); });
+  panel.querySelector('[data-gplay]').onclick = () => { if (!pres.length) return; const i0 = Math.max(0, YEARS.indexOf(pres[0].y) - 1), i1 = Math.min(YEARS.length - 1, YEARS.indexOf(pres[pres.length-1].y) + 1); const list = YEARS.slice(i0, i1 + 1); setYear(list[0]); startPlay(list); };
+  drawChart(moments);
+  if ($('today')) { const snap = S.snapKey; setTimeout(async () => { if (!COUNTRIES) COUNTRIES = await fetch(DATA + 'countries.json').then(r => r.json()).catch(() => null); const el = $('today'); if (!el || S.sel !== sel || S.snapKey !== snap) return; const cs = countriesIn(sel); el.innerHTML = !cs ? '<span>Could not load today’s countries.</span>' : cs.length ? `<span><b>${cs.length} ${cs.length === 1 ? 'country' : 'countries'}</b>, all or partly</span>` + cs.slice(0, 30).map(n => `<span>${esc(n)}</span>`).join('') + (cs.length > 30 ? `<span>+${cs.length - 30} more</span>` : '') : '<span>Too small to match to a modern country.</span>'; }, 60); }
+}
+function renderSlavery() {
+  const SL = X.SLAVERY, sel = S.sel;
+  const chap = c => { const open = sel.ch === c.id, r = c.route && ROUTES.find(r => r.id === c.route);
+    return `<div class="chap"><button data-ch="${esc(c.id)}" aria-expanded="${open}"><span>${esc(c.title)}</span><small>${r ? esc(fmtY(r.start)) + ' – ' + esc(fmtY(r.end)) : esc(fmtY(c.y))}</small></button>${open ? `<div><p>${esc(LEVEL >= 3 ? c.f : c.s)}</p>${r && LEVEL >= 3 ? `<div class="acts">${wikiLink(r.wiki)}</div>` : ''}</div>` : ''}</div>`; };
+  panel.innerHTML = `${backBtn}<div class="meta">A world history · every continent · ancient times to today</div><h2>${esc(SL.title)}</h2>
+    ${SL.intro[LEVEL].map((t, i) => `<p${i === 0 || LEVEL === 1 ? ' class="lead"' : ''}>${esc(t)}</p>`).join('')}
+    ${LEVEL === 1 ? `<h3>Big ideas</h3><ul class="ideas">${SL.ideas.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : `<h3>Where and when</h3><p class="meta">Open a chapter to see it on the map. Dark lines show the direction people were taken; green pins mark steps toward abolition.</p>${SL.chapters.map(chap).join('')}`}
+    ${LEVEL === 4 ? `<h3>Sources</h3><ul class="ideas src">${SL.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a></li>`).join('')}</ul>` : ''}
+    <p class="note">${esc(SL.grownups)}</p>`;
+  panel.querySelector('[data-home]').onclick = clearSel;
+  panel.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const c = SL.chapters.find(c => c.id === b.dataset.ch); if (sel.ch === c.id) { S.sel = {SL: true, ch: null, M: null}; restyle(); drawRoutes(); renderPanel(false); } else selectSlavery(c); });
+}
+let chartX = null;
+function drawChart(moments = []) {
+  const box = $('chart'); if (!box || !S.sel || !S.sel.series) return;
+  const ser = S.sel.series, pres = ser.filter(d => d.a > 0); if (!pres.length) { box.innerHTML = '<p class="meta">No mapped territory.</p>'; return; }
+  const Wc = box.clientWidth || 320, Hc = box.clientHeight, i0 = Math.max(0, ser.indexOf(pres[0]) - 1), i1 = Math.min(ser.length - 1, ser.indexOf(pres[pres.length-1]) + 1);
+  const d = ser.slice(i0, i1 + 1), lin = d[d.length-1].y - d[0].y < 4000;
+  const x = (lin ? d3.scaleLinear().domain([d[0].y, d[d.length-1].y]) : d3.scaleLinear().domain([y2u(d[0].y), y2u(d[d.length-1].y)])).range([36, Wc - 8]);
+  const Xp = v => x(lin ? v : y2u(v)); chartX = {X: Xp, d};
+  const yS = d3.scaleLinear().domain([0, d3.max(d, e => e.a) * 1.1]).range([Hc - 20, 10]);
+  const col = S.sel.L && S.sel.L.color ? S.sel.L.color : colorOf(S.sel.name);
+  const ar = d3.area().x(e => Xp(e.y)).y0(yS(0)).y1(e => yS(e.a)).curve(d3.curveMonotoneX), ln = ar.lineY1();
+  const yt = yS.ticks(3).filter(v => v > 0);
+  box.innerHTML = `<svg viewBox="0 0 ${Wc} ${Hc}"><g font-size="11" fill="var(--mute)">${yt.map(v => `<line x1="36" x2="${Wc-8}" y1="${yS(v)}" y2="${yS(v)}" stroke="var(--line)"/><text x="0" y="${yS(v)+4}">${v >= 1000 ? (v/1000) + 'M' : v + 'k'}</text>`).join('')}
+    <text x="36" y="${Hc-4}">${esc(fmtY(d[0].y))}</text><text x="${Wc-8}" y="${Hc-4}" text-anchor="end">${esc(fmtY(d[d.length-1].y))}</text></g>
+    <path d="${ar(d)}" fill="${col}" fill-opacity=".3"/><path d="${ln(d)}" fill="none" stroke="${col}" stroke-width="2"/>
+    ${d.map(e => `<circle cx="${Xp(e.y)}" cy="${yS(e.a)}" r="2.5" fill="${col}"/>`).join('')}
+    ${moments.filter(m => m[0] >= d[0].y && m[0] <= d[d.length-1].y).map(m => `<path d="M${Xp(m[0])-4},1h8l-4,6z" fill="var(--acc)"><title>${esc(fmtY(m[0]) + ': ' + m[1])}</title></path>`).join('')}
+    <line id="cmark" y1="8" y2="${Hc-20}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 2"/></svg>`;
+  box.querySelector('svg').onclick = e => { const r = box.getBoundingClientRect(), px = (e.clientX - r.left) * Wc / r.width; const best = d.reduce((a, b) => Math.abs(Xp(b.y) - px) < Math.abs(Xp(a.y) - px) ? b : a); stopPlay(); setYear(best.y); };
+  markChart();
+}
+function markChart() { const m = document.getElementById('cmark'); if (!m || !chartX) return; const {d} = chartX, v = chartX.X(clamp(S.year, d[0].y, d[d.length-1].y)); m.setAttribute('x1', v); m.setAttribute('x2', v); }
+
+function homeHTML() {
+  const feat = LINEAGES.filter(L => L.featured), by = k => ROUTES.filter(r => r.kind === k).sort((a, b) => a.start - b.start);
+  const list = rs => `<div class="mlist">${rs.map(m => `<button data-r="${esc(m.id)}"><i style="background:${m.color}"></i><span>${esc(m.title)}</span><small>${esc(fmtY(m.start))}</small></button>`).join('')}</div>`;
+  return `<h2>${LEVEL === 1 ? 'Watch people move around the world' : 'Explore 125,000 years of people on the map'}</h2>
+    <p class="lead">${LEVEL === 1 ? 'Slide the timeline at the bottom, or press play. Tap any color on the map to find out who lived there.' : 'Drag the timeline or press play. Each color is a people, culture, kingdom or empire. Click any region to learn its story and see how its land changed.'}</p>
+    <p class="meta">Drag the map to spin the world; scroll or pinch to zoom. Pick a reading level at the top, and switch map layers on and off under Layers.</p>
+    <h3>Start with</h3><div class="chips">${feat.map(L => `<button class="chip" data-l="${esc(L.id)}"><span class="sw" style="background:${L.color || '#999'}"></span>${esc(L.label)}</button>`).join('')}</div>
+    <button class="card" data-quiz style="border-left-color:var(--acc)"><b>Test yourself</b><span>Who held this land? A quick map quiz that matches your reading level.</span></button>
+    <h3>Great migrations</h3>${list(by('migration'))}
+    <button class="card" data-sl><b>${esc(X.SLAVERY.title)}</b><span>${LEVEL === 1 ? 'A gentle introduction to a hard part of history.' : 'Not one trade but many: every continent, from ancient times to today, and how abolition was won.'}</span></button>
+    <h3>Voyages of explorers</h3>${list(by('voyage'))}
+    <h3>Trade routes</h3>${list(by('trade'))}
+    <details class="gl"><summary>How lands changed hands</summary><p class="meta">The atlas uses the same labels for every people. Ask the same questions each time:</p><dl>${Object.values(X.HOWDEF).map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>${LEVEL > 1 ? `<p>${esc(X.HOWNOTE)}</p>` : ''}</details>
+    <details class="gl"><summary>Words to know</summary><dl>${X.GLOSSARY.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></details>
+    <p class="note">Borders come from the open <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a> project (GPL-3.0); rivers, lakes, place names and today's borders from Natural Earth. Maps of the past are approximations: many peoples shared land, moved with the seasons or had no fixed borders, and places left plain simply have no group recorded. There are ${YEARS.length} border maps, so the map holds the nearest earlier one while routes move year by year. Ice Age coasts show the sea floor shallower than 200 m, a little more than was ever dry land; ice sheets are sketched. Population figures are rounded estimates.</p>`;
+}
+function bindHome() {
+  panel.querySelectorAll('[data-l]').forEach(b => b.onclick = () => select({L: LINEAGES.find(L => L.id === b.dataset.l)}));
+  panel.querySelectorAll('[data-r]').forEach(b => b.onclick = () => selectRoute(ROUTES.find(r => r.id === b.dataset.r)));
+  panel.querySelector('[data-sl]').onclick = () => selectSlavery();
+  panel.querySelector('[data-quiz]').onclick = startQuiz;
+}
+
+// ----- quiz: "Who held the highlighted land?"
+let QPOOL = null;
+function quizPool() {
+  if (QPOOL) return QPOOL; QPOOL = [];
+  for (const Y of CAT.years) { if (Y.y < -3000) continue; const area = new Map();
+    for (const [n, s, p, a] of Y.f) { const L = findLin(STR[n]) || findLin(STR[s]) || findLin(STR[p]); if (L && L.id !== 'humans') area.set(L, (area.get(L) || 0) + a); }
+    for (const [L, a] of area) if (a >= 150) QPOOL.push({y: Y.y, L}); }
+  return QPOOL;
+}
+function startQuiz() { stopPlay(); $('tog').classList.remove('open'); S.quiz = {n: 0, score: 0, total: 8, cur: null, done: false, last: null}; openSide(); nextQ(); }
+async function nextQ() {
+  const Q = S.quiz; if (Q.n >= Q.total) { Q.done = true; S.sel = null; restyle(); drawRoutes(); showFact(); renderPanel(true); return; }
+  let pool = quizPool(); if (LEVEL === 1) pool = pool.filter(q => q.L.featured);
+  let pick; do { pick = pool[Math.floor(Math.random() * pool.length)]; } while (pick.L === Q.last && pool.length > 1);
+  Q.last = pick.L; Q.n++;
+  const near = [...new Set(pool.filter(q => Math.abs(y2u(q.y) - y2u(pick.y)) < .12 && q.L !== pick.L).map(q => q.L))];
+  const others = d3.shuffle(near.length >= 3 ? near : [...new Set(pool.map(q => q.L))].filter(L => L !== pick.L)).slice(0, LEVEL === 1 ? 2 : 3);
+  Q.cur = {y: pick.y, L: pick.L, opts: d3.shuffle([pick.L, ...others]), answered: null};
+  S.sel = {L: pick.L}; S.sel.series = series(S.sel);
+  renderPanel(true); drawRoutes(); showFact();
+  await setYear(pick.y); restyle();
+  zoomTo(S.feats.filter(f => matches(f.properties, S.sel)), 6);
+}
+function renderQuiz() {
+  const Q = S.quiz;
+  if (Q.done) { panel.innerHTML = `<h2>You scored ${Q.score} out of ${Q.total}</h2><p class="lead">${Q.score === Q.total ? 'A perfect round. You know your way around the world and through time.' : Q.score >= Q.total / 2 ? 'Well done. Every question you missed is a story worth exploring.' : 'History is big. Explore the map and try again.'}</p><div class="acts"><button class="pri" data-again>Play again</button><button data-exit>Back to the atlas</button></div>`;
+    panel.querySelector('[data-again]').onclick = startQuiz; panel.querySelector('[data-exit]').onclick = endQuiz; return; }
+  const c = Q.cur, kid = X.KID_L[c.L.id] || c.L.text[0];
+  panel.innerHTML = `<div class="meta">Question ${Q.n} of ${Q.total} · Score ${Q.score}</div><h2>Who held the highlighted land in ${esc(fmtY(c.y))}?</h2>
+    <div class="qopt">${c.opts.map((L, i) => `<button data-o="${i}" ${c.answered ? 'disabled' : ''} class="${c.answered ? (L === c.L ? 'ok' : L === c.answered ? 'no' : '') : ''}">${esc(L.label)}</button>`).join('')}</div>
+    ${c.answered ? `<p class="lead"><b>${c.answered === c.L ? 'Correct!' : 'Not this time.'}</b> It was the ${esc(c.L.label)}.</p><p>${esc(LEVEL <= 2 ? kid : c.L.text[0])}</p><div class="acts"><button class="pri" data-next>${Q.n >= Q.total ? 'See my score' : 'Next question'}</button><button data-exit>Stop the quiz</button></div>` : '<div class="acts"><button data-exit>Stop the quiz</button></div>'}`;
+  panel.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { c.answered = c.opts[+b.dataset.o]; if (c.answered === c.L) Q.score++; restyle(); renderPanel(false); });
+  const nx = panel.querySelector('[data-next]'); if (nx) nx.onclick = nextQ;
+  panel.querySelector('[data-exit]').onclick = endQuiz;
+}
+function endQuiz() { S.quiz = null; S.sel = null; restyle(); drawRoutes(); showFact(); renderPanel(true); animateTo({k: 1, ty: 0}); }
+$('quizbtn').onclick = () => S.quiz ? endQuiz() : startQuiz();
+
+// ----- search
+const q = $('q'), sugg = $('sugg'); let hits = [], hi = 0;
+function doSearch() {
+  const v = q.value.trim().toLowerCase(); if (!v) { sugg.style.display = 'none'; return; }
+  const ls = LINEAGES.filter(L => L.label.toLowerCase().includes(v) || (L.names || []).some(n => n.toLowerCase().includes(v))).map(L => ({L, label: L.label, col: L.color || '#999', sub: L.span || ''}));
+  const ms = ROUTES.filter(m => (LEVEL > 1 || m.kind !== 'slavery') && (m.title + ' ' + m.short).toLowerCase().includes(v)).map(m => ({M: m, label: m.title, col: m.color, sub: KIND[m.kind].label.toLowerCase()}));
+  const es = X.EVENTS.filter(e => (LEVEL > 1 || e.k === 'idea' || e.k === 'build') && e.t.toLowerCase().includes(v)).map(e => ({E: e, label: e.t, col: EVCOL[e.k], sub: fmtY(e.y)}));
+  const sl = /slav|abol|serf/.test(v) ? [{SL: true, label: X.SLAVERY.title, col: '#495057', sub: 'story'}] : [];
+  const ns = [...nameYears.keys()].filter(n => n.toLowerCase().includes(v)).sort((a, b) => (a.toLowerCase().startsWith(v) ? 0 : 1) - (b.toLowerCase().startsWith(v) ? 0 : 1) || nameYears.get(b).length - nameYears.get(a).length).slice(0, 12)
+    .map(n => { const ys = nameYears.get(n); return {name: n, label: n, col: colorOf(n), sub: ys.length > 1 ? `${fmtY(ys[0])} – ${fmtY(ys[ys.length-1])}` : fmtY(ys[0])}; });
+  hits = [...sl, ...ls, ...ms, ...es, ...ns].slice(0, 24); hi = 0;
+  sugg.innerHTML = hits.length ? hits.map((h, i) => `<button role="option" data-i="${i}" class="${i === 0 ? 'on' : ''}"><span class="sw" style="background:${h.col}"></span><span>${esc(h.label)}</span><small>${esc(h.sub)}</small></button>`).join('') : '<div style="padding:12px 14px" class="meta">Nothing by that name in the atlas.</div>';
+  sugg.style.display = 'block';
+  sugg.querySelectorAll('button').forEach(b => b.onmousedown = e => { e.preventDefault(); pick(hits[+b.dataset.i]); });
+}
+function pick(h) { if (!h) return; if (S.quiz) endQuiz(); q.value = ''; sugg.style.display = 'none'; q.blur(); if (h.SL) selectSlavery(); else if (h.E) selectEvent(h.E); else if (h.M) selectRoute(h.M); else if (h.L) select({L: h.L}); else select({name: h.name}); }
+q.addEventListener('input', doSearch);
+q.addEventListener('keydown', e => {
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) { e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; sugg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === hi)); }
+  if (e.key === 'Enter') pick(hits[hi]); if (e.key === 'Escape') { sugg.style.display = 'none'; q.blur(); }
+});
+q.addEventListener('blur', () => setTimeout(() => sugg.style.display = 'none', 150));
+
+// ----- levels, layers
+function drawLevels() { $('levels').innerHTML = X.LEVELS.map(l => `<button data-lv="${l.id}" aria-pressed="${l.id === LEVEL}" title="${esc(l.hint)}">${esc(l.label)}</button>`).join(''); $('levels').querySelectorAll('button').forEach(b => b.onclick = () => { LEVEL = +b.dataset.lv; store.set('level', LEVEL); drawLevels(); if (S.sel && S.sel.SL && LEVEL === 1) S.sel.M = null; drawRoutes(); renderPanel(false); drawGantt(); }); }
+$('layersbtn').onclick = () => { const o = $('tog').classList.toggle('open'); $('layersbtn').setAttribute('aria-expanded', o); };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#tog') && !e.target.closest('#layersbtn')) $('tog').classList.remove('open'); });
+const SAVED = ['tBorders', 'tLabels', 'tRuler', 'tModern', 'tMig', 'tSlave', 'tEvents', 'tVoy', 'tTrade', 'tFacts', 'tTerrain', 'tIce'];
+SAVED.forEach(id => { const v = store.get(id, null); if (v !== null) $(id).checked = !!v; $(id).addEventListener('change', () => store.set(id, $(id).checked)); });
+$('tBorders').onchange = () => landG.classed('nob', !$('tBorders').checked);
+async function loadModern() { if (!modernMesh) { const w = await fetch(DATA + 'modern.json').then(r => r.json()).catch(() => null); if (w) modernMesh = topojson.mesh(w, w.objects.countries); } drawModern(); }
+$('tModern').onchange = () => $('tModern').checked ? loadModern() : drawModern();
+$('tLabels').onchange = drawOverlay; $('tRuler').onchange = restyle;
+['tMig', 'tVoy', 'tTrade', 'tSlave', 'tEvents'].forEach(id => $(id).onchange = drawRoutes);
+$('tFacts').onchange = showFact;
+UNITS = ['both', 'mi', 'km'].includes(store.get('units', 'both')) ? store.get('units', 'both') : 'both'; $('units').value = UNITS;
+$('units').onchange = () => { UNITS = $('units').value; store.set('units', UNITS); renderPanel(false); note(); showFact(); };
+async function loadTerrain() {
+  if (!TERR) { const [t, r] = await Promise.all([fetch(DATA + 'terrain.json').then(r => r.json()), fetch(DATA + 'regions.json').then(r => r.json())]).catch(() => [null, null]);
+    if (t) { TERR = {rivers: topojson.feature(t, t.objects.rivers), lakes: topojson.feature(t, t.objects.lakes)}; TERR.lakes.features.forEach(f => fixWind(f.geometry)); REG = r; } }
+  if (!RIMG) try { const bmp = await createImageBitmap(await (await fetch('img/relief.jpg')).blob()); const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; const cx = c.getContext('2d', {willReadFrequently: true}); cx.drawImage(bmp, 0, 0); const px = cx.getImageData(0, 0, c.width, c.height).data, d = new Uint8Array(c.width * c.height); for (let i = 0; i < d.length; i++) d[i] = px[i * 4]; RIMG = {w: c.width, h: c.height, d}; } catch (e) {}
+  redraw();
+}
+$('tTerrain').onchange = () => $('tTerrain').checked ? loadTerrain() : redraw();
+async function loadIce() { if (!DEEP) { const t = await fetch(DATA + 'deep.json').then(r => r.json()).catch(() => null); if (t) DEEP = topojson.feature(t, t.objects.deep); } drawGeo(); note(); drawOverlay(); }
+$('tIce').onchange = () => $('tIce').checked ? loadIce() : (drawGeo(), note(), drawOverlay());
+$('tGlobe').onchange = () => { S.globe = $('tGlobe').checked; S.k = 1; S.ty = 0; S.phi = S.globe ? -20 : 0; syncing = true; svg.call(zoom.transform, d3.zoomIdentity); syncing = false; $('mapbox').classList.toggle('globe', S.globe); layout(); if (S.snap !== null) showSnap(S.snap, true, S.blank); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { restyle(); redraw(); });
+new MutationObserver(() => { restyle(); redraw(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+// ----- links like page.html#rome, #slavery, #quiz
+function fromHash() {
+  const [h, at] = decodeURIComponent(location.hash.slice(1)).split('@'); if (!h) return false;   // #egypt, or #egypt@-1300 to open at a chosen year
+  if (h === 'slavery') { selectSlavery(); return true; }
+  if (h === 'quiz') { startQuiz(); return true; }
+  const L = LINEAGES.find(L => L.id === h); if (L) { select({L}); /* a link to a group opens it at its largest extent */ const pres = S.sel.series.filter(d => d.a > 0); if (at && isFinite(+at)) setYear(+at); else if (pres.length) setYear(pres.reduce((a, b) => b.a > a.a ? b : a).y); return true; }
+  const r = ROUTES.find(r => r.id === h); if (r) { selectRoute(r); return true; }
+  return false;
+}
+window.addEventListener('hashchange', () => { if (!S.quiz) fromHash(); });
+
+// ----- boot
+(async () => {
+  drawLevels();
+  try { CAT = await (await fetch(DATA + 'catalog.json')).json(); } catch (e) { $('snapnote').textContent = 'Could not load the atlas data. Try reloading the page.'; return; }
+  YEARS = CAT.years.map(d => d.y);
+  for (const Y of CAT.years) for (const [n, s, p] of Y.f) for (const x of [n, s, p]) { const v = x < 0 ? null : CAT.strs[x]; if (!v) continue; const a = nameYears.get(v) || []; if (a[a.length-1] !== Y.y) a.push(Y.y); nameYears.set(v, a); }
+  STR = new Proxy(CAT.strs, {get: (t, k) => (k === '-1' ? null : t[k])});
+  if (matchMedia('(max-width:760px)').matches) $('side').classList.add('min');
+  drawTicks(); renderPanel(true); layout(); await setYear(2012);
+  if ($('tTerrain').checked) loadTerrain(); if ($('tIce').checked) loadIce(); if ($('tModern').checked) loadModern();
+  fromHash();
+})();
+}
+</script>
+</body>
+</html>
