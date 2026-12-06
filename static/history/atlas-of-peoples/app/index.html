@@ -50,7 +50,7 @@ button{cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 .pill{height:42px;border:1px solid var(--line);border-radius:21px;background:var(--bg);padding:0 16px;font-size:14px;font-weight:500;white-space:nowrap}
 .pill.go{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
-.tog{display:none;position:absolute;top:100%;right:12px;width:min(340px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--panel);padding:12px 14px;border:1px solid var(--line);border-radius:0 0 14px 14px;box-shadow:0 14px 30px #0003;z-index:30}
+.tog{max-height:calc(100dvh - 90px);overflow:auto;display:none;position:absolute;top:100%;right:12px;width:min(340px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--panel);padding:12px 14px;border:1px solid var(--line);border-radius:0 0 14px 14px;box-shadow:0 14px 30px #0003;z-index:30}
 .tog.open{display:block}
 .tog h3{font:600 12px Inter,sans-serif;color:var(--mute);margin:10px 0 4px}
 .tog h3:first-child{margin-top:0}
@@ -82,9 +82,26 @@ button{cursor:pointer}
     <h3>What people left behind</h3>
     <label><input type="checkbox" id="tPlaces"> Ancient places: mounds, towns, monuments</label>
     <label><input type="checkbox" id="tFinds"> Dated finds (radiocarbon)</label>
+    <label><input type="checkbox" id="tFirst"> Earliest known people, region by region</label>
+    <h3>Cities and buildings</h3>
+    <label><input type="checkbox" id="tCities"> Cities and capitals</label>
+    <label><input type="checkbox" id="tBig"> Largest cities of the time</label>
+    <label><input type="checkbox" id="tWonders"> Wonders and great buildings</label>
+    <label><input type="checkbox" id="tWalls"> Walls and frontiers</label>
+    <h3>Ideas, farming and trade</h3>
+    <label><input type="checkbox" id="tInvent"> Inventions</label>
+    <label><input type="checkbox" id="tScripts"> Writing systems</label>
+    <label><input type="checkbox" id="tCrops"> Crops and animals</label>
+    <label><input type="checkbox" id="tGoods"> Metals and trade goods</label>
+    <h3>Events</h3>
+    <label><input type="checkbox" id="tBattles"> Battles that changed borders</label>
+    <label><input type="checkbox" id="tLand"> Explorers' landfalls</label>
+    <label><input type="checkbox" id="tQuakes"> Volcanoes and earthquakes</label>
+    <label><input type="checkbox" id="tWrecks"> Shipwrecks</label>
     <h3>Geography</h3>
     <label><input type="checkbox" id="tTerrain" checked> Mountains, rivers and deserts</label>
     <label><input type="checkbox" id="tIce" checked> Ice Age coasts and ice sheets</label>
+    <label><input type="checkbox" id="tLat"> Equator, tropics and polar circles</label>
     <label><input type="checkbox" id="tGlobe"> Globe</label>
     <h3>Distances</h3>
     <label class="usel"><select id="units" aria-label="Distances"><option value="both">Miles and kilometers</option><option value="mi">Miles</option><option value="km">Kilometers</option></select></label>
@@ -104,6 +121,7 @@ button{cursor:pointer}
 .land.nob path{stroke:none}
 .land path.sel{stroke:var(--ink);stroke-width:1.4}
 .modern{fill:none;stroke:var(--ink);stroke-opacity:.55;stroke-width:.7;stroke-dasharray:3 3}
+#lats{fill:none;stroke:var(--acc);stroke-opacity:.7;stroke-width:1;stroke-dasharray:5 4;pointer-events:none}
 .grat{fill:none;stroke:var(--ink);stroke-opacity:.07}
 .rivers{fill:none;stroke:var(--river);stroke-width:.9;stroke-linecap:round;pointer-events:none}
 .lakes{fill:var(--sea);stroke:var(--river);stroke-width:.4;pointer-events:none}
@@ -133,7 +151,7 @@ button{cursor:pointer}
 </style>
 <main class="main">
   <div class="mapbox" id="mapbox">
-    <svg id="map" aria-label="World map"><g id="zg"><path class="sphere" id="sea"></path><path id="shelf"></path><path id="deep"></path><path class="grat" id="grat"></path><g class="land" id="land"></g><path class="lakes" id="lakes"></path><path class="rivers" id="rivers"></path><path class="ice" id="ice"></path><path class="modern" id="modern"></path><g id="migs"></g></g></svg>
+    <svg id="map" aria-label="World map"><g id="zg"><path class="sphere" id="sea"></path><path id="shelf"></path><path id="deep"></path><path class="grat" id="grat"></path><path id="lats"></path><g class="land" id="land"></g><path class="lakes" id="lakes"></path><path class="rivers" id="rivers"></path><path class="ice" id="ice"></path><path class="modern" id="modern"></path><g id="migs"></g></g></svg>
     <canvas id="relief"></canvas>
     <canvas id="finds"></canvas>
     <svg id="ov"><g id="tlabels"></g><g id="labels"></g><g id="heads"></g><g id="pins"></g></svg>
@@ -293,15 +311,20 @@ const fmtA = k => UNITS === 'km' ? fmtA1(k, 'km²') : UNITS === 'mi' ? fmtA1(k *
 // ----- routes: migrations, voyages, trade routes, slave trades all share one shape
 MIGRATIONS.forEach(m => m.kind = m.id === 'slave' ? 'slavery' : 'migration');
 const ROUTES = [...MIGRATIONS, ...X.ROUTES];
-const KIND = {migration: {t: 'tMig', label: 'Migration'}, voyage: {t: 'tVoy', label: 'Voyage'}, trade: {t: 'tTrade', label: 'Trade route'}, slavery: {t: 'tSlave', label: 'Slave trade'}};
+const KIND = {migration: {t: 'tMig', label: 'Migration'}, voyage: {t: 'tVoy', label: 'Voyage'}, trade: {t: 'tTrade', label: 'Trade route'}, slavery: {t: 'tSlave', label: 'Slave trade'}, wall: {t: 'tWalls', label: 'Wall or frontier'}};
 const kindOn = k => $(KIND[k].t).checked && (k !== 'slavery' || LEVEL > 1);
 const chapterOf = m => X.SLAVERY.chapters.find(c => c.route === m.id);
 const routeKid = m => m.kid || X.KID_M[m.id];
-const EVCOL = {idea: '#1971c2', build: '#b08900', conflict: '#c92a2a', disaster: '#5f3dc4', abolition: '#2b8a3e', mound: '#8a5a2b', town: '#d9480f', monument: '#5c6f8a', art: '#a8326b', site: '#4f7a3a'};
-const EVNAME = {idea: 'Ideas and inventions', build: 'Great building', conflict: 'Turning point', disaster: 'Disaster', abolition: 'Abolition', mound: 'Mound or earthwork', town: 'Town or city', monument: 'Monument', art: 'Rock art and carving', site: 'Archaeological site'};
+const EVCOL = {idea: '#1971c2', build: '#b08900', conflict: '#c92a2a', disaster: '#5f3dc4', abolition: '#2b8a3e', mound: '#8a5a2b', town: '#d9480f', monument: '#5c6f8a', art: '#a8326b', site: '#4f7a3a', city: '#343a40', wonder: '#b08900', invent: '#1971c2', crop: '#5c940d', script: '#6741d9', battle: '#c92a2a', landfall: '#0b7285', quake: '#5f3dc4', wreck: '#1864ab', good: '#e67700', first: '#7a3b00'};
+const EVNAME = {idea: 'Ideas and inventions', build: 'Great building', conflict: 'Turning point', disaster: 'Disaster', abolition: 'Abolition', mound: 'Mound or earthwork', town: 'Town or city', monument: 'Monument', art: 'Rock art and carving', site: 'Archaeological site', city: 'City', wonder: 'Wonder or great building', invent: 'Invention', crop: 'Crop or animal', script: 'Writing system', battle: 'Battle', landfall: 'Landfall', quake: 'Volcano or earthquake', wreck: 'Shipwreck', good: 'Trade good', first: 'Earliest known people'};
+// which Layers switch shows each kind of pin; lv 2 = hidden at the youngest reading level
+const PINL = {first: {t: 'tFirst', name: 'Earliest known people'}, city: {t: 'tCities', name: 'Cities and capitals'}, wonder: {t: 'tWonders', name: 'Wonders and great buildings'}, invent: {t: 'tInvent', name: 'Inventions'}, script: {t: 'tScripts', name: 'Writing systems'}, crop: {t: 'tCrops', name: 'Crops and animals'}, good: {t: 'tGoods', name: 'Metals and trade goods'}, battle: {t: 'tBattles', name: 'Battles that changed borders', lv: 2}, landfall: {t: 'tLand', name: "Explorers' landfalls"}, quake: {t: 'tQuakes', name: 'Volcanoes and earthquakes', lv: 2}, wreck: {t: 'tWrecks', name: 'Shipwrecks'}};
+const plOk = p => !(PINL[p.k] && PINL[p.k].lv > LEVEL);
+const plIn = p => p.s === p.e ? Math.abs(S.year - p.s) <= evWin(p.s) : S.year >= p.s && S.year <= p.e;
+const bigNow = () => { const b = $('tBig').checked && (window.BIGCITIES || []).find(b => S.year >= b[0] && S.year < b[1]); return b ? b[2] : []; };
 // ancient places (content/places.js) are pins like events, but stay on the map for as long as the place was in use
 const PLACES = (window.PLACES || []).map(p => ({...p, t: p.n, y: p.s, P: true}));
-const plSpan = p => fmtY(p.s) + ' – ' + (p.e >= 2012 ? 'today' : fmtY(p.e));
+const plSpan = p => p.s === p.e ? fmtY(p.s) : fmtY(p.s) + ' – ' + (p.e >= 2012 ? 'today' : fmtY(p.e));
 const plSlug = p => p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const evOn = e => e.k === 'abolition' ? $('tSlave').checked && LEVEL > 1 : $('tEvents').checked && (LEVEL > 1 || e.k === 'idea' || e.k === 'build');
 
@@ -396,6 +419,7 @@ function redraw() {
   d3.select('#grat').attr('d', path(d3.geoGraticule10()));
   landG.selectAll('path').attr('d', path);
   drawGeo(); drawModern(); drawRoutes(); drawFinds();
+  d3.select('#lats').attr('d', $('tLat').checked ? path({type: 'MultiLineString', coordinates: [0, 23.44, -23.44, 66.56, -66.56].map(la => d3.range(-180, 181, 3).map(lo => [lo, la]))}) : null);
   drawRelief(S.globe ? 5 : 4); clearTimeout(reliefT); reliefT = setTimeout(() => drawRelief(S.globe ? 1.5 : 1), 170);
 }
 // ----- dated finds: 1-degree squares where archaeologists have radiocarbon-dated remains from about this time (data/finds.json)
@@ -408,7 +432,13 @@ function drawFinds() {
   const dark = isDark(), z = Math.min(2.4, Math.sqrt(S.k)); fctx.fillStyle = dark ? 'rgba(255,255,255,.85)' : 'rgba(16,32,26,.8)'; fctx.strokeStyle = dark ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.75)'; fctx.lineWidth = .8;
   for (const v of FINDS.bins[i]) { const cell = Math.floor(v / 3), c = [cell % 360 - 179.5, Math.floor(cell / 360) - 89.5]; if (!visible(c)) continue; const xy = proj(c); if (!xy || xy[0] < 0 || xy[1] < 0 || xy[0] > W || xy[1] > H) continue; fctx.beginPath(); fctx.arc(xy[0], xy[1], (1.5 + (v % 3) * .75) * z, 0, 6.2832); fctx.fill(); fctx.stroke(); }
 }
-async function loadFinds() { if (!FINDS) FINDS = await fetch(DATA + 'finds.json').then(r => r.json()).catch(() => null); drawFinds(); note(); }
+async function loadFinds() { if (!FINDS) FINDS = await fetch(DATA + 'finds.json').then(r => r.json()).catch(() => null); drawFinds(); note(); if (!S.sel) renderPanel(false); }
+function findsChart() {
+  if (!FINDS || !$('tFinds').checked) return '';
+  const n = FINDS.bins.map(b => { let c = 0; for (const v of b) { const cell = Math.floor(v / 3), p = [cell % 360 - 179.5, Math.floor(cell / 360) - 89.5]; if (!visible(p)) continue; const xy = proj(p); if (xy && xy[0] >= 0 && xy[1] >= 0 && xy[0] <= W && xy[1] <= H) c += v % 3 ? (v % 3 === 2 ? 8 : 3) : 1; } return c; });
+  const E = FINDS.edges, i0 = E.findIndex(y => y >= -12000), mx = Math.max(1, ...n.slice(i0)), X = y => ((y2u(y) - y2u(-12000)) / (1 - y2u(-12000)) * 300).toFixed(1);
+  return `<h3>Dated finds in the area on screen</h3><svg viewBox="0 0 300 74" style="width:100%;height:auto;display:block" role="img" aria-label="Chart of dated finds through time for the area shown on the map">${n.map((c, i) => i < i0 || !c ? '' : `<rect x="${X(E[i])}" y="${(60 - 56 * c / mx).toFixed(1)}" width="${Math.max(1, X(E[i + 1]) - X(E[i]) - .6).toFixed(1)}" height="${(56 * c / mx).toFixed(1)}" fill="var(--acc)" opacity=".75"></rect>`).join('')}<line x1="0" y1="60.5" x2="300" y2="60.5" stroke="var(--line)"></line>${[-10000, -3000, 1, 1000].map(y => `<text x="${X(y)}" y="72" font-size="9" fill="var(--mute)" text-anchor="${y === -10000 ? 'start' : 'middle'}">${esc(fmtY(y))}</text>`).join('')}</svg><p class="meta">Taller bars mean more dated remains from that time, from 12,000 BC on, in the part of the map now on screen. It follows where archaeologists have dug as well as where people lived. <button class="back" data-fc>Update for this view</button></p>`;
+}
 function layout() {
   const r = $('mapbox').getBoundingClientRect(); W = r.width; H = r.height; if (!W || !H) return;
   const f = d3.geoNaturalEarth1().fitExtent([[8, 34], [W-8, H-8]], {type: 'Sphere'}); s0 = f.scale(); cy0 = f.translate()[1];
@@ -516,14 +546,14 @@ function drawModern() { d3.select('#modern').attr('d', $('tModern').checked && m
 // ----- overlay: labels, terrain names, arrowheads and event pins, in screen space so they stay crisp
 const visible = c => !S.globe || d3.geoDistance(c, [-S.lam, -S.phi]) < 1.45;
 const evWin = y => y < -10000 ? 4000 : y < -3000 ? 700 : y < 0 ? 150 : y < 1400 ? 60 : y < 1800 ? 25 : 12;
-const evVisible = e => e === (S.sel && S.sel.E) || (e.P ? $('tPlaces').checked && S.year >= e.s && S.year <= e.e : evOn(e) && (e.k === 'abolition' ? S.year >= e.y - 4 && S.year <= e.y + 35 : Math.abs(S.year - e.y) <= evWin(e.y)));
+const evVisible = e => e === (S.sel && S.sel.E) || (e.P ? plOk(e) && plIn(e) && ($(PINL[e.k] ? PINL[e.k].t : 'tPlaces').checked || bigNow().includes(e.n)) : evOn(e) && (e.k === 'abolition' ? S.year >= e.y - 4 && S.year <= e.y + 35 : Math.abs(S.year - e.y) <= evWin(e.y)));
 function drawOverlay() {
   if (!W) return;
   const boxes = [], out = [], s = proj.scale(), s2 = s * s, hide = quizHidden();
   const place = (x, y, w, h) => { const b = [x - w/2, y - h/2, x + w/2, y + h/2]; if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return false; boxes.push(b); return true; };
   // pins first so labels avoid them
-  const pins = [];
-  if (!S.quiz) for (const e of [...X.EVENTS, ...PLACES]) { if (!evVisible(e) || !visible(e.c)) continue; const xy = proj(e.c); if (!xy || xy[0] < 0 || xy[1] < 0 || xy[0] > W || xy[1] > H) continue; pins.push({e, x: xy[0], y: xy[1]}); boxes.push([xy[0] - 9, xy[1] - 9, xy[0] + 9, xy[1] + 9]); }
+  const pins = [], big = bigNow();
+  if (!S.quiz) for (const e of [...X.EVENTS, ...PLACES]) { if (!evVisible(e) || !visible(e.c)) continue; const xy = proj(e.c); if (!xy || xy[0] < 0 || xy[1] < 0 || xy[0] > W || xy[1] > H) continue; pins.push({e, x: xy[0], y: xy[1], big: big.includes(e.n)}); boxes.push([xy[0] - 9, xy[1] - 9, xy[0] + 9, xy[1] + 9]); }
   const heads = [], slOpen = S.sel && S.sel.SL;
   migG.selectAll('g').each(function(d){ const at = d.tip ? d.tip[1] : d.mid; if (!at || !visible(at)) return; const b = proj(at), a = d.tip ? proj(d.tip[0]) : null; if (!b || (a && Math.hypot(b[0]-a[0], b[1]-a[1]) > W / 3)) return;
     let label = hide || !d.label || (d.m.kind === 'slavery' && !slOpen && !(S.sel && S.sel.M === d.m)) ? '' : d.label; if (label && !place(b[0] + 14 + label.length * 3.4, b[1] - 12, label.length * 6.8 + 8, 15)) label = '';
@@ -563,7 +593,7 @@ function drawOverlay() {
   const showNames = pins.length <= 7 || S.k >= 2.5;
   pinG.selectAll('g').data(pins, d => d.e.t).join(en => { const g = en.append('g'); g.append('circle'); g.append('text'); return g; })
     .attr('transform', d => `translate(${d.x},${d.y})`).on('click', (ev, d) => { ev.stopPropagation(); selectEvent(d.e); })
-    .each(function(d){ const on = S.sel && S.sel.E === d.e; d3.select(this).select('circle').attr('r', on ? 9 : d.e.P ? 5 : 6.5).attr('fill', EVCOL[d.e.k]); d3.select(this).select('text').attr('x', 11).attr('y', 4).text(showNames || on ? d.e.t : ''); });
+    .each(function(d){ const on = S.sel && S.sel.E === d.e; d3.select(this).select('circle').attr('r', on ? 9 : d.big ? 7.5 : d.e.P ? 5 : 6.5).attr('fill', EVCOL[d.e.k]); d3.select(this).select('text').attr('x', 11).attr('y', 4).text(showNames || on || d.big ? d.e.t : ''); });
 }
 
 // ----- routes
@@ -576,7 +606,7 @@ const cutLine = (pts, t) => {
   }
   const n = pts.length, ip = d3.geoInterpolate(pts[n-2], pts[n-1]); return {line: out, tip: [ip(.9), pts[n-1]]};
 };
-const routeMode = m => m.kind === 'trade' ? 'static' : m.kind === 'slavery' ? 'flow' : 'grow';
+const routeMode = m => m.kind === 'trade' || m.kind === 'wall' ? 'static' : m.kind === 'slavery' ? 'flow' : 'grow';
 function routeState(m, y) {
   if (routeMode(m) !== 'grow') return y >= m.start && y <= m.end ? 1 : null;
   const span = Math.max(1, m.end - m.start), linger = Math.max(span * .5, 40);
@@ -593,7 +623,7 @@ function drawRoutes() {
   }
   const g = migG.selectAll('g').data(rows).join(en => { const g = en.append('g'); g.append('path').attr('class', 'migl ghost'); g.append('path').attr('class', 'migl prog'); g.append('path').attr('class', 'hit'); return g; });
   g.style('opacity', d => d.dim ? .25 : 1).on('click', (e, d) => { e.stopPropagation(); selectRoute(d.m); });
-  g.select('.ghost').attr('d', d => path({type: 'LineString', coordinates: d.full})).attr('stroke', d => d.m.color).attr('stroke-width', d => d.mode === 'static' ? 2.2 : 1.5).attr('stroke-dasharray', d => d.mode === 'static' ? '7 4' : '2 4').attr('stroke-opacity', d => d.mode === 'flow' ? 0 : .85);
+  g.select('.ghost').attr('d', d => path({type: 'LineString', coordinates: d.full})).attr('stroke', d => d.m.color).attr('stroke-width', d => d.m.kind === 'wall' ? 3.2 : d.mode === 'static' ? 2.2 : 1.5).attr('stroke-dasharray', d => d.m.kind === 'wall' ? null : d.mode === 'static' ? '7 4' : '2 4').attr('stroke-opacity', d => d.mode === 'flow' ? 0 : .85);
   g.select('.prog').attr('d', d => d.mode === 'static' ? null : path({type: 'LineString', coordinates: d.line})).attr('stroke', d => d.m.color).attr('stroke-width', d => d.mode === 'flow' ? 2.4 : 3.2);
   g.select('.hit').attr('d', d => path({type: 'LineString', coordinates: d.full}));
   drawOverlay();
@@ -650,7 +680,7 @@ function drawTicks() {
   $('ticks').innerHTML = h;
 }
 // ----- the full timeline: one row per people, journey and kind of event, on the same time scale as the rail
-const G = {open: false, shut: new Set(store.get('gshut', ['places'])), runs: null};
+const G = {open: false, shut: new Set(store.get('gshut2', ['places', 'walls', 'pin-city', 'pin-wonder', 'pin-invent', 'pin-script', 'pin-crop', 'pin-good', 'pin-battle', 'pin-landfall', 'pin-quake', 'pin-wreck', 'pin-first'])), runs: null};
 const gx = y => (y2u(clamp(y, -123000, 2012)) * 100).toFixed(3) + '%';
 const gw = (a, b) => Math.max(.25, (y2u(Math.min(b, 2012)) - y2u(Math.max(a, -123000))) * 100).toFixed(3) + '%';
 function gRuns() {   // for each people: the stretches of maps it appears on, with its size on each
@@ -668,7 +698,9 @@ function drawGantt() {
   secs.push(['mig', 'Migrations', '', routes('migration')], ['trade', 'Trade routes', '', routes('trade')], ['voy', 'Voyages of explorers', '', routes('voyage')]);
   const kinds = LEVEL > 1 ? ['idea', 'build', 'conflict', 'disaster', 'abolition'] : ['idea', 'build'];
   secs.push(['ev', 'Events and inventions', 'tap a dot', kinds.map(k => ({k: '', label: EVNAME[k], html: X.EVENTS.map((e, i) => e.k === k ? `<i class="dot" style="left:${gx(e.y)};background:${EVCOL[k]}" title="${esc(fmtY(e.y) + ': ' + e.t)}" data-ev="${i}"></i>` : '').join('')}))]);
-  secs.push(['places', 'Ancient places', 'mounds, towns, monuments, rock art', PLACES.map((p, i) => ({k: 'P:' + i, on: S.sel && S.sel.E === p, label: p.n, html: `<i style="left:${gx(p.s)};width:${gw(p.s, p.e)};background:${EVCOL[p.k]}" title="${esc(p.n + ', ' + plSpan(p))}"></i>`}))]);
+  secs.push(['walls', 'Walls and frontiers', '', routes('wall')]);
+  for (const k in PINL) if (PINL[k].lv <= LEVEL || !PINL[k].lv) secs.push(['pin-' + k, PINL[k].name, '', PLACES.map((p, i) => p.k !== k ? null : ({k: 'P:' + i, on: S.sel && S.sel.E === p, label: p.n, html: p.s === p.e ? `<i class="dot" style="left:${gx(p.s)};background:${EVCOL[k]}" title="${esc(p.n + ', ' + fmtY(p.s))}"></i>` : `<i style="left:${gx(p.s)};width:${gw(p.s, p.e)};background:${EVCOL[k]}" title="${esc(p.n + ', ' + plSpan(p))}"></i>`})).filter(Boolean)]);
+  secs.push(['places', 'Ancient places', 'mounds, towns, monuments, rock art', PLACES.map((p, i) => PINL[p.k] ? null : ({k: 'P:' + i, on: S.sel && S.sel.E === p, label: p.n, html: `<i style="left:${gx(p.s)};width:${gw(p.s, p.e)};background:${EVCOL[p.k]}" title="${esc(p.n + ', ' + plSpan(p))}"></i>`})).filter(Boolean)]);
   if (LEVEL > 1) secs.push(['sl', 'Slavery and abolition', '', [{k: 'SL', on: S.sel && S.sel.SL && !S.sel.M, label: 'The full picture', html: ''}, ...routes('slavery')]]);
   secs.push(['facts', 'Meanwhile, around the world', 'tap a period', [{k: '', label: 'Period by period', html: X.FACTS.map((f, i) => `<i class="fact" style="left:${gx(f[0])};width:${gw(f[0], f[1])}" title="${esc(fmtY(f[0]) + ' to ' + fmtY(f[1]))}" data-fact="${i}"></i>`).join('')}]]);
   let h = `<div class="gin"><div class="ghead"><span>Tap any row</span><div class="gtrack">${T.map(y => `<b style="left:${gx(y)}">${y < 0 ? (Math.abs(y) >= 10000 ? Math.abs(y) / 1000 + 'k' : Math.abs(y)) + (bce() ? ' BCE' : ' BC') : y === 1 ? (bce() ? '1 CE' : 'AD 1') : y}</b>`).join('')}</div></div>`;
@@ -696,7 +728,7 @@ function markGantt() {
 }
 $('gbtn').onclick = () => { G.open = !G.open; $('tl').classList.toggle('open', G.open); $('gbtn').setAttribute('aria-expanded', G.open); $('gbtn').textContent = G.open ? 'Hide the full timeline ▴' : 'Show the full timeline ▾'; drawGantt(); };
 $('gantt').addEventListener('click', e => {
-  const sec = e.target.closest('.gsec'); if (sec) { const id = sec.dataset.sec; G.shut.has(id) ? G.shut.delete(id) : G.shut.add(id); store.set('gshut', [...G.shut]); const st = $('gantt').scrollTop; drawGantt(); $('gantt').scrollTop = st; return; }
+  const sec = e.target.closest('.gsec'); if (sec) { const id = sec.dataset.sec; G.shut.has(id) ? G.shut.delete(id) : G.shut.add(id); store.set('gshut2', [...G.shut]); const st = $('gantt').scrollTop; drawGantt(); $('gantt').scrollTop = st; return; }
   const t = e.target, row = t.closest('.grow'); if (!row) return;
   const keep = () => { const st = $('gantt').scrollTop, sl = $('gantt').scrollLeft; drawGantt(); $('gantt').scrollTop = st; $('gantt').scrollLeft = sl; };
   if (t.dataset.ev) { selectEvent(X.EVENTS[+t.dataset.ev]); keep(); return; }
@@ -776,7 +808,7 @@ function selectRoute(m, ch) {
   S.sel = {M: m}; centreOn(routeCenter(m)); if (S.year < m.start - 1 || S.year > m.end) setYear(m.start);
   restyle(); drawRoutes(); renderPanel(true); openSide(); setHash(m.id);
 }
-function selectEvent(e) { stopPlay(); S.sel = {E: e}; if (e.P ? S.year < e.s || S.year > e.e : !evVisible(e) || Math.abs(S.year - e.y) > evWin(e.y)) setYear(e.y); centreOn(e.c); restyle(); drawRoutes(); renderPanel(true); openSide(); }
+function selectEvent(e) { stopPlay(); S.sel = {E: e}; if (e.P ? !plIn(e) : !evVisible(e) || Math.abs(S.year - e.y) > evWin(e.y)) setYear(e.y); centreOn(e.c); restyle(); drawRoutes(); renderPanel(true); openSide(); }
 function selectSlavery(ch) {
   stopPlay();
   const m = ch && ch.route ? ROUTES.find(r => r.id === ch.route) : null;
@@ -813,9 +845,9 @@ function renderPanel(scroll) {
   if (!sel) { panel.innerHTML = homeHTML(); bindHome(); return; }
   if (sel.SL) return renderSlavery();
   if (sel.E) { const e = sel.E; panel.innerHTML = `${backBtn}
-    <div class="meta"><span class="sw" style="display:inline-block;vertical-align:-1px;background:${EVCOL[e.k]}"></span> ${esc(EVNAME[e.k])} · ${esc(e.P ? plSpan(e) : fmtY(e.y))}</div>
+    <div class="meta"><span class="sw" style="display:inline-block;vertical-align:-1px;background:${EVCOL[e.k]}"></span> ${esc(EVNAME[e.k])} · ${esc(e.P ? plSpan(e) : fmtY(e.y))}${e.u ? ' · UNESCO World Heritage' : ''}</div>
     <h2>${esc(e.t)}</h2><p class="lead">${esc(e.x)}</p>
-    <div class="acts"><button class="pri" data-go>Show ${esc(fmtY(e.y))} on the map</button>${e.k === 'abolition' ? '<button data-sl>Slavery: the full picture</button>' : ''}${e.P && e.w && LEVEL > 1 ? wikiLink(e.w) : ''}</div>`;
+    <div class="acts"><button class="pri" data-go>Show ${esc(fmtY(e.y))} on the map</button>${e.k === 'abolition' ? '<button data-sl>Slavery: the full picture</button>' : ''}${e.P && e.w && LEVEL > 1 ? wikiLink(e.w) : ''}${e.l ? `<a href="${esc(e.l[1])}" target="_top">${esc(e.l[0])} →</a>` : ''}</div>`;
     panel.querySelector('[data-go]').onclick = () => { setYear(e.y); centreOn(e.c); };
     const b = panel.querySelector('[data-sl]'); if (b) b.onclick = () => selectSlavery();
     panel.querySelector('[data-home]').onclick = clearSel; return; }
@@ -913,7 +945,7 @@ function homeHTML() {
     <h3>Trade routes</h3>${list(by('trade'))}
     <details class="gl"><summary>How lands changed hands</summary><p class="meta">The atlas uses the same labels for every people. Ask the same questions each time:</p><dl>${Object.values(X.HOWDEF).map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>${LEVEL > 1 ? `<p>${esc(X.HOWNOTE)}</p>` : ''}</details>
     <details class="gl"><summary>Words to know</summary><dl>${X.GLOSSARY.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></details>
-    <p class="note">Borders come from the open <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a> project (GPL-3.0); rivers, lakes, place names and today's borders from Natural Earth. Maps of the past are approximations: many peoples shared land, moved with the seasons or had no fixed borders, and places left plain simply have no group recorded. There are ${YEARS.length} border maps, so the map holds the nearest earlier one while routes move year by year. Ice Age coasts show the sea floor shallower than 200 m, a little more than was ever dry land; ice sheets are sketched. Population figures are rounded estimates. Ancient places are a chosen list of ${PLACES.length} well-known sites, shown for the years each was in use; many dates are approximate. Dated finds come from the <a href="https://www.p3k14c.org/" target="_blank" rel="noopener">p3k14c</a> database of radiocarbon dates: a dot means remains from about that time have been dated within that square of the map. Dots are thickest where archaeologists have dug most, above all in Europe and North America, so an empty area does not mean nobody lived there.</p>`;
+    ${findsChart()}<p class="note">Borders come from the open <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a> project (GPL-3.0); rivers, lakes, place names and today's borders from Natural Earth. Maps of the past are approximations: many peoples shared land, moved with the seasons or had no fixed borders, and places left plain simply have no group recorded. There are ${YEARS.length} border maps, so the map holds the nearest earlier one while routes move year by year. Ice Age coasts show the sea floor shallower than 200 m, a little more than was ever dry land; ice sheets are sketched. Population figures are rounded estimates. Ancient places, cities, wonders, inventions, crops, scripts, battles and the other pin layers are chosen lists (${PLACES.length} pins in all), not complete records, and many early dates are approximate. The largest cities of each period follow the usual historians' estimates, which are rough before modern censuses. Walls are drawn as simple lines. Dated finds come from the <a href="https://www.p3k14c.org/" target="_blank" rel="noopener">p3k14c</a> database of radiocarbon dates: a dot means remains from about that time have been dated within that square of the map. Dots are thickest where archaeologists have dug most, above all in Europe and North America, so an empty area does not mean nobody lived there.</p>`;
 }
 function bindHome() {
   panel.querySelectorAll('[data-l]').forEach(b => b.onclick = () => select({L: LINEAGES.find(L => L.id === b.dataset.l)}));
@@ -966,7 +998,7 @@ function doSearch() {
   const v = q.value.trim().toLowerCase(); if (!v) { sugg.style.display = 'none'; return; }
   const ls = LINEAGES.filter(L => L.label.toLowerCase().includes(v) || (L.names || []).some(n => n.toLowerCase().includes(v))).map(L => ({L, label: L.label, col: L.color || '#999', sub: L.span || ''}));
   const ms = ROUTES.filter(m => (LEVEL > 1 || m.kind !== 'slavery') && (m.title + ' ' + m.short).toLowerCase().includes(v)).map(m => ({M: m, label: m.title, col: m.color, sub: KIND[m.kind].label.toLowerCase()}));
-  const es = [...X.EVENTS, ...PLACES].filter(e => (LEVEL > 1 || e.P || e.k === 'idea' || e.k === 'build') && e.t.toLowerCase().includes(v)).map(e => ({E: e, label: e.t, col: EVCOL[e.k], sub: e.P ? EVNAME[e.k].toLowerCase() : fmtY(e.y)}));
+  const es = [...X.EVENTS, ...PLACES].filter(e => (e.P ? plOk(e) : LEVEL > 1 || e.k === 'idea' || e.k === 'build') && e.t.toLowerCase().includes(v)).map(e => ({E: e, label: e.t, col: EVCOL[e.k], sub: e.P ? EVNAME[e.k].toLowerCase() : fmtY(e.y)}));
   const sl = /slav|abol|serf/.test(v) ? [{SL: true, label: X.SLAVERY.title, col: '#495057', sub: 'story'}] : [];
   const ns = [...nameYears.keys()].filter(n => n.toLowerCase().includes(v)).sort((a, b) => (a.toLowerCase().startsWith(v) ? 0 : 1) - (b.toLowerCase().startsWith(v) ? 0 : 1) || nameYears.get(b).length - nameYears.get(a).length).slice(0, 12)
     .map(n => { const ys = nameYears.get(n); return {name: n, label: n, col: colorOf(n), sub: ys.length > 1 ? `${fmtY(ys[0])} – ${fmtY(ys[ys.length-1])}` : fmtY(ys[0])}; });
@@ -987,7 +1019,7 @@ q.addEventListener('blur', () => setTimeout(() => sugg.style.display = 'none', 1
 function drawLevels() { $('levels').innerHTML = X.LEVELS.map(l => `<button data-lv="${l.id}" aria-pressed="${l.id === LEVEL}" title="${esc(l.hint)}">${esc(l.label)}</button>`).join(''); $('levels').querySelectorAll('button').forEach(b => b.onclick = () => { LEVEL = +b.dataset.lv; store.set('level', LEVEL); drawLevels(); if (S.sel && S.sel.SL && LEVEL === 1) S.sel.M = null; drawRoutes(); renderPanel(false); drawGantt(); }); }
 $('layersbtn').onclick = () => { const o = $('tog').classList.toggle('open'); $('layersbtn').setAttribute('aria-expanded', o); };
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#tog') && !e.target.closest('#layersbtn')) $('tog').classList.remove('open'); });
-const SAVED = ['tPlaces', 'tFinds', 'tBorders', 'tLabels', 'tRuler', 'tModern', 'tMig', 'tSlave', 'tEvents', 'tVoy', 'tTrade', 'tFacts', 'tTerrain', 'tIce'];
+const SAVED = ['tFirst', 'tCities', 'tBig', 'tWonders', 'tWalls', 'tInvent', 'tScripts', 'tCrops', 'tGoods', 'tBattles', 'tLand', 'tQuakes', 'tWrecks', 'tLat', 'tPlaces', 'tFinds', 'tBorders', 'tLabels', 'tRuler', 'tModern', 'tMig', 'tSlave', 'tEvents', 'tVoy', 'tTrade', 'tFacts', 'tTerrain', 'tIce'];
 SAVED.forEach(id => { const v = store.get(id, null); if (v !== null) $(id).checked = !!v; $(id).addEventListener('change', () => store.set(id, $(id).checked)); });
 $('tBorders').onchange = () => landG.classed('nob', !$('tBorders').checked);
 async function loadModern() { if (!modernMesh) { const w = await fetch(DATA + 'modern.json').then(r => r.json()).catch(() => null); if (w) modernMesh = topojson.mesh(w, w.objects.countries); } drawModern(); }
@@ -995,8 +1027,10 @@ $('tModern').onchange = () => $('tModern').checked ? loadModern() : drawModern()
 $('tLabels').onchange = drawOverlay; $('tRuler').onchange = restyle;
 ['tMig', 'tVoy', 'tTrade', 'tSlave', 'tEvents'].forEach(id => $(id).onchange = drawRoutes);
 $('tFacts').onchange = showFact;
-$('tPlaces').onchange = drawOverlay;
-$('tFinds').onchange = () => $('tFinds').checked ? loadFinds() : (drawFinds(), note());
+['tPlaces', 'tFirst', 'tCities', 'tBig', 'tWonders', 'tInvent', 'tScripts', 'tCrops', 'tGoods', 'tBattles', 'tLand', 'tQuakes', 'tWrecks'].forEach(id => $(id).onchange = drawOverlay);
+$('tWalls').onchange = drawRoutes; $('tLat').onchange = redraw;
+$('tFinds').onchange = () => $('tFinds').checked ? loadFinds() : (drawFinds(), note(), S.sel || renderPanel(false));
+document.addEventListener('click', e => { if (e.target.closest('[data-fc]') && !S.sel) renderPanel(false); });
 UNITS = ['both', 'mi', 'km'].includes(store.get('units', 'both')) ? store.get('units', 'both') : 'both'; $('units').value = UNITS;
 $('units').onchange = () => { UNITS = $('units').value; store.set('units', UNITS); renderPanel(false); note(); showFact(); };
 async function loadTerrain() {
