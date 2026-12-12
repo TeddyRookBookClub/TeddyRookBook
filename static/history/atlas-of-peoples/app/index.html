@@ -237,6 +237,7 @@ details.gl dt{font-weight:600;margin-top:6px}details.gl dd{margin:0 0 4px}
 .ticks{position:absolute;left:0;right:0;top:0;height:72px}
 .ticks i{position:absolute;top:28px;width:2px;height:7px;background:var(--edge);opacity:.55;transform:translateX(-1px)}
 .ticks b{position:absolute;top:36px;font:500 11px Inter,sans-serif;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.ticks b.e0,.ghead .gtrack b.e0{transform:none}.ticks b.e1,.ghead .gtrack b.e1{transform:translateX(-100%)}
 .ticks em{position:absolute;height:4px;border-radius:2px;opacity:.85}
 @media(max-width:760px){.tl{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;padding:8px 12px}.era{overflow:hidden;text-overflow:ellipsis}.year{font-size:24px;min-width:0}.rail{grid-column:1/-1}.btns button{width:40px;height:40px}.ticks b.minor{display:none}.spd{width:84px}}
 /* the full timeline: every people, journey and event as a bar on the same scale as the rail */
@@ -672,10 +673,10 @@ function showFact() {
 
 // ----- timeline rail
 function drawTicks() {
-  const T = [-100000, -10000, -3000, -1000, 1, 500, 1000, 1500, 1800, 1900, 2000];
+  const T = [-100000, -10000, -3000, -1000, 1, 500, 1000, 1500, 1800, 2000];
   const keepM = new Set([-10000, 1, 1000, 1500, 2000]);
   let h = YEARS.map(y => `<i style="left:${y2u(y)*100}%"></i>`).join('');
-  h += T.map(y => `<b class="${keepM.has(y) ? '' : 'minor'}" style="left:${clamp(y2u(y)*100, 3, 97)}%">${y < 0 ? (Math.abs(y) >= 10000 ? Math.abs(y)/1000 + 'k' : Math.abs(y)) + (bce() ? ' BCE' : ' BC') : y === 1 ? (bce() ? '1 CE' : 'AD 1') : y}</b>`).join('');
+  h += T.map(y => `<b class="${keepM.has(y) ? '' : 'minor'}${y === T[0] ? ' e0' : y === T[T.length - 1] ? ' e1' : ''}" style="left:${y2u(y)*100}%">${y < 0 ? (Math.abs(y) >= 10000 ? Math.abs(y)/1000 + 'k' : Math.abs(y)) + (bce() ? ' BCE' : ' BC') : y === 1 ? (bce() ? '1 CE' : 'AD 1') : y}</b>`).join('');
   h += MIGRATIONS.filter(m => m.kind === 'migration').map(m => `<em style="left:${y2u(m.start)*100}%;width:${Math.max(.4, (y2u(m.end)-y2u(m.start))*100)}%;background:${m.color};top:${54+(m.lane||0)*6}px" title="${esc(m.title)}"></em>`).join('');
   $('ticks').innerHTML = h;
 }
@@ -703,7 +704,7 @@ function drawGantt() {
   secs.push(['places', 'Ancient places', 'mounds, towns, monuments, rock art', PLACES.map((p, i) => PINL[p.k] ? null : ({k: 'P:' + i, on: S.sel && S.sel.E === p, label: p.n, html: `<i style="left:${gx(p.s)};width:${gw(p.s, p.e)};background:${EVCOL[p.k]}" title="${esc(p.n + ', ' + plSpan(p))}"></i>`})).filter(Boolean)]);
   if (LEVEL > 1) secs.push(['sl', 'Slavery and abolition', '', [{k: 'SL', on: S.sel && S.sel.SL && !S.sel.M, label: 'The full picture', html: ''}, ...routes('slavery')]]);
   secs.push(['facts', 'Meanwhile, around the world', 'tap a period', [{k: '', label: 'Period by period', html: X.FACTS.map((f, i) => `<i class="fact" style="left:${gx(f[0])};width:${gw(f[0], f[1])}" title="${esc(fmtY(f[0]) + ' to ' + fmtY(f[1]))}" data-fact="${i}"></i>`).join('')}]]);
-  let h = `<div class="gin"><div class="ghead"><span>Tap any row</span><div class="gtrack">${T.map(y => `<b style="left:${gx(y)}">${y < 0 ? (Math.abs(y) >= 10000 ? Math.abs(y) / 1000 + 'k' : Math.abs(y)) + (bce() ? ' BCE' : ' BC') : y === 1 ? (bce() ? '1 CE' : 'AD 1') : y}</b>`).join('')}</div></div>`;
+  let h = `<div class="gin"><div class="ghead"><span>Tap any row</span><div class="gtrack">${T.map((y, i) => `<b class="${i === 0 ? 'e0' : i === T.length - 1 ? 'e1' : ''}" style="left:${gx(y)}">${y < 0 ? (Math.abs(y) >= 10000 ? Math.abs(y) / 1000 + 'k' : Math.abs(y)) + (bce() ? ' BCE' : ' BC') : y === 1 ? (bce() ? '1 CE' : 'AD 1') : y}</b>`).join('')}</div></div>`;
   for (const [id, title, hint, rows] of secs) {
     const shut = G.shut.has(id);
     h += `<button class="gsec" data-sec="${id}" aria-expanded="${!shut}"><span>${esc(title)}<small>${rows.length > 1 ? rows.length : ''}${hint ? (rows.length > 1 ? ' · ' : '') + hint : ''}</small></span></button>`;

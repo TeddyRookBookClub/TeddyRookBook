@@ -12,7 +12,6 @@
     <h1>{{ .Title }}</h1>
     <div class="gx-intro">{{ .Content }}</div>
   </header>
-  {{ partial "videos-here.html" . }}
   <div class="gx-filters" role="group" aria-label="Show pieces by tag">
     <button type="button" class="gx-chip" data-tag="" aria-pressed="true">All</button>
     {{- range $T }}{{ $k := index . 0 }}{{ if where $all "Params.gtags" "intersect" (slice $k) }}
@@ -36,5 +35,6 @@
     <p>Each piece is a picture you can poke at, then a plain explanation built up from the start, with links to the <a href="{{ "math/" | relURL }}">Math Ladder</a> lessons that teach the ideas behind it. The pictures are drawn in your browser, and they pause when you scroll away.</p>
     <p>Where does math meet music, art and chemistry? See <a href="{{ "connections/" | relURL }}">Where Music, Patterns, Math, Chemistry and Physics Meet</a>: a five-way Venn diagram with string ratios, rhythms, tilings, crystals and the shape of the periodic table.</p>
   </div>
+  {{ partial "videos-here.html" . }}
 </article>
 {{ end }}
