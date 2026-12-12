@@ -1,0 +1,9 @@
+{{- /* The four "Shapes of Space" labs link to one another. Pass the current page's key. */ -}}
+<section class="lab-sec">
+  <h2>More in Shapes of Space</h2>
+  <ul class="sp-more">
+    {{- range (slice (dict "k" "finite-universe" "t" "Inside a Finite Universe" "d" "Fly through a room whose walls lead back into itself, and see 120 copies of the same sun.") (dict "k" "light-knots" "t" "Light Knots" "d" "Circles that are all linked with one another, and a pulse of light built from them.") (dict "k" "drum-shapes" "t" "Can You Hear the Shape of a Drum?" "d" "Change a drum's shape, hear its notes, and meet two different drums that sound the same.") (dict "k" "closed-universe-charge" "t" "No Charge Left Over" "d" "Why every field line in a closed universe has to end somewhere.")) }}
+    {{- if ne .k $ }}<li><a href="{{ printf "science-lab/%s/" .k | relURL }}"><b>{{ .t }}</b><span>{{ .d }}</span></a></li>{{ end }}
+    {{- end }}
+  </ul>
+</section>

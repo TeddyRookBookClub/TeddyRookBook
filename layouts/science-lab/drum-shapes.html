@@ -1,0 +1,128 @@
+{{ define "main" }}
+{{ partial "lab-head.html" . }}
+<link rel="stylesheet" href="{{ "games/space-labs/space.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/space.css" "static/games/space-labs/space.css") }}">
+<div class="lab sp-lab" id="drum-lab">
+  <nav class="lab-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "science-lab/" | relURL }}">Science Lab</a> › Can You Hear the Shape of a Drum?</nav>
+  <header class="lab-hero">
+    <p class="lab-eyebrow">Science Lab · Physics · Shapes of Space</p>
+    <h1>Can You Hear the Shape of a Drum?</h1>
+    <p>Every drum has its own set of notes, and the notes come from its shape. If you knew every note perfectly, could you work out the shape? A mathematician asked that in 1966. The answer took 26 years. Pick a drum, hear it, and then meet two drums that give the answer.</p>
+    <span class="lab-mark" aria-hidden="true">🥁</span>
+  </header>
+
+  <div class="lab-stage">
+    <div class="lab-view" id="dr-view">
+      <canvas id="dr-cv" tabindex="0" aria-label="A drum skin seen from above, colored red where it is up and blue where it is down. Click or tap the skin to strike it there. Left and right arrows step through the pure tones. Space strikes the middle."></canvas>
+      <div class="lab-hud" id="dr-hud" aria-hidden="true"></div>
+      <noscript><p style="padding:1rem">This explorer needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="lab-panel">
+      <h2 id="dr-shapes-h">Drum</h2>
+      <div class="lab-seg" id="dr-shapes" role="group" aria-labelledby="dr-shapes-h">
+        <button type="button" data-shape="square" aria-pressed="true">Square</button><button type="button" data-shape="rect" aria-pressed="false">Long rectangle</button><button type="button" data-shape="circle" aria-pressed="false">Circle</button><button type="button" data-shape="tri" aria-pressed="false">Triangle</button><button type="button" data-shape="ell" aria-pressed="false">L shape</button><button type="button" data-shape="twinA" aria-pressed="false">Twin A</button><button type="button" data-shape="twinB" aria-pressed="false">Twin B</button><button type="button" data-shape="own" aria-pressed="false">✎ Draw your own</button>
+      </div>
+      <div id="dr-drawbox" hidden>
+        <div class="lab-seg" id="dr-paint" role="group" aria-label="Brush"><button type="button" data-p="1" aria-pressed="true">Add skin</button><button type="button" data-p="0" aria-pressed="false">Remove</button></div>
+        <div class="lab-row" style="margin-top:.4rem"><button type="button" class="lab-btn pri" id="dr-done">Hear this drum</button><button type="button" class="lab-btn" id="dr-clear">Clear</button></div>
+      </div>
+      <div class="lab-row"><button type="button" class="lab-btn pri" id="dr-strike">🥁 Strike</button><button type="button" class="lab-btn" id="dr-scale">Play the tones in order</button></div>
+      <label class="lab-chk"><input type="checkbox" id="dr-sound" checked> Sound</label>
+
+      <h2>Live numbers</h2>
+      <dl class="lab-readout">
+        <dt>Lowest tone number λ₁</dt><dd id="dr-r-low">–</dd>
+        <dt>Area</dt><dd id="dr-r-area">–</dd>
+        <dt>Length of the rim</dt><dd id="dr-r-perim">–</dd>
+        <dt>Tones below the 12th (Weyl)</dt><dd id="dr-r-weyl">–</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="lab-panel" style="margin:0 0 1rem">
+    <h2>Its pure tones</h2>
+    <div class="sp-modes" id="dr-modes"></div>
+    <p class="lab-small">Each picture is one pure tone: a pattern the skin can hold while every point moves in step. Under it is the tone's number in the list and its pitch compared with the lowest tone. Click one to see and hear it.</p>
+    <h2>Tone numbers λ and pitches</h2>
+    <ol class="dr-list" id="dr-list" aria-label="Tone numbers and pitches"></ol>
+  </div>
+
+  <section class="lab-sec">
+    <h2>Things to try</h2>
+    <ol class="sp-steps">
+      <li><b>Look at the pure tones.</b> Click the small pictures one after another. The white lines are places that never move. Higher tones have more of them. Sand sprinkled on a real vibrating plate collects along such lines.</li>
+      <li><b>Strike it in different places.</b> Tap the middle of the square, then tap near a corner. The middle mostly wakes the lowest tone, a deep thud. Near the edge you wake the high ones, and the sound is thinner. A drummer uses this all the time.</li>
+      <li><b>Change the shape, keep the size.</b> The square and the long rectangle hold about the same amount of skin (areas 4 and 4.2), yet the rectangle's lowest note is clearly higher. In a long thin drum the skin is pinned close by on two sides.</li>
+      <li><b>Find the doubled notes.</b> On the square, tones 2 and 3 have the same pitch. One is the other turned a quarter turn. The circle has many such pairs. The triangle and the twins have none in their first twelve.</li>
+      <li><b>Meet the twins.</b> Choose Twin A, press "Play the tones in order", then do the same for Twin B. The shapes are plainly different, and the notes are the same, one for one.</li>
+      <li><b>Draw your own.</b> Paint any shape. Try a drum with a narrow waist: its low tones live in one half or the other.</li>
+    </ol>
+  </section>
+
+  <section class="lab-sec">
+    <h2>Where a drum's notes come from</h2>
+    <div class="sp-two">
+      <div>
+        <p>A drum skin is stretched tight and held still around its rim. When you hit it, waves run across the skin and bounce off the rim. Most patterns of motion die out quickly in a jumble. A few special patterns fit the shape so well that the whole skin swings up and down in step, at one steady pitch. Those are the drum's <b>pure tones</b>.</p>
+        <p>Each pure tone has a number, written λ. The pitch goes up with the square root of λ, so a tone with four times the number sounds an octave higher. The list of all the numbers λ₁, λ₂, λ₃ … is called the drum's <b>spectrum</b>. It depends on the shape and on nothing else, once the skin and its tightness are fixed.</p>
+        <p>The sound of a real strike is all the pure tones ringing at once, each as loud as the strike happened to make it, and each fading at its own rate. That is why a drum sounds like a drum and not like a flute: its tones are not simple multiples of the lowest one.</p>
+      </div>
+      <div>
+        <div class="lab-formula">square of side <var>a</var>: λ = π² (m² + n²) ÷ a²</div>
+        <p class="lab-small">For a square the tones can be written down exactly. Here m and n count the humps across and up: 1 and 1 for the lowest tone, 2 and 1 or 1 and 2 for the next two, which is why they match.</p>
+        <div class="lab-formula">number of tones below λ ≈ (area × λ − rim × √λ) ÷ 4π</div>
+        <p class="lab-small">Hermann Weyl's law, announced in 1911 and sharpened since. It works for every shape, and it is why the notes tell you the area and the length of the rim.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>The question, and the answer</h2>
+    <p>In 1966 the mathematician Mark Kac published an article with the title "Can one hear the shape of a drum?" He meant: if two drums have exactly the same spectrum, must they be the same shape?</p>
+    <p>Some things can certainly be heard. From Weyl's law, the notes give you the <b>area</b> of the drum. Kac showed they also give the <b>length of the rim</b>. So a listener with perfect pitch and endless patience could tell a big drum from a small one, and a round one from a long thin one.</p>
+    <p>But the full answer is no. In 1992 Carolyn Gordon, David Webb and Scott Wolpert found two different flat shapes with exactly the same spectrum. Each is made of seven identical triangles, joined in two different arrangements. They are Twin A and Twin B on this page.</p>
+    <div class="dr-pair">
+      <svg viewBox="-0.2 -0.2 3.4 3.4" role="img" aria-label="Twin A: an eight-sided shape made of seven triangles."><g transform="translate(0,3) scale(1,-1)"><polygon points="1,3 0,2 1,1 2,1 2,0 3,1 3,2 1,2" fill="#e7f0ea" stroke="#004225" stroke-width=".05"/><path d="M0 2H1M1 1V2M1 1L2 2M2 1V2M2 1H3M2 2L3 1" stroke="#b8963e" stroke-width=".025" fill="none"/></g></svg>
+      <svg viewBox="-0.2 -0.2 3.4 3.4" role="img" aria-label="Twin B: a different eight-sided shape made of the same seven triangles."><g transform="translate(0,3) scale(1,-1)"><polygon points="0,3 0,2 2,0 2,1 3,1 2,2 1,2 1,3" fill="#e7f0ea" stroke="#004225" stroke-width=".05"/><path d="M0 2H1M0 2L1 3M1 2V1M1 1H2M1 1L2 2M2 1V2" stroke="#b8963e" stroke-width=".025" fill="none"/></g></svg>
+    </div>
+    <p>The proof does not compute anything. It shows how to cut any pure tone of one drum into seven triangular pieces and reassemble them, with some pieces flipped, into a pure tone of the other drum at the same pitch. In 1994 S. Sridhar and A. Kudrolli tested the two shapes in the laboratory, using thin microwave cavities in place of drum skins, and the tones matched.</p>
+    <div class="lab-row"><button type="button" class="lab-btn pri" id="dr-twins">Compare the twins' first twelve tone numbers</button></div>
+    <div class="sp-tbl" id="dr-twin-tbl" hidden style="max-width:420px"><table><thead><tr><th>Tone</th><th>Twin A</th><th>Twin B</th></tr></thead><tbody id="dr-twin-body"></tbody></table><p class="lab-small" id="dr-twin-note"></p></div>
+    <p>The twins have corners. For some families of smooth shapes the answer goes the other way: Steve Zelditch proved that certain smooth, bulging shapes with a symmetry can be told apart by their notes. Whether two different smooth shapes with dents can ever sound alike is still not known.</p>
+    <div class="lab-note"><b>Why this is in "Shapes of Space".</b> The same mathematics applies to a whole universe. A finite universe would have its own pure tones, and astronomers look for their traces in the oldest light in the sky. The twins are a warning that the notes might not settle the shape. See <a href="{{ "science-lab/finite-universe/" | relURL }}">Inside a Finite Universe</a>.</div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>How we checked it</h2>
+    <div class="sp-tbl"><table>
+      <thead><tr><th>Check</th><th>This page</th><th>Expected</th></tr></thead>
+      <tbody>
+        <tr><td>Square of side 2, first eight tone numbers, against the exact answer for the same grid of points</td><td>4.92466, 12.25103, 12.25103, 19.57739, 24.26103, 24.26103, 31.58739, 31.58739</td><td>the same, to every digit shown</td></tr>
+        <tr><td>Square of side 2, lowest tone, against the formula for a perfect skin</td><td>4.9247</td><td>π² ÷ 2 = 4.9348 (the grid reads 0.2% low)</td></tr>
+        <tr><td>Triangle with two sides of 3, lowest tone</td><td>5.4661</td><td>5π² ÷ 9 = 5.4831</td></tr>
+        <tr><td>Circle of radius 1.2, lowest tone</td><td>3.886</td><td>4.016 (3% low: a grid of squares makes a slightly ragged, larger circle)</td></tr>
+        <tr><td>Twin A against Twin B, first twelve tones</td><td>largest difference 1 × 10⁻¹³</td><td>0</td></tr>
+        <tr><td>The twins' lowest tone on this page's grid, and on grids 1.6 and 3.2 times finer that we ran separately</td><td>10.180, then 10.177 and 10.166</td><td>the three should agree to about two digits, and do</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lab-small"><b>The model.</b> The skin is a grid of points 0.1 apart, each pulled toward the average of its four neighbors, with the rim held at zero. This is the standard grid version of the wave equation. Its tones run a little low for the high notes, and corners that point inward slow the accuracy, as in the twins' row. The twins match exactly even on the grid, because the cut-and-flip argument works for grid points too. The sound is one sine wave per tone, with the lowest set to the C below middle C. Real drums add the air inside and the stiffness of the skin, which this page leaves out.</p>
+  </section>
+
+  {{ partial "space-labs-more.html" "drum-shapes" }}
+
+  <section class="lab-sec">
+    <h2>Sources</h2>
+    <ul class="lab-src">
+      <li>M. Kac, "Can one hear the shape of a drum?," <i>American Mathematical Monthly</i> (1966).</li>
+      <li>C. Gordon, D. L. Webb and S. Wolpert, "One cannot hear the shape of a drum," <i>Bulletin of the American Mathematical Society</i> 27 (1992), <a href="https://www.ams.org/bull/1992-27-01/S0273-0979-1992-00289-6/">free at the AMS</a>.</li>
+      <li>S. Sridhar and A. Kudrolli, "Experiments on not 'hearing the shape' of drums," <i>Physical Review Letters</i> 72, 2175 (1994); listed with its summary on <a href="https://srinivassridhar.com/experimental-mathematics/">S. Sridhar's publications page</a>.</li>
+      <li>T. A. Driscoll, <a href="https://tobydriscoll.net/project/drums/">Isospectral drums</a>: in 1997 he published the first 25 tones of both drums to twelve digits.</li>
+      <li>American Mathematical Society feature column, <a href="https://ams.org/samplings/feature-column/fcarc-199706">"You Can't Always Hear the Shape of a Drum"</a>.</li>
+      <li>Grokipedia, <a href="https://grokipedia.com/page/Hearing_the_shape_of_a_drum">Hearing the shape of a drum</a> and <a href="https://grokipedia.com/page/Weyl_law">Weyl law</a>.</li>
+    </ul>
+  </section>
+
+  <nav class="lab-pn" aria-label="More"><a href="{{ "science-lab/light-knots/" | relURL }}">← Light Knots</a><a href="{{ "science-lab/closed-universe-charge/" | relURL }}">No Charge Left Over →</a></nav>
+</div>
+<script src="{{ "games/space-labs/drum.js" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/drum.js" "static/games/space-labs/drum.js") }}"></script>
+{{ end }}

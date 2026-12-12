@@ -1,0 +1,116 @@
+{{ define "main" }}
+{{ partial "lab-head.html" . }}
+<link rel="stylesheet" href="{{ "games/space-labs/space.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/space.css" "static/games/space-labs/space.css") }}">
+<div class="lab sp-lab" id="charge-lab">
+  <nav class="lab-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "science-lab/" | relURL }}">Science Lab</a> › No Charge Left Over</nav>
+  <header class="lab-hero">
+    <p class="lab-eyebrow">Science Lab · Physics · Shapes of Space</p>
+    <h1>No Charge Left Over</h1>
+    <p>Electric field lines start on positive charges and end on negative ones. In an endless space a line can also run off forever. In a universe that closes up on itself there is no "forever" to run to, and that leads to a strict rule: all the charge in such a universe adds up to exactly zero.</p>
+    <span class="lab-mark" aria-hidden="true">⚡</span>
+  </header>
+
+  <div class="lab-stage">
+    <div class="lab-view" id="cu-view">
+      <canvas id="cu-cv" tabindex="0" aria-label="Electric charges and their field lines on a globe or on a flat sheet. Drag a charge to move it. Drag empty space, or use the arrow keys, to turn the globe."></canvas>
+      <div class="lab-hud" id="cu-hud" aria-hidden="true"></div>
+      <div class="lab-tools"><button type="button" id="cu-spin" aria-label="Turn the globe slowly" title="Turn the globe">▶</button></div>
+      <noscript><p style="padding:1rem">This explorer needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="lab-panel">
+      <h2 id="cu-world-h">The universe</h2>
+      <div class="lab-seg" id="cu-world" role="group" aria-labelledby="cu-world-h">
+        <button type="button" data-world="sphere" aria-pressed="true">Closed (a globe)</button>
+        <button type="button" data-world="flat" aria-pressed="false">Endless (a flat sheet)</button>
+      </div>
+
+      <h2>Charges</h2>
+      <div class="lab-seg" id="cu-presets" role="group" aria-label="Arrangements">
+        <button type="button" data-k="one">One + alone</button><button type="button" data-k="pair">A + and a −</button><button type="button" data-k="three">Two + and one −</button><button type="button" data-k="four">Two of each</button>
+      </div>
+      <div class="lab-row"><button type="button" class="lab-btn" id="cu-plus">Add a +</button><button type="button" class="lab-btn" id="cu-minus">Add a −</button><button type="button" class="lab-btn" id="cu-undo">Remove last</button></div>
+
+      <h2>Count the lines</h2>
+      <dl class="lab-readout">
+        <dt>Total charge</dt><dd id="cu-r-q">–</dd>
+        <dt>Lines leaving + charges</dt><dd id="cu-r-out">–</dd>
+        <dt>Lines arriving at − charges</dt><dd id="cu-r-in">–</dd>
+        <dt>Lines left over</dt><dd id="cu-r-loose">–</dd>
+      </dl>
+      <p class="lab-note" id="cu-verdict" style="margin:0"></p>
+      <p class="lab-small">Each charge of size 1 gets twelve lines. That is the rule for drawing field lines: the number of lines stands for the amount of charge.</p>
+    </div>
+  </div>
+
+  <section class="lab-sec">
+    <h2>Things to try</h2>
+    <ol class="sp-steps">
+      <li><b>One charge on an endless sheet.</b> Choose the flat sheet and "One + alone". Twelve lines leave the charge and run off the screen. Nothing is wrong: they go on forever.</li>
+      <li><b>The same charge on a globe.</b> Switch to the globe and turn it. The twelve lines spread out, pass the widest part, and then close in on the far side. They meet at the opposite point, exactly as if a − charge sat there. The page marks that spot with a hollow circle: a ghost charge.</li>
+      <li><b>Give the lines a home.</b> Press "Add a −". The ghost disappears, because now the lines have a real place to end. Drag the − around: the lines follow it.</li>
+      <li><b>Unbalance it again.</b> Add another +. The total is +1 once more and a ghost returns. However you arrange the charges, the count of lines leaving and arriving only matches when the total is zero.</li>
+      <li><b>Try to cheat.</b> Put two + charges close together and one − far away. The ghost moves to wherever it is needed, but it never goes away until the total is zero.</li>
+    </ol>
+  </section>
+
+  <section class="lab-sec">
+    <h2>Why the lines must end</h2>
+    <div class="sp-two">
+      <div>
+        <p>The rule behind this page is <b>Gauss's law</b>, one of the four laws of electricity and magnetism. Draw any closed fence. Count the field lines crossing it outward, and subtract the ones crossing inward. The answer is the total charge inside the fence. Lines do not start or stop in empty space.</p>
+        <p>On an endless flat sheet, draw a fence around a lone + charge. Twelve lines cross it outward, so there is charge +1 inside. Outside the fence the lines keep going, and that is allowed, because the outside goes on forever.</p>
+        <p>Now do the same on a globe. The fence is a circle around the charge. But on a globe that same circle is also a fence around <i>everything else</i>. Seen from the far side, twelve lines cross it <i>inward</i>. Gauss's law, used on the far side, says the charge there is −1. A closed universe has no outside for the lines to escape to, so the far side must hold the opposite charge.</p>
+      </div>
+      <figure class="sp-fig">
+        <svg viewBox="0 0 300 200" role="img" aria-label="A globe with a plus charge near the top. A dashed circle around it is crossed by arrows pointing away from the charge. The same circle encloses the rest of the globe, where the arrows point inward.">
+          <circle cx="150" cy="100" r="85" fill="#e7f0ea" stroke="#004225" stroke-width="2"/>
+          <ellipse cx="150" cy="62" rx="58" ry="14" fill="none" stroke="#b8963e" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <g stroke="#b8963e" stroke-width="2" fill="none" marker-end="url(#cu-a)"><path d="M150 34C120 40 100 52 94 66"/><path d="M150 34C180 40 200 52 206 66"/><path d="M150 34C140 46 132 58 128 78"/><path d="M150 34C160 46 168 58 172 78"/></g>
+          <circle cx="150" cy="32" r="10" fill="#e03131" stroke="#fff" stroke-width="1.5"/><text x="150" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">+</text>
+          <text x="150" y="120" text-anchor="middle" font-size="12" fill="#00562f" font-family="system-ui,sans-serif">the rest of the globe:</text>
+          <text x="150" y="136" text-anchor="middle" font-size="12" fill="#00562f" font-family="system-ui,sans-serif">the same lines come in</text>
+          <defs><marker id="cu-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0l10 5-10 5z" fill="#b8963e"/></marker></defs>
+        </svg>
+        <figcaption>One fence, two insides. Lines leaving the small region are lines entering the large one.</figcaption>
+      </figure>
+    </div>
+    <div class="lab-formula">lines out through a fence − lines in = charge inside the fence</div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>From the globe to the real universe</h2>
+    <p>The surface of a globe is a closed universe with two dimensions. The same argument works with three. If space closed up on itself, like the room in <a href="{{ "science-lab/finite-universe/" | relURL }}">Inside a Finite Universe</a>, then a large sphere around any charge would also be a sphere around all the rest of space, and the total electric charge of such a universe would have to be exactly zero. This is a known result of physics; a 2009 paper listed below works it out in detail.</p>
+    <p>Nobody knows whether our universe is closed. What is observed is that matter is balanced to an astonishing degree: an ordinary atom has as much negative charge in its electrons as positive charge in its nucleus. In an endless universe that balance is a fact about how matter was made. In a closed universe it could not have been otherwise.</p>
+    <div class="lab-note"><b>What this page simplifies.</b> The missing charge does not have to sit at one point. It could be spread out in any way, as long as it adds up to the right amount. The page draws the simplest case. In a flat two-dimensional world the field of a charge weakens in proportion to the distance, not to its square as in our three-dimensional world, and the globe is drawn with that two-dimensional rule. The counting of lines works the same way in any number of dimensions.</div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>How we checked it</h2>
+    <div class="sp-tbl"><table>
+      <thead><tr><th>Check on the globe</th><th>This page</th><th>Expected</th></tr></thead>
+      <tbody>
+        <tr><td>A + and a −: field added up around a small circle enclosing the +</td><td>1.00000</td><td>+1</td></tr>
+        <tr><td>The same pair: around a circle enclosing both</td><td>0.00000</td><td>0</td></tr>
+        <tr><td>The same pair: around a circle with no charge inside</td><td>0.00000</td><td>0</td></tr>
+        <tr><td>A lone + and its ghost: around circles reaching 0.3, 1.2 and 2.5 of the way to the ghost (π is all the way)</td><td>1.00000, 1.00000, 1.00000</td><td>+1 each time: no line is lost on the way</td></tr>
+        <tr><td>A + and a −: how many of the twelve lines arrive</td><td>12</td><td>12</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lab-small">The charge is counted in units where one charge is 1. The lines are traced step by step from the field, which comes from an exact formula.</p>
+  </section>
+
+  {{ partial "space-labs-more.html" "closed-universe-charge" }}
+
+  <section class="lab-sec">
+    <h2>Sources</h2>
+    <ul class="lab-src">
+      <li>P. Pedram, "Modification of Coulomb's law in closed spaces," <a href="https://arxiv.org/abs/0912.0225">arXiv:0912.0225</a>: shows that in a closed space the total electric charge must be zero. It cites L. D. Landau and E. M. Lifshitz, <i>The Classical Theory of Fields</i>, 4th edition, page 385.</li>
+      <li>Grokipedia, <a href="https://grokipedia.com/page/Gauss's_law">Gauss's law</a> and <a href="https://grokipedia.com/page/Shape_of_the_universe">Shape of the universe</a>.</li>
+    </ul>
+  </section>
+
+  <nav class="lab-pn" aria-label="More"><a href="{{ "science-lab/drum-shapes/" | relURL }}">← Can You Hear the Shape of a Drum?</a><a href="{{ "science-lab/" | relURL }}">Science Lab →</a></nav>
+</div>
+<script src="{{ "games/space-labs/charge.js" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/charge.js" "static/games/space-labs/charge.js") }}"></script>
+{{ end }}

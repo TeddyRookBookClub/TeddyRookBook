@@ -1,0 +1,131 @@
+{{ define "main" }}
+{{ partial "lab-head.html" . }}
+<link rel="stylesheet" href="{{ "games/space-labs/space.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/space.css" "static/games/space-labs/space.css") }}">
+<div class="lab sp-lab" id="knots-lab">
+  <nav class="lab-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "science-lab/" | relURL }}">Science Lab</a> › Light Knots</nav>
+  <header class="lab-hero">
+    <p class="lab-eyebrow">Science Lab · Physics · Shapes of Space</p>
+    <h1>Light Knots</h1>
+    <p>Space can be filled with circles so that every circle passes through every other one, like the links of a chain where each link is joined to all the rest. In 1989 a physicist found a pulse of light whose field lines are exactly those circles. Turn the circles, then watch the light.</p>
+    <span class="lab-mark" aria-hidden="true">🪢</span>
+  </header>
+
+  <div class="lab-stage">
+    <div class="lab-view" id="lk-view">
+      <canvas id="lk-cv" tabindex="0" aria-label="3-D view of linked circles, or of the electric and magnetic field lines of a knot of light. Drag or use the arrow keys to turn it. Space starts and stops the slow spin."></canvas>
+      <div class="lab-hud" id="lk-hud" aria-hidden="true"></div>
+      <div class="lab-tools"><button type="button" id="lk-spin" aria-label="Stop the slow spin" title="Spin (Space)">❚❚</button></div>
+      <noscript><p style="padding:1rem">This explorer needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="lab-panel">
+      <h2 id="lk-scene-h">Scene</h2>
+      <div class="lab-seg" id="lk-scene" role="group" aria-labelledby="lk-scene-h">
+        <button type="button" data-scene="circles" aria-pressed="true">1 · Linked circles</button>
+        <button type="button" data-scene="knot" aria-pressed="false">2 · A knot of light</button>
+      </div>
+      <p class="lab-small" id="lk-note"></p>
+
+      <div id="lk-c-circles">
+        <label class="lab-field"><span>Ring on the globe <output id="lk-lat-o"></output></span><input type="range" id="lk-lat" min="8" max="172" step="1" value="60" aria-label="Which ring of the small globe the circles come from, in degrees from the top"></label>
+        <label class="lab-field"><span>Circles <output id="lk-n-o"></output></span><input type="range" id="lk-n" min="1" max="32" step="1" value="12" aria-label="Number of circles"></label>
+        <div class="lab-row"><button type="button" class="lab-btn" id="lk-tori" aria-pressed="false">Four rings at once</button></div>
+        <label class="lab-chk"><input type="checkbox" id="lk-roll"> Roll the 3-sphere (circles pass through infinity)</label>
+        <p class="lab-small">A ring of dots near the top of the globe gives thin circles hugging one loop. A ring near the bottom gives wide circles that wrap the other way. Every ring makes a doughnut, and the doughnuts nest inside one another.</p>
+      </div>
+
+      <div id="lk-c-knot" hidden>
+        <label class="lab-field"><span>Time</span><input type="range" id="lk-t" min="0" max="200" step="1" value="0" aria-label="Time, from 0 to 2 units"></label>
+        <div class="lab-row"><button type="button" class="lab-btn pri" id="lk-play">▶ Play</button></div>
+        <label class="lab-chk"><input type="checkbox" id="lk-e" checked> Electric field lines (gold)</label>
+        <label class="lab-chk"><input type="checkbox" id="lk-b" checked> Magnetic field lines (blue)</label>
+        <label class="lab-chk"><input type="checkbox" id="lk-s"> Paths of the energy (green)</label>
+        <label class="lab-field"><span>Lines of each kind <output id="lk-lines-o"></output></span><input type="range" id="lk-lines" min="2" max="12" step="1" value="7" aria-label="Number of field lines of each kind"></label>
+        <h2>Live checks</h2>
+        <dl class="lab-readout">
+          <dt>Time</dt><dd id="lk-r-t">–</dd>
+          <dt>Size of the pulse</dt><dd id="lk-r-size">–</dd>
+          <dt>Two electric lines link</dt><dd id="lk-r-ee">–</dd>
+          <dt>Electric with magnetic</dt><dd id="lk-r-eb">–</dd>
+          <dt>E at right angles to B</dt><dd id="lk-r-perp">–</dd>
+          <dt>E and B equally strong</dt><dd id="lk-r-eq">–</dd>
+        </dl>
+        <p class="lab-small">The two "link" numbers count how many times one loop passes through another. They are worked out from the lines on screen each time the picture changes, and they stay at 1.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="lab-sec">
+    <h2>Things to try</h2>
+    <ol class="sp-steps">
+      <li><b>Two circles.</b> In scene 1, set the number of circles to 2. They are linked like two rings of a chain. Slide the ring up and down the globe: they change size but never come apart.</li>
+      <li><b>A doughnut of circles.</b> Raise the count to 32. The circles from one ring of the globe cover a doughnut, each tilted the same way.</li>
+      <li><b>Doughnuts inside doughnuts.</b> Press "Four rings at once". Each ring of the globe makes its own doughnut, and they fit inside one another with no gaps. Together, all the rings fill all of space.</li>
+      <li><b>Roll it.</b> Tick "Roll the 3-sphere". Circles swell, pass through infinity as straight lines, and come back. Nothing is breaking: you are turning the curved space the circles really live in.</li>
+      <li><b>Light.</b> Switch to scene 2 and press play. The gold loops are electric field lines and the blue ones magnetic. The pulse spreads at the speed of light and thins out, yet the link numbers stay at 1.</li>
+      <li><b>Follow the energy.</b> Turn on the green lines. Energy flows along a third family of linked circles, at right angles to the other two.</li>
+    </ol>
+  </section>
+
+  <section class="lab-sec">
+    <h2>Filling space with linked circles</h2>
+    <div class="sp-two">
+      <div>
+        <p>In 1931 the mathematician Heinz Hopf found a surprising map. It takes the 3-sphere, a curved space of three dimensions, and sends each of its points to a point of an ordinary sphere. All the points that land on the same spot form a circle. So the whole 3-sphere is a bundle of circles, one for every point of a globe.</p>
+        <p>These circles never touch, and any two of them are linked exactly once. You cannot pull one away from another without cutting it.</p>
+        <p>We cannot draw a 3-sphere directly. The picture above flattens it into ordinary space, the same way a map of the world flattens the globe. One point of the 3-sphere is sent off to infinity, so the one circle through that point shows up as a straight line.</p>
+      </div>
+      <figure class="sp-fig">
+        <svg viewBox="0 0 300 170" role="img" aria-label="Two rings linked through each other, like two links of a chain.">
+          <ellipse cx="115" cy="85" rx="70" ry="48" fill="none" stroke="#b8963e" stroke-width="9"/>
+          <ellipse cx="190" cy="85" rx="70" ry="48" fill="none" stroke="#00562f" stroke-width="9"/>
+          <path d="M127 38a70 48 0 0 1 58 47" fill="none" stroke="#b8963e" stroke-width="9"/>
+          <text x="150" y="160" font-size="12" text-anchor="middle" fill="#5d6862" font-family="system-ui,sans-serif">linked once: the link number is 1</text>
+        </svg>
+        <figcaption>Two loops that pass through each other once. The link number does not change however you bend or stretch the loops, as long as you do not cut them.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>A pulse of light tied in a knot</h2>
+    <p>Light is a wave of electric and magnetic fields. In the light from a lamp or a laser, the field lines are nearly straight and run off to the sides. James Clerk Maxwell's equations of 1865 describe all such waves.</p>
+    <p>In 1989 the physicist Antonio Rañada showed that Maxwell's equations also allow something stranger: a pulse of light in empty space in which <b>every electric field line is a closed loop, every magnetic field line is a closed loop, and each loop is linked with all the others</b>. At the moment the pulse is tightest, the electric lines are exactly Hopf's circles, and so are the magnetic lines, turned a quarter of the way round.</p>
+    <p>The pulse cannot hold still. It spreads outward at the speed of light and fades. But the fields in it are of a special kind, with the electric and magnetic parts at right angles and equally strong everywhere, and for such fields the pattern of lines is carried along with the energy. The loops stretch, but they stay linked. Scene 2 follows them.</p>
+    <div class="lab-formula">E + <i>i</i>B = [ (x − <i>i</i>y)² − (t − <i>i</i> − z)² , <i>i</i>(x − <i>i</i>y)² + <i>i</i>(t − <i>i</i> − z)² , −2(x − <i>i</i>y)(t − <i>i</i> − z) ] ÷ (x² + y² + z² − (t − <i>i</i>)²)³</div>
+    <p class="lab-small">The whole pulse in one line, as we wrote it for this page and then tested against Maxwell's equations (see the table below). E is the electric field, B the magnetic field, <i>i</i> is the square root of −1, and the units are chosen so that the speed of light is 1. This is the formula the page draws.</p>
+    <p>In 2008 William Irvine and Dirk Bouwmeester studied this solution again and wrote that approximate knots of light could be made with tightly focused, circularly polarized laser beams.</p>
+    <div class="lab-note"><b>Light in a round universe.</b> If space itself were a 3-sphere, the simplest light wave in it would have Hopf's circles as its field lines everywhere and forever, with no spreading, because the circles are the natural straight lines of that space. We checked this with pencil-and-paper algebra. It is a known textbook fact and it does not tell us what shape our universe has. <a href="{{ "science-lab/finite-universe/" | relURL }}">Inside a Finite Universe</a> shows how such a space looks from within.</div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>How we checked it</h2>
+    <div class="sp-tbl"><table>
+      <thead><tr><th>Check</th><th>This page</th><th>Expected</th></tr></thead>
+      <tbody>
+        <tr><td>Link number of two Hopf circles (two pairs tried)</td><td>1.0000 and 0.9999</td><td>1</td></tr>
+        <tr><td>The formula against Maxwell's four equations, at 200 random places and times</td><td>worst mismatch 7 parts in 100 million</td><td>0 (the rest is rounding)</td></tr>
+        <tr><td>E at right angles to B, and equally strong, at the same 200 places</td><td>yes, to the same accuracy</td><td>yes</td></tr>
+        <tr><td>Total energy of the pulse at times 0, 1 and 2</td><td>2.46740, 2.46740, 2.46740</td><td>π² ÷ 4 = 2.46740, unchanging</td></tr>
+        <tr><td>Field lines traced at times 0, 0.5, 1 and 2: do they close, and how are they linked?</td><td>all close; link numbers 1.0002, 1.0002, 1.0002, 1.0002</td><td>closed; 1</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lab-small">The field lines are traced step by step from the formula. The energy was added up on a grid of 140 × 140 × 140 points.</p>
+  </section>
+
+  {{ partial "space-labs-more.html" "light-knots" }}
+
+  <section class="lab-sec">
+    <h2>Sources</h2>
+    <ul class="lab-src">
+      <li>A. F. Rañada, "A topological theory of the electromagnetic field," <i>Letters in Mathematical Physics</i> 18, 97–106 (1989).</li>
+      <li>W. T. M. Irvine and D. Bouwmeester, "Linked and knotted beams of light," <i>Nature Physics</i> 4, 716–720 (2008), <a href="https://irvinelab.uchicago.edu/papers/nphys1056.pdf">paper</a>.</li>
+      <li>Grokipedia, <a href="https://grokipedia.com/page/Hopf_fibration">Hopf fibration</a> (Hopf's discovery of 1931, and the fact that any two of the circles are linked once), <a href="https://grokipedia.com/page/3-sphere">3-sphere</a> and <a href="https://grokipedia.com/page/Maxwell's_equations">Maxwell's equations</a>.</li>
+    </ul>
+  </section>
+
+  <nav class="lab-pn" aria-label="More"><a href="{{ "science-lab/finite-universe/" | relURL }}">← Inside a Finite Universe</a><a href="{{ "science-lab/drum-shapes/" | relURL }}">Can You Hear the Shape of a Drum? →</a></nav>
+</div>
+<script src="{{ "games/space-labs/s3.js" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/s3.js" "static/games/space-labs/s3.js") }}"></script>
+<script src="{{ "games/space-labs/knots.js" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/knots.js" "static/games/space-labs/knots.js") }}"></script>
+{{ end }}

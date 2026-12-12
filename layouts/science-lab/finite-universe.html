@@ -1,0 +1,136 @@
+{{ define "main" }}
+{{ partial "lab-head.html" . }}
+<link rel="stylesheet" href="{{ "games/space-labs/space.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/space.css" "static/games/space-labs/space.css") }}">
+<div class="lab sp-lab" id="finite-lab">
+  <nav class="lab-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "science-lab/" | relURL }}">Science Lab</a> › Inside a Finite Universe</nav>
+  <header class="lab-hero">
+    <p class="lab-eyebrow">Science Lab · Astronomy · Shapes of Space</p>
+    <h1>Inside a Finite Universe</h1>
+    <p>Could space be finite and still have no edge? Here is one way. You are inside a room with twelve five-sided walls. Go out through any wall and you come back in through the opposite one. There is one sun in the room, and you can see it 120 times.</p>
+    <span class="lab-mark" aria-hidden="true">🌌</span>
+  </header>
+
+  <div class="lab-stage">
+    <div class="lab-view" id="fu-view">
+      <canvas id="fu-cv" tabindex="0" aria-label="View from inside a finite universe: lines mark the walls of 120 identical rooms, and bright balls are copies of one sun, one planet and one moon. Drag to look around. W and S or the up and down arrows fly forward and back, A and D or left and right turn, Space starts and stops the drift."></canvas>
+      <div class="lab-hud" id="fu-hud" aria-hidden="true"></div>
+      <div class="lab-tools">
+        <button type="button" id="fu-fly" aria-label="Stop drifting forward" title="Drift forward (Space)">❚❚</button>
+        <button type="button" id="fu-home" aria-label="Go back to the start" title="Back to the start">↺</button>
+      </div>
+      <div class="sp-pad"><button type="button" id="fu-fwd" aria-label="Fly forward (hold)">▲ Fly</button><button type="button" id="fu-back" aria-label="Fly backward (hold)">▼ Back</button></div>
+      <noscript><p style="padding:1rem">This explorer needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="lab-panel">
+      <h2 id="fu-mode-h">View</h2>
+      <div class="lab-seg" id="fu-mode" role="group" aria-labelledby="fu-mode-h">
+        <button type="button" data-mode="inside" aria-pressed="true">From inside</button>
+        <button type="button" data-mode="map" aria-pressed="false">Map of the rooms</button>
+      </div>
+      <p class="lab-small" id="fu-note"></p>
+
+      <h2 id="fu-space-h">The space</h2>
+      <div class="lab-seg" id="fu-space" role="group" aria-labelledby="fu-space-h">
+        <button type="button" data-glued="1" aria-pressed="true">Walls glued (Poincaré space)</button>
+        <button type="button" data-glued="0" aria-pressed="false">No gluing (plain 3-sphere)</button>
+      </div>
+      <label class="lab-chk"><input type="checkbox" id="fu-walls" checked> Show the walls</label>
+      <label class="lab-chk"><input type="checkbox" id="fu-you" checked> Show copies of yourself</label>
+
+      <h2>How far light has traveled</h2>
+      <label class="lab-field"><span>Distance <output id="fu-hz-o"></output></span><input type="range" id="fu-hz" min="3" max="100" step="1" value="100" aria-label="How far light has had time to travel, as a share of the way to the far side of the space"></label>
+      <div class="lab-seg" id="fu-presets" role="group" aria-label="Preset distances">
+        <button type="button" data-hz="10">Half a room</button><button type="button" data-hz="40">Two rooms</button><button type="button" data-hz="100">All the way</button>
+      </div>
+      <p class="lab-small">Light needs time to cross the room. The nearest copies of yourself are one room width away. If light has gone less far than that, you cannot see them, and the universe looks endless.</p>
+
+      <h2>Live numbers</h2>
+      <dl class="lab-readout">
+        <dt>Copies of the sun in range</dt><dd id="fu-seen">–</dd>
+        <dt>Walls you have crossed</dt><dd id="fu-cross">0</dd>
+        <dt>Nearest copy of yourself</dt><dd>36° away, in 12 directions</dd>
+        <dt>Rooms, corners, edges</dt><dd>120 · 600 · 1,200</dd>
+      </dl>
+    </div>
+  </div>
+
+  <section class="lab-sec">
+    <h2>Things to try</h2>
+    <ol class="sp-steps">
+      <li><b>Count the suns.</b> Stop the drift and look around. Every bright yellow ball is the same sun. Its light reaches you by many different routes, one for each room.</li>
+      <li><b>Find yourself.</b> The small white dots ringed in green are you. The twelve nearest are straight through the twelve walls. In a finite universe you can, in principle, see the back of your own head.</li>
+      <li><b>Cross a wall.</b> Fly forward until the counter goes up. Nothing happens at the wall: there is no door and no bump. You are simply back in the same room, turned by a tenth of a full circle.</li>
+      <li><b>Look for the twist.</b> The blue planet and its red moon sit off to one side of the sun. In each neighboring copy the pair is turned by 36°. That twist is what makes this space different from a simple hall of mirrors.</li>
+      <li><b>Shorten the light.</b> Slide "how far light has traveled" down. The far copies vanish first. Below one room width every copy of yourself is gone, and at half a room width the extra suns are gone too. You could not tell this universe from an endless one.</li>
+      <li><b>Remove the gluing.</b> Switch to the plain 3-sphere. Now there is one sun. The space is still finite and still has no edge, but it is 120 times bigger.</li>
+    </ol>
+  </section>
+
+  <section class="lab-sec">
+    <h2>Finite, but with no edge</h2>
+    <div class="sp-two">
+      <div>
+        <p>The surface of the Earth is finite, and yet you can walk forever without reaching an edge. That works because the surface curves back on itself. A space of three dimensions can do the same thing.</p>
+        <p>An easier example is an old video game where a ship that flies off the right side of the screen comes back on the left, and one that flies off the top comes back at the bottom. The screen has no edge for the ship. If light worked the same way, the pilot would see copies of the ship repeating in every direction, like tiles on a floor.</p>
+        <p>Make the screen a cube, with each wall leading to the opposite wall, and you have a finite universe in three dimensions. The space on this page uses a dodecahedron in place of the cube, with a twist added, and it curves like a sphere.</p>
+      </div>
+      <figure class="sp-fig">
+        <svg viewBox="0 0 300 190" role="img" aria-label="A square screen. A ship leaving through the right side re-enters at the left. Faint copies of the square repeat on every side.">
+          <g fill="none" stroke="#9aa39e" stroke-dasharray="4 4" stroke-width="1"><rect x="20" y="15" width="80" height="80"/><rect x="200" y="15" width="80" height="80"/><rect x="20" y="95" width="80" height="80"/><rect x="200" y="95" width="80" height="80"/><rect x="110" y="95" width="80" height="80" /></g>
+          <rect x="110" y="15" width="80" height="80" fill="#e7f0ea" stroke="#004225" stroke-width="2.5"/>
+          <g fill="#b8963e"><path d="M168 50l14 6-14 6 4-6z"/><path d="M58 50l14 6-14 6 4-6z" opacity=".45"/><path d="M258 50l14 6-14 6 4-6z" opacity=".45"/><path d="M168 130l14 6-14 6 4-6z" opacity=".45"/></g>
+          <path d="M186 56h18" stroke="#004225" stroke-width="2" marker-end="url(#fu-a)"/><path d="M96 56h18" stroke="#004225" stroke-width="2" marker-end="url(#fu-a)"/>
+          <defs><marker id="fu-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0l10 5-10 5z" fill="#004225"/></marker></defs>
+          <text x="150" y="112" font-size="11" text-anchor="middle" fill="#5d6862" font-family="system-ui,sans-serif">one real screen, copies all around</text>
+        </svg>
+        <figcaption>The flat version. Leaving on the right means arriving on the left, so the one screen looks like an endless floor of copies.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>How this room is glued</h2>
+    <p>A dodecahedron has twelve faces, each a regular pentagon, and each face has an opposite face. To glue a face to its opposite you have to turn it, because two opposite pentagons do not line up. The smallest turn that works is a tenth of a circle, 36°. Glue all six pairs that way and you get the <b>Poincaré dodecahedral space</b>, named for Henri Poincaré, who first constructed it in 1904.</p>
+    <p>The gluing only fits if the dodecahedron is slightly puffed up, so that three rooms meet neatly along every edge. That happens in a curved space, the <b>3-sphere</b>, which is to an ordinary sphere what a sphere is to a circle. Exactly 120 such rooms fill the 3-sphere. They have 600 corners, 1,200 edges and 720 walls between them. In the glued space all 120 are one and the same room, so the space is 120 times smaller than the 3-sphere.</p>
+    <p>The 120 ways of getting from one copy of the room to another form a famous group of symmetries, twice the 60 rotations of an icosahedron. Mathematicians call it the binary icosahedral group.</p>
+    <div class="lab-note"><b>What the picture leaves out.</b> In a curved space, light from a far object spreads out and then comes together again, so the most distant copies would look larger, not smaller. We let them grow a little and then cap their size, so the screen is not filled by one giant sun.</div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>Is our universe like this?</h2>
+    <p>Nobody knows the overall shape of space, and for a while this room was a serious candidate. In 2003 the astronomer Jean-Pierre Luminet and four colleagues proposed in the journal <i>Nature</i> that the universe is a Poincaré dodecahedral space. Their reason came from the oldest light there is, the faint glow left over from the early universe. A satellite called WMAP had found that this glow has weaker patterns across very wide angles than expected, as if space were too small to hold the largest ripples. The model fitted that, and it predicted that space is very slightly curved, with a total density about 1.3 percent above the value that makes space flat.</p>
+    <p>The idea could be tested. If space is small enough, the same ring of the early glow would be seen in two different places in the sky. Astronomers searched for such matching circles. The Planck satellite's team reported in 2015 that it found no sign of any finite shape smaller than the part of the universe we can see.</p>
+    <p>That does not prove space is endless. It means that if space is finite, the room is too big for light to have crossed it yet. Slide the light control above down to "half a room" to see what that looks like: no copies, and no way to tell.</p>
+  </section>
+
+  <section class="lab-sec">
+    <h2>How we checked it</h2>
+    <div class="sp-tbl"><table>
+      <thead><tr><th>Check</th><th>This page</th><th>Expected</th></tr></thead>
+      <tbody>
+        <tr><td>Number of rooms, and whether combining any two moves gives another move on the list</td><td>120, yes for all 14,400 pairs</td><td>120, yes</td></tr>
+        <tr><td>Corners and edges of all the rooms together</td><td>600 and 1,200</td><td>600 and 1,200 (the 120-cell)</td></tr>
+        <tr><td>Neighbors of each room</td><td>12, each 36° away</td><td>12 at 36°</td></tr>
+        <tr><td>From a room's center to a wall, to a corner; length of an edge</td><td>18.000°, 22.239°, 15.522°</td><td>18°, 22.24°, 15.52°</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lab-small">Angles are measured on the 3-sphere, where all the way around is 360°. The view is drawn from the exact positions; nothing is simulated step by step.</p>
+  </section>
+
+  {{ partial "space-labs-more.html" "finite-universe" }}
+
+  <section class="lab-sec">
+    <h2>Sources</h2>
+    <ul class="lab-src">
+      <li>J.-P. Luminet, J. R. Weeks, A. Riazuelo, R. Lehoucq and J.-P. Uzan, "Dodecahedral space topology as an explanation for weak wide-angle temperature correlations in the cosmic microwave background," <i>Nature</i> 425, 593–595 (2003), <a href="https://arxiv.org/abs/astro-ph/0310253">arXiv:astro-ph/0310253</a>.</li>
+      <li>Planck Collaboration, "Planck 2015 results. XVIII. Background geometry and topology of the Universe," <i>Astronomy &amp; Astrophysics</i> 594, A18 (2016), <a href="https://arxiv.org/abs/1502.01593">arXiv:1502.01593</a>.</li>
+      <li>Grokipedia, <a href="https://grokipedia.com/page/Homology_sphere">Homology sphere</a>, <a href="https://grokipedia.com/page/3-sphere">3-sphere</a> and <a href="https://grokipedia.com/page/120-cell">120-cell</a>.</li>
+    </ul>
+  </section>
+
+  <nav class="lab-pn" aria-label="More"><a href="{{ "science-lab/" | relURL }}">← Science Lab</a><a href="{{ "science-lab/light-knots/" | relURL }}">Light Knots →</a></nav>
+</div>
+<script src="{{ "games/space-labs/s3.js" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/s3.js" "static/games/space-labs/s3.js") }}"></script>
+<script src="{{ "games/space-labs/finite.js" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/finite.js" "static/games/space-labs/finite.js") }}"></script>
+{{ end }}
