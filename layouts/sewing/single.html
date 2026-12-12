@@ -10,15 +10,21 @@
   <header class="hs-hero os-hero">
     <span class="os-icon big" aria-hidden="true">{{ $g.icon }}</span>
     <div>
-      <p class="hs-eyebrow">{{ $sec.name }} · {{ $g.level | strings.FirstUpper }} · {{ $g.time }}</p>
+      <p class="hs-eyebrow">{{ $sec.name }} · <span class="sw-lv sw-lv-{{ $g.level | urlize }}">{{ $g.level | strings.FirstUpper }}</span> · {{ $g.time }}</p>
       <h1>{{ $g.name }}</h1>
       <p>{{ $g.intro }}</p>
     </div>
   </header>
   <div class="sw-top">
-    {{ with $g.diagram }}<section class="hs-sec sw-diag">{{ if eq . "fabrics" }}{{ partial "sew-diagram.html" "fabrics" }}{{ else }}{{ partial "sew-diagram.html" . }}{{ end }}</section>{{ end }}
+    {{ with $g.diagram }}<section class="hs-sec sw-diag">{{ if templates.Exists (printf "_partials/sewd/%s.html" .) }}{{ partial (printf "sewd/%s.html" .) . }}{{ else }}{{ partial "sew-diagram.html" . }}{{ end }}</section>{{ end }}
     {{ with $g.need }}<section class="hs-sec sw-need"><h2>You'll need</h2><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></section>{{ end }}
   </div>
+  {{ with $g.calc }}<section class="hs-sec sw-calc" data-calc="{{ . }}" data-nounits>
+    <h2>Work out your numbers</h2>
+    <p class="hs-small">Type in your own measurements and the gauge from your swatch. The stitch counts below follow the rules in the steps; your entries stay on this device.</p>
+    <div class="sw-calc-in"></div>
+    <div class="sw-calc-out" aria-live="polite"><noscript><p class="hs-small">The calculator needs JavaScript. The steps below give every rule, so you can work the numbers by hand.</p></noscript></div>
+  </section>{{ end }}
   {{ if eq $g.key "machine-basics" }}<section class="hs-sec"><details class="sw-parts"><summary>Parts of a sewing machine</summary>{{ partial "sew-diagram.html" "machine" }}{{ range $d.tools }}{{ range .items }}{{ with .parts }}<ol>{{ range . }}<li><b>{{ .name }}:</b> {{ .what }}</li>{{ end }}</ol>{{ end }}{{ end }}{{ end }}</details></section>{{ end }}
   <section class="hs-sec">
     <h2>Step by step</h2>
@@ -39,5 +45,6 @@
   </nav>
   <p class="hs-small">{{ $d.meta.disclaimer }}</p>
 </div>
+{{ if $g.calc }}<script src="{{ "sewing/sewing-calc.js" | relURL }}?v={{ (partialCached "fv.html" "static/sewing/sewing-calc.js" "static/sewing/sewing-calc.js") }}" defer></script>{{ end }}
 <script src="{{ "sewing/sewing.js" | relURL }}?v={{ (partialCached "fv.html" "static/sewing/sewing.js" "static/sewing/sewing.js") }}" defer></script>
 {{ end }}

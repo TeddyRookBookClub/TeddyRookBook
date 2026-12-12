@@ -7,10 +7,11 @@
   <header class="hs-hero">
     <p class="hs-eyebrow">Make and mend</p>
     <h1>{{ $d.meta.title }}</h1>
-    <p>Step-by-step guides for hand stitches, buttons, hems, patches and darns, the sewing machine, knitting and a first crochet, with every tool explained, old-fashioned and electric.</p>
+    <p>Step-by-step guides for hand stitches, buttons, hems, patches and darns, the sewing machine, a first crochet, and knitting from a slip knot to a beanie, a T-shirt, three kinds of sweater and a hoodie, with every tool explained, old-fashioned and electric.</p>
   </header>
   <section class="hs-sec">
     {{ range $d.meta.intro }}<p>{{ . }}</p>{{ end }}
+    <p class="sw-levels"><b>Levels:</b> <span class="sw-lv sw-lv-first-steps">First steps</span> <span class="sw-lv sw-lv-beginner">Beginner</span> <span class="sw-lv sw-lv-next-steps">Next steps</span> <span class="sw-lv sw-lv-intermediate">Intermediate</span> <span class="sw-lv sw-lv-advanced">Advanced</span></p>
     <div class="sw-paths">
       {{ range $d.paths }}<div class="sw-path"><b>{{ .name }}:</b> {{ range $i, $k := .keys }}{{ $g := index (where $d.guides "key" $k) 0 }}{{ if $i }} <span aria-hidden="true">→</span> {{ end }}<a href="{{ printf "sewing/%s/" $k | relURL }}">{{ $g.name }}</a>{{ end }}</div>{{ end }}
     </div>
@@ -24,7 +25,7 @@
       <a class="os-card" href="{{ printf "sewing/%s/" .key | relURL }}" data-skill="{{ .key }}" data-n="{{ len .steps }}">
         <span class="os-icon" aria-hidden="true">{{ .icon }}</span>
         <b>{{ .name }}</b>
-        <small>{{ .level | strings.FirstUpper }} · {{ .time }}</small>
+        <small><span class="sw-lv sw-lv-{{ .level | urlize }}">{{ .level | strings.FirstUpper }}</span> · {{ .time }}</small>
         <span class="os-prog" hidden></span>
       </a>
       {{ end }}
