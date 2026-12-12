@@ -24,6 +24,14 @@ credits:
   - { name: "D. Platt and T. Trudgian, The Riemann hypothesis is true up to 3·10¹², Bulletin of the London Mathematical Society 53 (2021)", url: "https://arxiv.org/abs/2004.09765v1", what: "the rigorous check of the zeros" }
   - { name: "L. Guth and J. Maynard, New large value estimates for Dirichlet polynomials, Annals of Mathematics 203 (2026)", url: "https://annals.math.princeton.edu/2026/203-2/p06", what: "the 2024 advance on how many zeros can be off the line" }
   - { name: "Lean and Mathlib communities, Lean verification of the Riemann Hypothesis (21 November 2026)", url: "https://leanprover-community.github.io/blog/posts/riemann-hypothesis/", what: "the certification of the computer-checked proof" }
+  - { name: "Julia Stadlmann, Bounded gaps between primes (arXiv 2608.31126, August 2026)", url: "https://arxiv.org/abs/2608.31126", what: "the claimed gap of 240" }
+  - { name: "Zhao Song and Song Yue, Bounded Gaps Between Primes: An Upper Bound of 176 (arXiv 2612.03693, December 2026)", url: "https://arxiv.org/abs/2612.03693", what: "the claimed gap of 176, and the 212 and 186 it cites" }
+  - { name: "Cairn Commons, Twin prime conjecture (status of 5 December 2026)", url: "https://cairn-commons.com/problems/twin-prime-conjecture", what: "the list of 2026 claims and which of them have been checked" }
+  - { name: "Youness Lamzouri, A new proof that more than 2/3 of the zeros of the Riemann zeta function are simple and on the critical line (arXiv 2609.02882, September 2026)", url: "https://arxiv.org/abs/2609.02882", what: "the two-thirds result of August 2026 and an independent proof of it" }
+  - { name: "L. Sernau, GRH for Dirichlet L-functions, in Lean 4 (25 November 2026)", url: "https://github.com/lsernau/grh-lean", what: "the shorter version of the proof, about 76,000 lines" }
+  - { name: "Michael Rubinstein, outline and working drafts on the proof (University of Waterloo)", url: "https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/", what: "the written explanations so far and what they leave unproved" }
+  - { name: "Clay Mathematics Institute, Millennium Prize Problems update (4 December 2026)", url: "https://www.claymath.org/news/millennium-prize-problems-update/", what: "the institute's statement" }
+  - { name: "The extended Riemann hypothesis for Dedekind zeta functions (preprint of 11 December 2026 in the openai/math collection)", url: "https://github.com/openai/math/blob/main/history.md", what: "the claimed extension to all number fields, not yet checked by others" }
   - { name: "Clay Mathematics Institute, The Millennium Prize Problems (2006)", url: "https://www.claymath.org/library/monographs/MPPc.pdf", what: "the prize and the official statement of the problem" }
 ---
 ## What you're seeing
@@ -61,11 +69,12 @@ plus a small correction term. The first zero is at $t \approx 14.1347$. The page
 
 ## Where it stands today
 
-As of late November 2026, three of the four are **unsolved**, and the Riemann hypothesis has a proof that computers have checked and people are still learning to read. Here is what is proved and what has been checked.
+As of mid-December 2026, three of the four are **unsolved**, and the Riemann hypothesis has a proof that computers have checked and people are still learning to read. Here is what is proved and what has been checked.
 
 **Twin primes** (are there infinitely many pairs $p$, $p + 2$?)
 - In 2013 Yitang Zhang proved that infinitely many pairs of primes differ by less than 70,000,000. James Maynard (and, separately, Terence Tao) soon cut this to 600, and a large online collaboration (Polymath) brought it down to **246** in 2014. Getting from 246 to 2 needs new ideas.
 - Assuming an unproved conjecture about how primes spread (the generalized Elliott–Halberstam conjecture), the gap would come down to 6.
+- In 2026 the number began to move again. Julia Stadlmann posted a proof of 240 in August. Groups working with computer help then claimed 212, 186 and 182, and a 324-page paper in December claims 176. None of these has been through peer review yet, and the computer-checked ones take some published theorems on trust, so 246 is still the number in the refereed record.
 
 **Goldbach** (is every even number above 2 a sum of two primes?) Christian Goldbach raised it in a letter to Leonhard Euler in 1742.
 - Checked by computer for every even number up to $4 \times 10^{18}$ (Oliveira e Silva, Herzog and Pardi, 2014).
@@ -77,11 +86,13 @@ As of late November 2026, three of the four are **unsolved**, and the Riemann hy
 
 **The Riemann hypothesis** (are all the nontrivial zeros on the line $s = \tfrac12 + it$?)
 - It is one of Hilbert's 23 problems (1900) and one of the Clay Mathematics Institute's seven Millennium Prize Problems (2000), with a \$1,000,000 prize.
-- G. H. Hardy proved in 1914 that infinitely many zeros lie on the line. Since 1989, at least 40% of them are known to be on it.
+- G. H. Hardy proved in 1914 that infinitely many zeros lie on the line. The share proved to be on the line then rose slowly: at least 40% by 1989, a little over 5/12 by 2020, and more than two thirds in August 2026.
 - Every zero with $0 < t \le 3 \times 10^{12}$ has been checked and lies on the line (Platt and Trudgian, 2021).
 - In 2024 Larry Guth and James Maynard proved a new limit on how many zeros could possibly be off the line, the first big improvement of its kind since the 1940s.
 - **On 20 November 2026 Levent Alpöge released a proof** written in Lean, a language in which a computer checks every logical step. The next day the Lean and Mathlib communities certified that both the statement and the proof are correct. The proof is about 17 million lines long, and no one has yet written it out in a form a person can follow; mathematicians are working on that now.
-- So the answer is in, as far as several independent checking programs can tell: every zero is on the line. The prize has its own rules (publication, then two years of acceptance by mathematicians), and that clock has not started.
+- On 25 November a second version of the same proof was posted, about 76,000 lines long, and it passed the same kinds of checks. People are now writing the argument out. An outline of 57 pages and several longer drafts exist; each says which steps it still takes from the computer files without proving them.
+- So the answer is in, as far as several independent checking programs can tell: every zero is on the line. The prize has its own rules (publication, then two years of acceptance by mathematicians). On 4 December the Clay Mathematics Institute called the announcement historically significant, said it would follow the checking closely, and gave no judgment of its own. Its page lists the problem as "Active".
+- On 12 December a different group posted a claimed proof for a much wider family, the zeta functions of all number fields, with its own computer-checkable files. No one outside that group has reported checking it yet.
 - What the proof means for dozens of results that had assumed the hypothesis is on our page [After the Riemann Hypothesis](/connections/rhythm-of-numbers/riemann-hypothesis/).
 
 ## Try this

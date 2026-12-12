@@ -4,6 +4,8 @@
 # What the Lean archive of 2026-11-20 proves (certified by the Lean and Mathlib communities on 2026-11-21):
 #   RH for the Riemann zeta function, and the same statement for every Dirichlet L-function.
 # It does NOT cover Dedekind zeta functions of number fields in general, Hecke, Artin or elliptic-curve L-functions.
+# 2026-12-12: two later extensions are reported as CLAIMS only (AxiomMath, 29 Nov, conditional on three axioms; openai/math family 384, 12 Dec, no outside check yet).
+#   No status on this list was changed for them. Change statuses only when an extension is certified the way the first proof was.
 #
 # Fields: slug (the result's own page, text in rh_pages.yaml); t title; needs = zeta | dirichlet | wider | extra | none (which hypothesis the result uses);
 #   was = what was known or assumed before; now = what the proof says about it; left = the work that remains;
@@ -109,11 +111,11 @@ groups:
         t: "Every zero is on the line"
         area: "The zeta function"
         needs: zeta
-        was: "Hardy proved in 1914 that infinitely many zeros are on the critical line. The share proved to be on it rose slowly, to a little over 5/12 (Pratt, Robles, Zaharescu and Zeindler, 2020). By computer, Platt and Trudgian had checked every zero up to height 3 × 10¹² (2021)."
+        was: "Hardy proved in 1914 that infinitely many zeros are on the critical line. The share proved to be on it rose slowly, to a little over 5/12 (Pratt, Robles, Zaharescu and Zeindler, 2020), and then in August 2026 to more than two thirds (a proof found with computer help and checked by Alpöge and Furman, followed by an independent proof by Lamzouri). By computer, Platt and Trudgian had checked every zero up to height 3 × 10¹² (2021)."
         now: "The share is 100%."
         left: "Whether every zero is simple (counted once). With the hypothesis, at least 19/27 of them are (Bui and Heath-Brown, 2013); that figure is now a theorem too. All of them is a separate conjecture."
         d: 4
-        src: "K. Pratt, N. Robles, A. Zaharescu, D. Zeindler, Res. Math. Sci. 7 (2020); D. Platt, T. Trudgian, Bull. London Math. Soc. 53 (2021); H. Bui, D. R. Heath-Brown, Bull. London Math. Soc. 45 (2013)."
+        src: "K. Pratt, N. Robles, A. Zaharescu, D. Zeindler, Res. Math. Sci. 7 (2020); L. Alpöge and R. Furman, arXiv:2608.13637 (2026); Y. Lamzouri, arXiv:2609.02882 (2026); D. Platt, T. Trudgian, Bull. London Math. Soc. 53 (2021); H. Bui, D. R. Heath-Brown, Bull. London Math. Soc. 45 (2013)."
       - slug: moments
         t: "The average size of zeta on the line (its moments)"
         area: "The zeta function"
@@ -336,7 +338,7 @@ groups:
   - id: wider
     status: "Still “if”"
     h: "Still “if”: results that need the hypothesis for more kinds of L-function"
-    intro: "The Lean library covers the zeta function and Dirichlet L-functions. Many famous conditional theorems need the same statement for other families: the zeta functions of number fields in general (the “extended” hypothesis), or the L-functions of elliptic curves and modular forms. These are not proved. The proof’s author writes that he expects the extended hypothesis to follow with more time."
+    intro: "The Lean library covers the zeta function and Dirichlet L-functions. Many famous conditional theorems need the same statement for other families: the zeta functions of number fields in general (the “extended” hypothesis), or the L-functions of elliptic curves and modular forms. These are not proved. The proof’s author writes that he expects the extended hypothesis to follow with more time. Two extensions to number fields have since been posted, on 29 November and 12 December 2026; neither has been independently confirmed, so every entry here still reads “if”. The entry on number fields has the details."
     items:
       - slug: artins-conjecture
         t: "Artin’s conjecture on primitive roots"
@@ -352,10 +354,10 @@ groups:
         area: "Number fields"
         needs: wider
         was: "With the hypothesis for a number field’s zeta function, one can say how soon a prime with a given behaviour in that field must appear (Lagarias and Odlyzko, 1977; Bach and Sorenson, 1996). A long list of results rests on this “effective Chebotarev theorem”."
-        now: "Proved only for abelian fields, where it is the statement about primes in progressions above."
-        left: "Extend the proof. This one statement, the extended hypothesis, would settle six of the eight hard entries on this list and half of a seventh."
+        now: "Proved only for abelian fields, where it is the statement about primes in progressions above. Two extensions have been posted and neither is settled. On 29 November 2026 a Lean proof appeared for totally real and CM fields; it takes three published theorems as assumptions without proving them. On 12 December 2026 a different group posted a claimed proof of the extended hypothesis for every number field, with computer-checkable files (a preprint in the openai/math collection). As we write, no one outside that group has reported checking it."
+        left: "Check the claimed extensions, or extend the certified proof. This one statement, the extended hypothesis, would settle six of the eight hard entries on this list and half of a seventh."
         d: 3
-        src: "J. Lagarias, A. Odlyzko (1977); E. Bach, J. Sorenson, Math. Comp. 65 (1996)."
+        src: "J. Lagarias, A. Odlyzko (1977); E. Bach, J. Sorenson, Math. Comp. 65 (1996). The 2026 claims: AxiomMath, “The extended Riemann hypothesis for totally real fields” (Lean files and preprint, 29 November 2026); “The extended Riemann hypothesis for Dedekind zeta functions” (preprint of 11 December 2026, openai/math collection)."
       - slug: class-groups-by-computer
         t: "Class groups by computer"
         area: "Algorithms"
@@ -416,7 +418,7 @@ groups:
         needs: wider
         was: "The same statement is expected for every L-function that arises from arithmetic: Hecke’s, Artin’s, and those of automorphic forms."
         now: "Not proved. (Over finite fields the matching statement has been a theorem since Weil in 1948 and Deligne in 1974.)"
-        left: "A proof for each family, or one for all. No one has claimed it."
+        left: "A proof for each family, or one for all. The preprint of 12 December 2026 described under number fields also claims Hecke’s and Artin’s L-functions; it has not been checked by others. No one has claimed the L-functions of automorphic forms in general or of elliptic curves."
         d: 4
         src: "H. Iwaniec, E. Kowalski, Analytic Number Theory (2004), ch. 5."
   - id: extra
@@ -490,6 +492,6 @@ groups:
         needs: none
         was: "The Riemann Hypothesis is one of seven problems for which the Clay Mathematics Institute offered a million dollars in 2000. One, the Poincaré conjecture, was solved by Grigori Perelman in 2003."
         now: "None of the others depends on the Riemann Hypothesis, and its proof settles none of them. Two had claims of their own in 2026, made with computer help and still being examined: see this entry’s page."
-        left: "Each is a separate problem. P versus NP, the Hodge conjecture and the Birch and Swinnerton-Dyer conjecture have no claimed solution."
+        left: "Each is a separate problem. P versus NP, the Hodge conjecture and the Birch and Swinnerton-Dyer conjecture have no claimed full solution; special cases of the last two were claimed in 2026 and are unreviewed."
         d: 5
         src: "Clay Mathematics Institute."

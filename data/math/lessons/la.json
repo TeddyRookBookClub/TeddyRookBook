@@ -1200,6 +1200,10 @@
     "html": "Matrix multiplication is defined so that $(AB)\\mathbf{x} = A(B\\mathbf{x})$: column $j$ of $AB$ is $A\\mathbf{b}_j$. It is associative and distributive but not commutative, and transposes reverse products: $(AB)^{T} = B^{T}A^{T}$."
    },
    {
+    "t": "note",
+    "html": "<b>How much work is a product?</b> The row-times-column rule takes about $n^{3}$ multiplications for two $n \\times n$ matrices. In 1969 Volker Strassen found a method needing only about $n^{2.807}$, and the exponent has been pushed down ever since: to about $2.376$ in 1990 and about $2.371$ by 2024. In October 2026 a computer-checked proof brought it to $\\frac{9}{4} = 2.25$, and several mathematicians have since given their own proofs of that bound. A later paper claims that $\\frac{9}{4}$ is the true answer and cannot be beaten; that part has not been checked. These methods are of no practical use, since they only win for matrices far too large to store."
+   },
+   {
     "t": "try"
    }
   ],
@@ -1209,6 +1213,9 @@
    },
    {
     "name": "MIT OpenCourseWare 18.06 Linear Algebra (Gilbert Strang, Spring 2010), Lecture 3: Multiplication and Inverse Matrices"
+   },
+   {
+    "name": "Matrix multiplication algorithm (Grokipedia), for the history of the exponent; R. Pass, “Matrix Multiplication from Polynomial Packings: A Constructive and Elementary Proof of ω ≤ 9/4”, arXiv:2610.28627 (2026); Cairn Commons, “Is the matrix multiplication exponent 9/4?” (30 November 2026)"
    }
   ]
  },

@@ -16,6 +16,7 @@ credits:
   - { name: "David Bařina, Improved verification limit for the convergence of the Collatz conjecture, Journal of Supercomputing 81 (2025)", url: "https://www.fit.vut.cz/research/publication/c197809", what: "the check of every start up to 2⁷¹" }
   - { name: "Terence Tao, Almost all orbits of the Collatz map attain almost bounded values, Forum of Mathematics, Pi 10 (2022)", url: "https://arxiv.org/abs/1909.03562v5", what: "the strongest partial result" }
   - { name: "Christian Hercher, There are no Collatz m-cycles with m ≤ 91, Journal of Integer Sequences 26 (2023)", url: "https://arxiv.org/abs/2201.00406v3", what: "the bound on other loops" }
+  - { name: "Leonardo de Moura, Postmortem for kernel soundness bug #14576 (1 August 2026)", url: "https://leodemoura.github.io/blog/2026-8-1-postmortem-for-kernel-soundness-bug-14576/", what: "the invalid July 2026 disproof and the checker bug it exposed" }
   - { name: "Jeffrey C. Lagarias (ed.), The Ultimate Challenge: The 3x + 1 Problem (American Mathematical Society, 2010)", what: "the history of the problem and its many forms" }
 ---
 ## What you're seeing
@@ -47,6 +48,7 @@ The problem is often credited to Lothar Collatz, who studied it in the 1930s. As
 - **Almost all, almost bounded:** in 2019 Terence Tao proved that almost every start eventually goes lower than any slowly growing bound you choose, such as $\log\log\log n$. That is the strongest result so far, but it still leaves room for rare exceptions.
 - **No short loops:** any loop besides 1, 4, 2 would have to be very long. Christian Hercher showed in 2023 that it would need at least 92 separate runs of climbing followed by falling.
 - **Close cousins are impossible to decide:** John Conway showed in 1972 that some problems built the same way, with a few more rules, can't be settled by any general method.
+- **A false alarm, and a lesson:** in July 2026 a "disproof" was posted that a proof-checking program, Lean, accepted. It was not valid. It had slipped through a bug in the checker, which was found and fixed within days, and no accepted theorem was affected. A computer check is only as trustworthy as the program that does the checking, which is why important proofs are now run through several checkers written by different people.
 
 There are two ways the conjecture could fail: some path could climb forever, or some path could fall into a different loop. No one has ruled out either one.
 
