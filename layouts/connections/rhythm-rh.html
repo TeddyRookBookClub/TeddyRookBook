@@ -10,7 +10,7 @@
 {{- $hub := "connections/rhythm-of-numbers/" | relURL }}
 {{- $D := site.Data.rhythm.rh }}
 {{- $n := 0 }}{{ range $D.groups }}{{ $n = add $n (len .items) }}{{ end }}
-{{- $needs := dict "zeta" "Riemann Hypothesis only" "dirichlet" "Dirichlet L-functions" "wider" "More L-functions (not proved)" "extra" "Hypothesis + more" "none" "No hypothesis" }}
+{{- $needs := dict "zeta" "Riemann Hypothesis only" "dirichlet" "Dirichlet L-functions" "fields" "Number fields (proved in Lean)" "wider" "More L-functions (not proved)" "extra" "Hypothesis + more" "none" "No hypothesis" }}
 <article class="rn rn-np rh">
 <nav class="rn-crumbs" aria-label="Breadcrumbs"><a href="{{ "connections/" | relURL }}">Connections</a> <span aria-hidden="true">›</span> <a href="{{ $hub }}">The Rhythm of Numbers</a> <span aria-hidden="true">›</span> <span>{{ .LinkTitle }}</span></nav>
 

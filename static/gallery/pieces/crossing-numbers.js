@@ -1,6 +1,6 @@
 /* Crossing numbers of complete graphs: join every pair of n points and count where the lines cross. All chords inside
    a circle give C(n,4) crossings. Sending about half of the edges around the outside gives Hill's number Z(n).
-   Crossings are counted exactly from the order of the endpoints. Our own drawing; the inside/outside rule was checked
+   Crossings are counted exactly from the order of the endpoints. Our own drawing; the inside/outside rule (which matches Blažek and Koman's construction of 1964) was checked
    by our own count to give exactly Z(n) for every n from 5 to 40. */
 Gallery.piece('crossing-numbers', function (g) {
   var M = Math, c = g.canvas({ aspect: 0.9, max: 560, min: 320, label: 'Every pair of points on a circle joined, with crossings marked' });

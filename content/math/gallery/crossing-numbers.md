@@ -11,7 +11,8 @@ ladder_links:
   - { url: "/math/gallery/konigsberg-bridges/", why: "where graph theory began" }
   - { url: "/math/gallery/four-color/", why: "another famous question about drawings in the plane" }
 credits:
-  - { name: "Our own picture", what: "drawn in your browser by code written for this page. The crossings are counted exactly from the order of the endpoints. The rule for which lines go outside is our own choice; we checked by computer that it gives exactly Hill's number for every n from 5 to 40" }
+  - { name: "Our own picture", what: "drawn in your browser by code written for this page. The crossings are counted exactly from the order of the endpoints. We chose the rule for which lines go outside ourselves and checked by computer that it gives exactly Hill's number for every n from 5 to 40; it turned out to match, up to a turn of the circle, the 1964 construction of Blažek and Koman" }
+  - { name: "J. Blažek and M. Koman, “A minimal problem concerning complete plane graphs” (1964), as described in B. Ábrego and others, arXiv 1309.3665", url: "https://arxiv.org/abs/1309.3665", what: "the earlier construction our outside rule matches: diagonals of positive slope inside, every other line outside" }
   - { name: "Harary–Hill Conjecture (Wolfram MathWorld, read December 2026)", url: "https://mathworld.wolfram.com/Harary-HillConjecture.html", what: "the formula, the values, and who checked which cases" }
   - { name: "The On-Line Encyclopedia of Integer Sequences, A000241", url: "https://oeis.org/A000241", what: "the crossing numbers of complete graphs and the history of the conjecture" }
   - { name: "Martin Balko, Proof of the Harary–Hill conjecture: an exposition (arXiv 2610.34444, October 2026)", url: "https://arxiv.org/abs/2610.34444", what: "the history, the kinds of drawing for which the formula was already proved, and an account of the 2026 proof" }
