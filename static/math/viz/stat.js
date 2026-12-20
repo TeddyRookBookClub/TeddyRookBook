@@ -168,6 +168,13 @@
         var lo = num(o.min, M.min.apply(null, all)), hi = num(o.max, M.max.apply(null, all)), pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
         var nameW = boxes.some(function (b) { return b.name; }) ? M.min(110, w * 0.26) : 10, x0 = nameW + 8, x1 = w - 16, ay = h - (o.xlabel ? 44 : 28), X = function (v) { return x0 + (v - lo) / (hi - lo) * (x1 - x0); };
         var rowH = (ay - 10) / boxes.length;
+        /* Unit guide lines, so quartiles between the numbered ticks can be read exactly. */
+        var upx = (x1 - x0) / (hi - lo), gs = upx >= 4.5 ? 1 : upx >= 2.25 ? 2 : 0, big = niceStep(hi - lo, x1 - x0);
+        if (gs && big >= 2 && big === M.round(big)) for (var gv = M.ceil(lo / gs) * gs; gv <= hi + 1e-9; gv += gs) {
+          var gx = M.round(X(gv)) + 0.5, on = gv % big === 0, mid = !on && big % 2 === 0 && gv % (big / 2) === 0 || !on && gv % 5 === 0;
+          line(ctx, gx, 8, gx, ay, on ? k.axis : mid ? rgba(k.muted, 0.55) : k.grid, 1, on ? [3, 3] : null);
+          line(ctx, gx, ay, gx, ay + (on ? 5 : mid ? 4 : 3), on || mid ? k.axis : k.muted, 1);
+        }
         boxes.forEach(function (b, i) {
           var cy = 10 + rowH * (i + 0.5), bh = M.min(34, rowH * 0.55), col = i % 2 ? k.purple : k.blue;
           if (b.name) txt(ctx, b.name, 6, cy, { size: 12, color: k.ink, bold: true });
