@@ -1,0 +1,26 @@
+/* Skies of the Past: only what this lab adds to the shared lab look (static/games/lab/lab.css). */
+#skies-lab .lab-view{cursor:default}
+#skies-lab .lab-view canvas:focus{outline:none}
+#skies-lab .lab-view canvas:focus-visible{outline:2px solid var(--sim-acc);outline-offset:-2px;border-radius:14px}
+#skies-lab .lab-hud{line-height:1.45;max-width:min(15rem,calc(100% - 4.5rem))}
+#skies-lab .lab-tools{flex-direction:column}
+#skies-lab .lab-tools button{min-width:40px;min-height:40px}
+#skies-lab .lab-seg button{min-height:36px}
+#skies-lab #sp-speed button{padding:.35rem .4rem;font-size:.76rem}
+#skies-lab #sp-tip{margin:0;min-height:3.6em}
+#skies-lab .lab-field select,#skies-lab .sp-row input,#skies-lab .sp-row select{min-height:38px;font:600 .9rem system-ui,sans-serif;padding:.3rem .4rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+#skies-lab .sp-row{display:grid;gap:.45rem;align-items:end}
+#skies-lab .sp-row label{display:flex;flex-direction:column;gap:.15rem;font-size:.82rem;color:var(--muted)}
+#skies-lab .sp-row.d3{grid-template-columns:4rem 1fr}
+#skies-lab .sp-row.d2{grid-template-columns:1fr 1fr}
+#skies-lab .sp-row.d4{grid-template-columns:repeat(4,1fr)}
+#skies-lab .sp-row .lab-btn{min-height:36px;padding:.3rem .2rem;font-size:.8rem}
+#skies-lab .lab-field input[type=range]{min-height:36px;margin:0}
+#skies-lab .lab-chk{min-height:32px;cursor:pointer}
+#skies-lab .lab-chk input{width:18px;height:18px;accent-color:var(--acc)}
+#skies-lab .lab-readout dd{white-space:normal}
+#skies-lab #sp-note{margin:0}
+#skies-lab #sp-note:empty{display:none}
+#skies-lab #sp-info{margin:0;min-height:3em}
+#skies-lab .lab-table caption{caption-side:bottom;text-align:left;padding-top:.35rem}
+@media (max-width:860px){#skies-lab .lab-view{height:min(66vh,470px);min-height:400px}#skies-lab .lab-hud{font-size:11.5px}#skies-lab .lab-tools{top:auto;bottom:.5rem;right:.5rem;flex-direction:row}#skies-lab .lab-hud{max-width:none}}

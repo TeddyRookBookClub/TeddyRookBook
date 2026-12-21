@@ -1,0 +1,102 @@
+{{ define "main" }}
+{{ partial "lab-head.html" . }}
+<link rel="stylesheet" href="{{ "games/space-labs/space.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/space.css" "static/games/space-labs/space.css") }}">
+<link rel="stylesheet" href="{{ "games/universe-wall/wall.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/universe-wall/wall.css" "static/games/universe-wall/wall.css") }}">
+<div class="lab sp-lab">
+  <nav class="lab-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "science-lab/" | relURL }}">Science Lab</a> › The Universe on the Wall</nav>
+  <header class="lab-hero">
+    <p class="lab-eyebrow">Science Lab · Physics · Shapes of Space</p>
+    <h1>The Universe on the Wall</h1>
+    <p>Drag the green object around this round universe. The glow on the wall is its record. Can the wall alone tell you where the object is?</p>
+    <span class="lab-mark" aria-hidden="true">🪩</span>
+  </header>
+<section id="uow">
+<p>Then erase part of the wall. The shaded region is what the remaining wall can no longer describe.</p>
+
+<h2>1. Read the wall</h2>
+<div class="stage"><canvas id="uDisk" tabindex="0" role="application" aria-label="Round universe. Drag the object, or use the arrow keys to move it."></canvas></div>
+<label>Amount erased: <span id="uEraseV"></span><input type="range" id="uErase" min="0" max="95" value="0"></label>
+<label>Where the gap sits: <span id="uDirV"></span><input type="range" id="uDir" min="0" max="359" value="90"></label>
+<div class="nums">
+  <div><span>Distance from the center</span><b id="uDist"></b></div>
+  <div><span>Width of the spot on the wall</span><b id="uWidth"></b></div>
+  <div><span>Can the wall still show it?</span><b id="uRead"></b></div>
+</div>
+<p class="say" id="uSay" aria-live="polite"></p>
+<div class="btns">
+  <button type="button" id="uHide">Hide an object</button>
+  <button type="button" id="uCheck" hidden>Check my guess</button>
+  <button type="button" id="uQuit" class="quiet" hidden>Show me</button>
+</div>
+
+<h2>2. Cut the threads</h2>
+<p>Two halves of a universe are joined by entanglement, drawn here as threads. Turn it down and watch the space between them.</p>
+<div class="stage"><svg id="uNeck" viewBox="0 0 640 220" role="img" aria-label="Two regions of space joined by a neck"></svg></div>
+<label>Entanglement between the halves: <span id="uEntV"></span><input type="range" id="uEnt" min="0" max="100" value="100"></label>
+<div class="nums">
+  <div><span>Area of the neck</span><b id="uArea"></b></div>
+  <div><span>Distance across</span><b id="uLen"></b></div>
+</div>
+
+<h2>3. Grow a box</h2>
+<p>You would expect a bigger box to hold information in step with its volume. Gravity sets a limit that follows the walls instead.</p>
+<div class="stage"><svg id="uBox" viewBox="0 0 640 260" role="img" aria-label="A box made of small cubes"></svg></div>
+<label>Width of the box: <span id="uBoxV"></span><input type="range" id="uN" min="1" max="10" value="2"></label>
+<div class="bars">
+  <p>Small cubes inside: <b id="uVol"></b></p><div id="uVolB" style="background:#3f9d90"></div>
+  <p>Tiles on the walls: <b id="uSur"></b></p><div id="uSurB" style="background:#d98a1f"></div>
+</div>
+<p id="uBoxSay" style="margin-top:12px"></p>
+
+<h2>Missions</h2>
+<ul class="miss" id="uMiss">
+  <li data-m="even">Make the glow perfectly even all the way around the wall.</li>
+  <li data-m="find">Find a hidden object using only its glow.</li>
+  <li data-m="keep">Erase at least 45% of the wall and keep the object readable.</li>
+  <li data-m="lose">Lose the object by erasing 10% of the wall or less.</li>
+  <li data-m="cut">Split one universe into two.</li>
+  <li data-m="box">Find the first box with more cubes inside than tiles on its walls.</li>
+</ul>
+
+<h2>The lesson</h2>
+<h3>Why the picture is flat</h3>
+<p>The full idea says a 3D world could be completely described by a 2D surface around it. That’s hard to draw, so everything here drops by one dimension, the way <em>Flatland</em> does. The inside is a 2D disk, and the wall is a 1D line.</p>
+<h3>Why the tiles shrink</h3>
+<p>They don’t. In this curved space every tile is the same size, and the wall is infinitely far away. Fitting it all on a flat screen squeezes the outer tiles.</p>
+<h3>How the wall stores depth</h3>
+<p>If the object sits a fraction <i>r</i> of the way to the edge on the drawing, the glow at angle <i>θ</i> away from it is:</p>
+<div class="eq">glow = (1 − r²) / (1 + r² − 2r cos θ)</div>
+<p>At the center, <i>r</i> = 0 and the glow is 1 everywhere. Near the wall it becomes a sharp spike. Direction is stored as <em>where</em> the spot is, and depth as <em>how wide</em> it is.</p>
+<h3>Why erasing doesn’t always erase</h3>
+<p>The boundary of the shaded region is the shortest path through curved space between the ends of the gap. A central object is recorded all around the wall, so it survives until half the wall is gone. This works like an error-correcting code, which protects a message by spreading it out.</p>
+<h3>How threads could make space</h3>
+<p>In these models, the entanglement <i>S</i> between two halves of the wall is proportional to the area of the smallest surface dividing the space inside:</p>
+<div class="eq">S = Area / 4G &nbsp; (in units where c = ħ = k = 1)</div>
+<p>Less entanglement means a thinner neck. Links between the two sides also weaken, which corresponds to their moving farther apart.</p>
+<h3>Why walls beat volume</h3>
+<p>Pack too much into a region and it becomes a black hole. A black hole’s information grows with its surface area, so that sets the limit. For a sphere of radius <i>R</i>:</p>
+<div class="eq">bits = πR² / (ℓ² ln 2), &nbsp; ℓ ≈ 1.6 × 10<sup>−35</sup> m</div>
+<p>A ball 1 cm in radius could hold at most about 1.7 × 10<sup>66</sup> bits. Double its width and the limit grows 4 times, though its volume grows 8 times.</p>
+
+<h2>Is this our universe?</h2>
+<p>Nobody knows. The best-understood example, found by Juan Maldacena in 1997, passes many mathematical checks but isn’t fully proven. It also describes a universe that curves like a saddle, while ours looks nearly flat and is expanding. Whether the idea carries over is an open question.</p>
+<p>The pictures are simplified too. The glow follows the formula above, with its brightness compressed so faint parts show. The neck is a sketch: its size and length change in the right direction, but it isn’t a full calculation.</p>
+
+<h2>Who worked it out</h2>
+<p>Jacob Bekenstein and Stephen Hawking tied black hole information to surface area in the 1970s. Gerard ’t Hooft and Leonard Susskind turned that into the holographic principle in the 1990s, and Maldacena gave it a precise example. In 2006, Shinsei Ryu and Tadashi Takayanagi linked entanglement to area. Mark Van Raamsdonk described pulling space apart by removing entanglement in 2010, and in 2014 Ahmed Almheiri, Xi Dong and Daniel Harlow made the connection to error correction.</p>
+
+<h2>Sources</h2>
+<ul class="lab-src">
+  <li>L. Susskind, “The World as a Hologram” (1994), <a href="https://arxiv.org/abs/hep-th/9409089" rel="noopener">arXiv:hep-th/9409089</a>, which describes ’t Hooft’s proposal.</li>
+  <li>J. Maldacena, “The Large N Limit of Superconformal Field Theories and Supergravity” (1997), <a href="https://arxiv.org/abs/hep-th/9711200" rel="noopener">arXiv:hep-th/9711200</a>.</li>
+  <li>S. Ryu and T. Takayanagi, “Holographic Derivation of Entanglement Entropy from AdS/CFT” (2006), <a href="https://arxiv.org/abs/hep-th/0603001" rel="noopener">arXiv:hep-th/0603001</a>.</li>
+  <li>M. Van Raamsdonk, “Building up spacetime with quantum entanglement” (2010), <a href="https://arxiv.org/abs/1005.3035" rel="noopener">arXiv:1005.3035</a>.</li>
+  <li>A. Almheiri, X. Dong and D. Harlow, “Bulk Locality and Quantum Error Correction in AdS/CFT” (2014), <a href="https://arxiv.org/abs/1411.7041" rel="noopener">arXiv:1411.7041</a>.</li>
+  <li>Grokipedia, <a href="https://grokipedia.com/page/Holographic_principle">Holographic principle</a> and <a href="https://grokipedia.com/page/Bekenstein_bound">Bekenstein bound</a>.</li>
+</ul>
+</section>
+  {{ partial "space-labs-more.html" "universe-on-the-wall" }}
+  <nav class="lab-pn" aria-label="More"><a href="{{ "science-lab/finite-universe/" | relURL }}">← Inside a Finite Universe</a><a href="{{ "science-lab/" | relURL }}">Science Lab →</a></nav>
+</div>
+<script src="{{ "games/universe-wall/wall.js" | relURL }}?v={{ (partialCached "fv.html" "static/games/universe-wall/wall.js" "static/games/universe-wall/wall.js") }}"></script>
+{{ end }}

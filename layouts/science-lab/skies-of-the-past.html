@@ -1,0 +1,157 @@
+{{ define "main" }}
+{{ partial "lab-head.html" . }}
+<link rel="stylesheet" href="{{ "games/skies-past/sim.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/skies-past/sim.css" "static/games/skies-past/sim.css") }}">
+<div class="lab" id="skies-lab">
+  <nav class="lab-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "science-lab/" | relURL }}">Science Lab</a> › Skies of the Past</nav>
+  <header class="lab-hero">
+    <p class="lab-eyebrow">Science Lab · Astronomy</p>
+    <h1>Skies of the Past</h1>
+    <p>Pick a place, a date and an hour, from 3000 BC to 2100, and see the stars that stood over it. Look up as the pyramid builders did, when a different star marked north. Bring the Southern Cross back over Athens. Find the new star that Chinese astronomers wrote down in 1054.</p>
+    <span class="lab-mark" aria-hidden="true">✨</span>
+  </header>
+
+  <div class="lab-stage">
+    <div class="lab-view" id="sp-view">
+      <canvas id="sp-cv" tabindex="0" aria-label="The sky with stars, constellation figures, planets, the Moon and the Sun. Keys: 1 shows the whole sky, 2 looks toward the horizon. When looking toward the horizon, the arrow keys turn your head and plus and minus zoom. In the whole sky, left and right arrows step one hour and up and down one day. Space plays or pauses."></canvas>
+      <div class="lab-hud" id="sp-hud"></div>
+      <div class="lab-tools">
+        <button type="button" id="sp-play" aria-label="Play" title="Play or pause (Space)">▶</button>
+        <button type="button" id="sp-now" aria-label="Go to the present moment" title="Now">⟲</button>
+        <button type="button" id="sp-zin" aria-label="Zoom in" title="Zoom in (+)">＋</button>
+        <button type="button" id="sp-zout" aria-label="Zoom out" title="Zoom out (−)">−</button>
+      </div>
+      <noscript><p style="padding:1rem">This lab needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="lab-panel">
+      <div class="lab-field"><span><label for="sp-scene">Go to a moment</label></span><select id="sp-scene"></select></div>
+      <p class="lab-note" id="sp-note" aria-live="polite"></p>
+
+      <h2>View</h2>
+      <div class="lab-seg" role="group" aria-label="View" id="sp-views">
+        <button type="button" data-view="dome" aria-pressed="true">Whole sky</button>
+        <button type="button" data-view="look" aria-pressed="false">Look around</button>
+      </div>
+      <p class="lab-small" id="sp-tip"></p>
+      <p id="sp-info" aria-live="polite"></p>
+
+      <h2>Place</h2>
+      <div class="lab-field"><span><label for="sp-place">Famous places</label></span><select id="sp-place"></select></div>
+      <div class="sp-row d2">
+        <label>Latitude (south is −)<input type="number" id="sp-lat" min="-90" max="90" step="0.1"></label>
+        <label>Longitude (west is −)<input type="number" id="sp-lon" min="-180" max="180" step="0.1"></label>
+      </div>
+
+      <h2>Date and time</h2>
+      <div class="sp-row d3"><label>Day<input type="number" id="sp-d" min="1" max="31"></label><label>Month<select id="sp-m"></select></label></div>
+      <div class="sp-row d2"><label>Year<input type="number" id="sp-y" min="1" max="3000"></label><label>Era<select id="sp-era"><option value="BC">BC</option><option value="AD">AD</option></select></label></div>
+      <div class="sp-row d4"><button type="button" class="lab-btn" id="sp-c1" aria-label="100 years earlier">−100 y</button><button type="button" class="lab-btn" id="sp-y1" aria-label="One year earlier">−1 y</button><button type="button" class="lab-btn" id="sp-y2" aria-label="One year later">+1 y</button><button type="button" class="lab-btn" id="sp-c2" aria-label="100 years later">+100 y</button></div>
+      <div class="lab-field"><span><label for="sp-tm">Time by the Sun</label><output id="sp-tm-o" for="sp-tm"></output></span><input type="range" id="sp-tm" min="0" max="1439" step="1"></div>
+      <div class="lab-field"><span>Let time run</span></div>
+      <div class="lab-seg" role="group" aria-label="Speed" id="sp-speed">
+        <button type="button" data-speed="0" aria-pressed="true">Stop</button><button type="button" data-speed="h" aria-pressed="false">1 hour/s</button><button type="button" data-speed="d" aria-pressed="false">5 days/s</button><button type="button" data-speed="y" aria-pressed="false">100 years/s</button>
+      </div>
+
+      <h2>Show</h2>
+      <label class="lab-chk"><input type="checkbox" id="sp-lines" checked> Constellation figures</label>
+      <label class="lab-chk"><input type="checkbox" id="sp-names" checked> Constellation names</label>
+      <label class="lab-chk"><input type="checkbox" id="sp-eng"> Names in English</label>
+      <label class="lab-chk"><input type="checkbox" id="sp-stars"> Names of bright stars</label>
+      <label class="lab-chk"><input type="checkbox" id="sp-path"> Path of the pole, 3000 BC to 2100</label>
+      <label class="lab-chk"><input type="checkbox" id="sp-dayl"> Show the stars by day too</label>
+
+      <h2>Live numbers</h2>
+      <dl class="lab-readout" id="sp-read"></dl>
+
+      <h2>Missions</h2>
+      <p class="lab-progress"></p>
+      <ul class="lab-missions" id="sp-missions"></ul>
+    </div>
+  </div>
+
+  <section class="lab-sec">
+    <h2>What you’re seeing</h2>
+    <div class="lab-cols">
+      <p><b>The whole sky.</b> Everything above the horizon, drawn as a circle. The middle is straight overhead and the edge is the horizon all the way around. East is on the left. That looks backwards beside a map of the ground, because a map looks down and this chart looks up.</p>
+      <p><b>Look around.</b> The view from the ground. Drag to turn your head, and zoom in to see faint stars better. The gold line is the horizon.</p>
+      <p><b>The red cross</b> marks the point the whole sky turns around once a day. It is straight above Earth’s North Pole (or South Pole, if you stand south of the equator).</p>
+      <p><b>Daylight.</b> Stars fade as the Sun comes up, as they do outdoors. Tick <i>Show the stars by day too</i> to see what is up there behind the blue.</p>
+      <p><b>The figures</b> are the constellations astronomers use today, most of them handed down from ancient Greece. Other peoples joined the same stars into other figures. The stars are the real record; the lines are a custom.</p>
+      <p><b>Time</b> is by the Sun at the place you choose, so 12:00 is close to when the Sun is highest. Clocks with time zones did not exist until the 1800s. Dates before 15 October 1582 are in the Julian calendar, which was in use in Europe then. There is no year 0: 1 BC is followed by AD 1.</p>
+    </div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>The science</h2>
+    <div class="lab-cols">
+      <div>
+        <h3 class="lab-h">Every night: Earth turns</h3>
+        <p>Earth spins once in 23 hours 56 minutes measured against the stars. The Sun takes four minutes longer to come around, because Earth has moved along its orbit. So each star rises four minutes earlier every night, and after a month it is two hours early. That is why summer and winter have different constellations. After a year the stars are back where they began.</p>
+      </div>
+      <div>
+        <h3 class="lab-h">Every place: Earth is round</h3>
+        <p>The height of the pole of the sky equals your latitude. At the equator it lies on the horizon, and every star rises and sets. At the poles it is overhead, and no star does. Travel south and new stars climb over the southern horizon, which is one way people knew long ago that Earth is round.</p>
+        <div class="lab-formula">highest point of a star = 90° − |latitude − declination|</div>
+        <p>A star’s <i>declination</i> is its distance north or south of the sky’s equator.</p>
+      </div>
+      <div>
+        <h3 class="lab-h">Every few centuries: Earth wobbles</h3>
+        <p>Earth is a little wider at the equator. The Moon and Sun pull on that bulge, and the axis slowly swings around like that of a spinning top, once in about 25,800 years. This is <i>precession</i>. The Greek astronomer Hipparchus discovered it around 130 BC by comparing his star positions with older ones.</p>
+        <p>The point the sky turns around moves with the axis. It passed about a tenth of a degree from Thuban, in the Dragon, around 2800 BC. It is near Polaris now and will be nearest around 2100. For most of the time in between, no bright star marked it. Tick <i>Path of the pole</i> and run time at 100 years a second.</p>
+      </div>
+      <div>
+        <h3 class="lab-h">The Cross that sank</h3>
+        <p>Precession also tips whole constellations out of sight. In this lab the entire Southern Cross could rise over Athens until about 10 BC. The Greeks counted its stars as the hind legs of the Centaur. It then slipped below their horizon, and European sailors met it again far to the south.</p>
+      </div>
+      <div>
+        <h3 class="lab-h">The stars move too</h3>
+        <p>Each star has a motion of its own. Most are too far away for it to show. Arcturus is one of the fast ones: it has moved about three degrees, six times the width of the full Moon, since 3000 BC. The lab moves all 2,327 of its stars this way.</p>
+      </div>
+      <div>
+        <h3 class="lab-h">Which part tells you the date?</h3>
+        <p>The stars alone are a poor calendar. The same stars return at the same hour every year, and one lifetime changes nothing you could see. The Moon and planets are different. Jupiter takes about 12 years to go around the sky and Saturn about 29, so together they can pin down a date. Historians use old records of planets and eclipses in just this way.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>Try this</h2>
+    <div class="lab-try"><b>Two pole stars.</b> Go to Giza, 2560 BC, and let time run at one hour a second. Which star hardly moves? Then press <i>Now</i>, keep looking north, and run the clock again.</div>
+    <div class="lab-try"><b>The same night, two places.</b> Choose the evening of 4 July 1776. Change the place from Philadelphia to Sydney. Which figures are upside down?</div>
+    <div class="lab-try"><b>Does the year matter?</b> Go to Tepeyac before dawn in 1531 and press −1 y a few times. The stars hardly change. What does?</div>
+    <div class="lab-try"><b>Your own night.</b> Set the place and date of a birthday in your family. What was up?</div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>How good is it?</h2>
+    <p>We compared the lab with Swiss Ephemeris, a separate program, for ten dates and places.</p>
+    <div class="lab-tw"><table class="lab-table">
+      <caption class="lab-small">Largest difference found, in degrees on the sky. The full Moon is half a degree wide.</caption>
+      <thead><tr><th>Date</th><th>Sun and planets</th><th>Moon</th></tr></thead>
+      <tbody>
+        <tr><td>1531 to today</td><td>0.01</td><td>0.01</td></tr>
+        <tr><td>1054</td><td>0.01</td><td>0.05</td></tr>
+        <tr><td>2 BC and AD 137</td><td>0.09</td><td>0.28</td></tr>
+        <tr><td>1000 BC</td><td>0.3</td><td>0.6</td></tr>
+        <tr><td>2560 and 3000 BC</td><td>1.2</td><td>1.6</td></tr>
+      </tbody>
+    </table></div>
+    <p>Part of the early difference is about the clock. Earth’s spin has slowed, by an amount that is only known roughly for the oldest dates, and the Moon moves its own width in an hour. So take the Moon’s place before about 1000 BC as approximate. The bending of light by the air, which lifts the Sun and stars a little at the horizon, is left out.</p>
+  </section>
+
+  <section class="lab-sec">
+    <h2>Sources</h2>
+    <ul class="lab-src">
+      <li>Stars: <a href="https://github.com/astronexus/HYG-Database" rel="noopener">HYG Database v4.1</a> by David Nash, licence CC BY-SA 4.0. Our packed copy is offered under the same licence.</li>
+      <li>Constellation figures: <a href="https://github.com/ofrohn/d3-celestial" rel="noopener">d3-celestial</a>, © 2015 Olaf Frohn, BSD 3-Clause licence.</li>
+      <li>Sun, Moon and planets: <a href="https://github.com/cosinekitty/astronomy" rel="noopener">Astronomy Engine</a> by Don Cross, MIT License.</li>
+      <li>Precession: J. Vondrák, N. Capitaine and P. Wallace, “New precession expressions, valid for long time intervals,” <i>Astronomy &amp; Astrophysics</i> 534, A22 (2011), using the coefficients in the <a href="https://github.com/liberfa/erfa" rel="noopener">ERFA</a> library.</li>
+      <li>History: Grokipedia, <a href="https://grokipedia.com/page/Thuban">Thuban</a>, <a href="https://grokipedia.com/page/Axial_precession">Axial precession</a>, <a href="https://grokipedia.com/page/Crux">Crux</a>, <a href="https://grokipedia.com/page/SN_1054">SN 1054</a>, <a href="https://grokipedia.com/page/Star_of_Bethlehem">Star of Bethlehem</a>, <a href="https://grokipedia.com/page/Our_Lady_of_Guadalupe">Our Lady of Guadalupe</a> and <a href="https://grokipedia.com/page/Galileo_Galilei">Galileo Galilei</a>.</li>
+      <li>The dates for Thuban, Polaris and the Southern Cross, and the 1531 solstice, were worked out with this lab’s own code.</li>
+    </ul>
+  </section>
+
+  <nav class="lab-pn" aria-label="More"><a href="{{ "science-lab/night-sky/" | relURL }}">← Sky and Solar System</a><a href="{{ "science-lab/" | relURL }}">Science Lab →</a></nav>
+</div>
+{{ range slice "astronomy.min.js" "data.js" "core.js" "sim.js" }}{{ $f := printf "static/games/skies-past/%s" . }}<script src="{{ printf "games/skies-past/%s" . | relURL }}?v={{ partialCached "fv.html" $f $f }}"></script>
+{{ end }}{{ end }}
