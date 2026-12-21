@@ -11,7 +11,7 @@ ladder_links:
   - { url: "/math/grade-6/whole-number-exponents/", why: "what a power is" }
   - { url: "/math/algebra-2/log-scales/", why: "the scale used on the chart" }
 credits:
-  - { name: "Our own work", what: "the questions, the counts, the chart and the short proof on this page are ours. None of it has been reviewed by a specialist" }
+  - { name: "Our own work", what: "the questions, the counts, the chart and the short proof on this page are ours. We reviewed them ourselves on 20 December 2026; none of it has been reviewed by a specialist" }
   - { name: "Our own program", what: "the counts for Question 1 come from a program we wrote that tries every pair of powers up to ten quadrillion. Its first four counts match what the Beal's conjecture page finds in your browser" }
   - { name: "The Rhythm of Numbers", url: "/connections/rhythm-of-numbers/#oq-5", what: "the matrix and the computations behind Question 2" }
   - { name: "B. Ábrego, O. Aichholzer, S. Fernández-Merchant, P. Ramos and G. Salazar, “Shellable drawings and the cylindrical crossing number of Kₙ” (arXiv 1309.3665)", url: "https://arxiv.org/abs/1309.3665", what: "the description of the 1964 construction of Blažek and Koman, which our crossing rule turned out to match" }
@@ -26,7 +26,7 @@ Both axes are logarithmic: each step along the bottom multiplies $N$ by 100, and
 
 Beal's conjecture asks a yes-or-no question: is there ever a blue dot? Nobody seems to ask the counting question about the gold ones. Write $G(N)$ for the number of pairs of powers, with exponents 3 or more, whose sum is again such a power and is at most $N$.
 
-**The evidence.** Our program tried every pair up to $10^{16}$.
+**The evidence.** Our program tried every pair up to $10^{16}$. We then recounted with two more programs, each written separately and each working a different way. All three agree at every limit they share: the second up to $10^{15}$, the third up to $10^{16}$.
 
 | $N$ | $10^4$ | $10^6$ | $10^8$ | $10^{10}$ | $10^{12}$ | $10^{14}$ | $10^{16}$ |
 |---|---|---|---|---|---|---|---|
@@ -44,11 +44,13 @@ That is a gold dot, and its largest number is $m^4$. Different pairs $a, b$ give
 
 $$(am)^3 + m^4 = (cm)^3 .$$
 
-With $a = 1$, $c = 2$ this is $7^3 + 7^4 = 14^3$, one of the first dots on the Beal page. In our counts this family is a little larger than the first.
+With $a = 1$, $c = 2$ this is $7^3 + 7^4 = 14^3$, one of the first dots on the Beal page. Up to $10^{12}$ this recipe makes 53 dots and the first makes 41.
+
+**How much the two recipes explain.** Less than half. Up to $10^{12}$ there are 198 gold dots. The two recipes make 94 of them, and 38 more are a power added to itself that the recipes do not make. The other 66 come from close relatives. One relative uses a smaller multiplier: $3^3 + 13^3 = 2224 = 2^4 \times 139$, so multiplying through by $139^3$ is enough, and gives $417^3 + 1807^3 = 278^4$. Another starts from fourth powers: $1^4 + 2^4 = 17$ gives $17^4 + 34^4 = 17^5$.
 
 **What we could not prove: that there are no more than that.** The only ceiling we can prove is crude. There are about $N^{1/3}$ powers up to $N$, so there are at most about $N^{2/3}$ pairs to try. Between $N^{1/6}$ and $N^{2/3}$ is a wide gap. The counts sit near the bottom of it: divided by $N^{1/6}$, they give 1.98 at $10^{12}$ and 1.85 at $10^{16}$. Leaving out the dots where a power is added to itself, the same ratio climbs from 1.53 to 1.67.
 
-**The question.** Is $G(N)$ close to a constant times $N^{1/6}$ for large $N$? If so, what is the constant? An answer would say that almost every gold dot comes from a short list of recipes like the two above.
+**The question.** Is $G(N)$ close to a constant times $N^{1/6}$ for large $N$? If so, what is the constant? An answer would say that almost every gold dot comes from recipes like these and their relatives.
 
 **What we searched.** On 20 December 2026 we looked for earlier work. We found a hobbyist's tables of such counts, which a search summary says reach much further than ours under their own counting rules; we could not open that page. We found no formula and no growth rate stated anywhere. That is not proof that none exists.
 

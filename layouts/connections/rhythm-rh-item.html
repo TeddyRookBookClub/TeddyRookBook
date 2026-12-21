@@ -9,7 +9,7 @@
 {{- $hub := "connections/rhythm-of-numbers/" | relURL }}
 {{- $D := site.Data.rhythm.rh }}
 {{- $n := 0 }}{{ range $D.groups }}{{ $n = add $n (len .items) }}{{ end }}
-{{- $needs := dict "zeta" "Riemann Hypothesis only" "dirichlet" "Dirichlet L-functions" "fields" "Number fields (proved in Lean)" "wider" "More L-functions (not proved)" "extra" "Hypothesis + more" "none" "No hypothesis" }}
+{{- $needs := dict "zeta" "Riemann Hypothesis only" "dirichlet" "Dirichlet L-functions" "fields" "Number fields (proved in Lean)" "curves" "Elliptic curves (proved in Lean)" "wider" "More L-functions (not proved)" "extra" "Hypothesis + more" "none" "No hypothesis" }}
 {{- $P := site.Data.rhythm.rh_pages }}
 {{- $slug := .Params.rh }}{{ $all := slice }}{{ range $D.groups }}{{ $g := . }}{{ range .items }}{{ $all = $all | append (dict "it" . "g" $g) }}{{ end }}{{ end }}
 {{- $i := -1 }}{{ range $k, $e := $all }}{{ if eq $e.it.slug $slug }}{{ $i = $k }}{{ end }}{{ end }}

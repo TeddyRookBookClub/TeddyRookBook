@@ -8,7 +8,7 @@
 {{- $hub := "connections/rhythm-of-numbers/" | relURL }}
 {{- $D := site.Data.rhythm.rh }}
 {{- $n := 0 }}{{ range $D.groups }}{{ $n = add $n (len .items) }}{{ end }}
-{{- $needs := dict "zeta" "Riemann Hypothesis only" "dirichlet" "Dirichlet L-functions" "fields" "Number fields (proved in Lean)" "wider" "More L-functions (not proved)" "extra" "Hypothesis + more" "none" "No hypothesis" }}
+{{- $needs := dict "zeta" "Riemann Hypothesis only" "dirichlet" "Dirichlet L-functions" "fields" "Number fields (proved in Lean)" "curves" "Elliptic curves (proved in Lean)" "wider" "More L-functions (not proved)" "extra" "Hypothesis + more" "none" "No hypothesis" }}
 <article class="rn rn-np rh">
 <nav class="rn-crumbs" aria-label="Breadcrumbs"><a href="{{ "connections/" | relURL }}">Connections</a> <span aria-hidden="true">›</span> <a href="{{ $hub }}">The Rhythm of Numbers</a> <span aria-hidden="true">›</span> <a href="{{ "connections/rhythm-of-numbers/riemann-hypothesis/" | relURL }}">After the Riemann Hypothesis</a> <span aria-hidden="true">›</span> <span>The list</span></nav>
 
@@ -24,7 +24,7 @@
   <div class="rh-tools" id="rh-tools" hidden>
     <label class="rh-find"><span>Find</span> <input type="search" id="rh-q" placeholder="primes, Goldbach, class number …" autocomplete="off"></label>
     <div class="rh-selects">
-      <label>Status <select id="rh-fs"><option value="">All</option>{{ range $D.groups }}{{ $st := .status }}<option value="{{ .id }}">{{ .status }}{{ if eq .id "zeta" }} (needs only the Riemann Hypothesis){{ else if eq .id "dirichlet" }} (needs Dirichlet L-functions){{ else if eq .id "fields" }} (needs number fields){{ end }}</option>{{ end }}</select></label>
+      <label>Status <select id="rh-fs"><option value="">All</option>{{ range $D.groups }}{{ $st := .status }}<option value="{{ .id }}">{{ .status }}{{ if eq .id "zeta" }} (needs only the Riemann Hypothesis){{ else if eq .id "dirichlet" }} (needs Dirichlet L-functions){{ else if eq .id "fields" }} (needs number fields or elliptic curves){{ end }}</option>{{ end }}</select></label>
       <label>Difficulty of what is left <select id="rh-fd"><option value="">All</option>{{ range $D.levels }}<option value="{{ .lv }}">{{ .lv }} · {{ .name }}</option>{{ end }}</select></label>
       <label>Area <select id="rh-fa"><option value="">All</option>{{ $areas := slice }}{{ range $D.groups }}{{ range .items }}{{ $areas = $areas | append .area }}{{ end }}{{ end }}{{ range $areas | uniq | sort }}<option>{{ . }}</option>{{ end }}</select></label>
       <button type="button" class="rh-chip" id="rh-reset">Show everything</button>
