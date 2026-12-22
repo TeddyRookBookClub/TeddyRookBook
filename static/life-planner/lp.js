@@ -327,6 +327,32 @@
     }
     return h + '</div>';
   }
+  // the print label: what to do that day, in full (the reading itself for the Bible, the whole lesson title, begin or continued)
+  function plabel(it, tr) {
+    var s = it.label || tr.name, note = it.sub || '', day = '';
+    if (tr.kind === 'bible') { var mm = /^(Days? [\d–]+): (.*)$/.exec(s); if (mm) { day = mm[1]; s = mm[2]; } }
+    if (tr.kind === 'lessons') note = it.r1 === -1 ? 'start' : (note === 'continued' ? 'finish' : '');
+    return esc(s) + (note ? ' <i>(' + esc(note) + ')</i>' : '') + '<small>' + (day ? esc(day) + ' · ' : '') + fm(it.mins) + '</small>';
+  }
+  // a full web address to print, for tasks that have a page on the site
+  function purl(u) { if (!u) return ''; try { var x = new URL(u, location.href); return x.host + x.pathname + (x.hash || ''); } catch (e) { return u; } }
+  // the list of lessons (and other tasks with a page): each one once, with its dates and where to find it
+  function lessonsHTML(a, b) {
+    var h = '';
+    S.tracks.forEach(function (tr) {
+      if (tr.off || tr.kind === 'bible' || tr.kind === 'gb' || tr.kind === 'hc') return;
+      var rows = [], seen = {};
+      (S.items[tr.id] || []).forEach(function (it) {
+        if (it.dn < a || it.dn > b || !it.url) return;
+        var k = it.label; if (!seen[k]) { seen[k] = { label: it.label, url: it.url, days: [] }; rows.push(seen[k]); }
+        seen[k].days.push(it.dn);
+      });
+      if (rows.length < 2) return;
+      h += '<section class="lpp-page lpp-list"><h2><span aria-hidden="true">' + esc(tr.icon) + '</span> ' + esc(tr.name) + ' <small>' + rows.length + ' in all · where to find each one</small></h2><table class="lpp-lt"><thead><tr><th scope="col">☐</th><th scope="col">What</th><th scope="col">When</th><th scope="col">Where</th></tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr><td>☐</td><td>' + esc(r.label) + '</td><td>' + r.days.map(function (x) { return esc(fd(x, { month: 'short', day: 'numeric' })); }).join(', ') + '</td><td class="lpp-u">' + esc(purl(r.url)) + '</td></tr>'; }).join('') + '</tbody></table></section>';
+    });
+    return h;
+  }
   function short(it, tr) {
     if (tr.kind === 'bible' && it.ref) return 'Day ' + it.ref;
     if (tr.kind === 'gb' || tr.kind === 'hc') return tr.name;
@@ -367,6 +393,8 @@
       counts.forEach(function (c) { h += '<b style="--c:' + esc(tr.color) + ';--o:' + (c ? (0.35 + 0.65 * c / mx).toFixed(2) : 0) + '"></b>'; });
       h += '</span></div>';
     });
+    var anyOver = S.weeks.some(function (x) { return x.over && x.to >= a && x.from <= b; });
+    if (print && !anyOver) return h + '</div>';
     h += '<div class="lp-grow lp-gload"><span class="lp-gname">Overloaded weeks</span><span class="lp-gcells">';
     weeks.forEach(function (w) { var wk = null; S.weeks.forEach(function (x) { if (x.from <= Math.max(w, a) && x.to >= Math.max(w, a)) wk = x; }); h += '<b class="' + (wk && wk.over ? 'over' : '') + '"></b>'; });
     return h + '</span></div></div>';
@@ -709,7 +737,7 @@
   }
   function printHTML(a, b, layout) {
     var h = coverHTML() + '<section class="lpp-page lpp-sum"><h1>Life plan <small>' + esc(fd(a, { month: 'long', day: 'numeric', year: 'numeric' })) + ' – ' + esc(fd(b, { month: 'long', day: 'numeric', year: 'numeric' })) + '</small></h1>' +
-      '<p class="lpp-sub">Teddy Rook Book · Life Planner · time per day: ' + [1, 2, 3, 4, 5, 6, 0].map(function (d) { return C.DOWS[d] + ' ' + st.plan.budget[d]; }).join(', ') + ' min</p>' +
+      '<p class="lpp-sub">Teddy Rook Book · Life Planner' + (st.plan.budget.some(function (m) { return m < 1440; }) ? ' · time per day: ' + [1, 2, 3, 4, 5, 6, 0].map(function (d) { return C.DOWS[d] + ' ' + st.plan.budget[d]; }).join(', ') + ' min' : '') + '</p>' +
       '<h2>If you stick to it</h2>' + sumHTML(a, b, true) + '<h2>At a glance</h2>' + glance(a, b, true) + '</section>';
     var daily = S.tracks.filter(function (t) { return !t.off && t.kind !== 'bible' && (t.f.k === 'daily' || t.f.k === 'weekdays'); });
     var dailyIds = daily.map(function (t) { return t.id; });
@@ -719,7 +747,7 @@
       d.items.forEach(function (it) {
         var tr = S.tracks[it.t];
         if (dailyIds.indexOf(it.id) >= 0) ic += '<span class="lpp-ic">☐' + esc(tr.icon) + '</span>';
-        else tx += '<div class="lpp-t">☐ ' + esc(tr.icon) + ' ' + esc(short(it, tr)) + '</div>';
+        else tx += '<div class="lpp-t">☐ ' + esc(tr.icon) + ' ' + plabel(it, tr) + '</div>';
       });
       return (ic ? '<div class="lpp-ics">' + ic + '</div>' : '') + tx;
     }
@@ -730,7 +758,7 @@
         for (var x = w; x < w + 7; x++) {
           if (x < a || x > b) continue;
           var d = S.byDn[x];
-          h += '<tr><th scope="row">' + esc(fd(x, { weekday: 'short', month: 'short', day: 'numeric' })) + '<small>' + fm(d.load) + (d.off ? ' · ' + esc(d.off) : '') + '</small></th><td>' + d.items.map(function (it) { var tr = S.tracks[it.t]; return '<span class="lpp-w">☐ ' + esc(tr.icon) + ' ' + esc(it.label) + ' <small>' + fm(it.mins) + '</small></span>'; }).join('') + '</td></tr>';
+          h += '<tr><th scope="row">' + esc(fd(x, { weekday: 'short', month: 'short', day: 'numeric' })) + '<small>' + fm(d.load) + (d.off ? ' · ' + esc(d.off) : '') + '</small></th><td>' + d.items.map(function (it) { var tr = S.tracks[it.t]; return '<span class="lpp-w">☐ ' + esc(tr.icon) + ' ' + plabel(it, tr) + (it.url ? '<small class="lpp-u">' + esc(purl(it.url)) + '</small>' : '') + '</span>'; }).join('') + '</td></tr>';
         }
         h += '</tbody></table></section>';
       }
@@ -751,6 +779,7 @@
         h += '</tbody></table></section>';
         m++; if (m > 12) { m = 1; y++; }
       }
+      h += lessonsHTML(a, b);
     }
     return h;
   }
@@ -763,7 +792,7 @@
   }
   W.LPPrint = { html: printHTML, prepare: function (a, b, layout) { $('#lp-printout').innerHTML = printHTML(a == null ? S.from : a, b == null ? S.to : b, layout || 'month'); D.documentElement.classList.add('lp-printing'); } };
   $('#lp-print').addEventListener('click', function () {
-    openDlg('Print or save as PDF', periodPick() + '<fieldset><legend>Pages</legend><label class="lp-chk"><input type="radio" name="lay" value="month" checked> A calendar page for each month (a year is about 14 pages)</label><label class="lp-chk"><input type="radio" name="lay" value="week"> A list for each week, with every task’s details</label></fieldset>' +
+    openDlg('Print or save as PDF', periodPick() + '<fieldset><legend>Pages</legend><label class="lp-chk"><input type="radio" name="lay" value="month" checked> A calendar page for each month, with each day’s reading and lesson written out, then a list of the lessons and where to find them</label><label class="lp-chk"><input type="radio" name="lay" value="week"> A list for each week, with every task’s details and web address</label></fieldset>' +
       '<p class="hs-small">The first page is the summary: hours a week, what you’ll finish, and the year at a glance. To make a PDF, choose “Save as PDF” in the print window.</p><div class="lp-dlgbtns"><button type="submit" class="hs-btn pri">🖨 Print</button></div>', function (fo) {
       fo.onsubmit = function (e) { e.preventDefault(); var r = periodOf(fo), lay = fo.lay.value; closeDlg(); doPrint(r[0], r[1], lay); };
     });

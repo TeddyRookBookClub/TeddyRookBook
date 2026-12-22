@@ -62,6 +62,7 @@
     <h2>Need a refresher?</h2>
     <p>The <a href="{{ "homeschool/hexadecimal/" | relURL }}">Hexadecimal and Binary</a> lessons explain each step, and the <a href="{{ "homeschool/outdoor-skills/morse-code/" | relURL }}">Morse code course</a> teaches every letter by ear. When you’re ready for a challenge, try <a href="{{ "homeschool/code-quest/" | relURL }}">Code Quest</a>.</p>
   </section>
+  {{ partial "videos-here.html" . }}
   <div id="cp-sheet" class="cp-sheet"></div>
 </div>
 <script src="{{ "homeschool/morse.js" | relURL }}?v={{ (partialCached "fv.html" "static/homeschool/morse.js" "static/homeschool/morse.js") }}" defer></script>

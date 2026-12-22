@@ -180,16 +180,18 @@ html[data-theme="dark"] .lp-tabs button[aria-selected=true]{background:#6cc79a;c
   .lpp-legend{margin:0 0 1.5mm;font-size:7.5pt}
   .lpp-cal{display:table!important;width:100%;border-collapse:collapse;table-layout:fixed}
   .lpp-cal th{font-size:7.5pt;color:#004225;border:1px solid #bbb;padding:.5mm}
-  .lpp-cal td{border:1px solid #bbb;vertical-align:top;padding:.6mm .8mm;height:30mm;font-size:6.6pt;line-height:1.2;overflow:hidden}
+  .lpp-cal td{border:1px solid #bbb;vertical-align:top;padding:.6mm .8mm;height:24mm;font-size:6.8pt;line-height:1.22}
   .lpp-cal td.out{background:#f4f4f4;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .lpp-cal td.off i{display:block;font-size:6pt;color:#555}
   .lpp-n{font-size:8pt;display:block}
   .lpp-ics{display:flex;flex-wrap:wrap;gap:0 1mm}.lpp-ic{white-space:nowrap}
-  .lpp-t{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-left:2.2mm;text-indent:-2.2mm}
+  .lpp-t{padding-left:2.4mm;text-indent:-2.4mm;margin-bottom:.8mm;overflow-wrap:anywhere}.lpp-t small{display:block;text-indent:0;color:#666;font-size:5.8pt}.lpp-t i{color:#555}
+  .lpp-cal tr{break-inside:avoid}
+  .lpp-lt{display:table!important;width:100%;border-collapse:collapse;font-size:7.5pt;table-layout:fixed}.lpp-lt th{text-align:left;color:#004225;border-bottom:1px solid #999;padding:.6mm 1mm}.lpp-lt td{border-bottom:1px solid #ddd;padding:.6mm 1mm;vertical-align:top}.lpp-lt tr{break-inside:avoid}.lpp-lt th:first-child{width:4mm}.lpp-lt th:nth-child(3){width:30mm}.lpp-lt th:nth-child(4){width:62mm}.lpp-u{color:#555;overflow-wrap:anywhere;font-size:6.6pt}
   .lpp-week{break-inside:avoid;margin-bottom:3mm}
   .lpp-wt{display:table!important;width:100%;border-collapse:collapse;table-layout:fixed}.lpp-wt th{width:22mm;text-align:left;vertical-align:top;border-top:1px solid #bbb;padding:.8mm;font-size:8pt}.lpp-wt th small{display:block;font-weight:400;color:#555}
   .lpp-wt td{border-top:1px solid #bbb;padding:.8mm;font-size:7.5pt}
-  .lpp-w{display:inline-block;margin-right:3mm}.lpp-w small{color:#555}
+  .lpp-w{display:block;margin-bottom:.6mm}.lpp-w small{color:#555;margin-left:1.5mm}.lpp-w small.lpp-u{display:block;margin-left:3mm}
 }
 @media (max-width:900px){.lp-wday.out{display:none}}
 /* resolution builder (lp-res.js) */
