@@ -1,6 +1,6 @@
 # Lean check of "Crowding Out the Good"
 
-Sixteen files state and prove, in Lean 4 with Mathlib, parts of the paper.
+Seventeen files state and prove, in Lean 4 with Mathlib, parts of the paper.
 Lean accepts a proof only if every step follows from the definitions, so these parts do not depend on anyone's arithmetic.
 
 | File | What it proves | Theorems |
@@ -21,8 +21,9 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `Stages3.lean` | Two stages of reputation (Proposition 7 with three lags): the plateau is stable below the line and unstable above it; with equal speeds the line is G = 8 | 8 |
 | `Composition.lean` | The working channel of the composition model is stable or unstable as Proposition 9 says, for the equations themselves | 15 |
 | `StagesN.lean` | Hands as well as age (Proposition 7) for any number of equal lags, for the equations themselves: stable if g cos(π/n) < 1, unstable if it is above 1 | 13 |
+| `Advice.lean` | Section 7: many people doing the opposite of the news (Proposition 18), and good news marks a bad time (Proposition 17), from the equations of motion | 11 |
 
-That is 325 theorems, 313 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that the first nine files can each be checked alone. The last seven import others.
+That is 336 theorems, 324 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that the first nine files can each be checked alone. The last eight import others.
 
 ## `Crowding.lean`: the algebra
 
@@ -227,12 +228,12 @@ This folder is a Lake project pinned to Lean 4.36.0 and Mathlib v4.36.0 (`lean-t
     lake exe cache get
     lake build
 
-The first command fetches Mathlib already compiled; the second checks all sixteen files. It reports success and no errors when every proof is accepted.
+The first command fetches Mathlib already compiled; the second checks all seventeen files. It reports success and no errors when every proof is accepted.
 
 The first nine files in the table also stand alone. From any project that depends on Mathlib v4.36.0:
 
     lake env lean Plateau.lean
 
-prints nothing when every proof in that file is accepted. The last seven files in the table import other files, so they need the project.
+prints nothing when every proof in that file is accepted. The last eight files in the table import other files, so they need the project.
 
-All 325 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 336 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
