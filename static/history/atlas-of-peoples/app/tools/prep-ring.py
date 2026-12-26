@@ -2,7 +2,7 @@
     pip install geographiclib numpy;  node -e "global.window={};require('./content/places.js');console.log(JSON.stringify(window.PLACES.map(p=>[p.n,p.k,p.c])))" > /tmp/places.json
     python3 tools/prep-ring.py /tmp/places.json      (from the atlas folder)
 The idea and the first four places are Aaron Hynes's (Megalithic Mystery, @Megalithicmyste on X); the other places and the test are ours.
-Man Mound is placed on the figure itself as it shows in USGS 3DEP LiDAR (December 2026), about 85 m west of the coordinates usually given.
+Man Mound and Lizard Mound are placed on the effigies themselves as they show in USGS 3DEP LiDAR (December 2026): Man Mound about 85 m west of the coordinates usually given, and the lizard effigy about 195 m west-southwest of the park coordinates.
 Distances are shortest paths on the WGS84 ellipsoid from the peak at 79°58'39.25"S 81°57'32.21"W (coordinates: Live Science, 2016)."""
 import json, sys
 import numpy as np
@@ -13,7 +13,7 @@ S = [
 ("Mount Shasta", 41.4092, -122.1949, "North America", 1, "A 4,322-meter volcano in California. In the tradition of the Klamath people it is the home of Skell, spirit of the world above.", "Mount_Shasta"),
 ("Man Mound, Wisconsin", 43.4885, -89.6718, "North America", 0, "A figure of a person made of earth, first 214 feet long. It is the only human-shaped effigy mound still standing in North America.", "Man_Mound"),
 ("Devil's Lake, Wisconsin", 43.42, -89.73, "North America", 0, "A lake between quartzite cliffs, with effigy mounds built around it about 1,000 years ago.", "w:Devil's_Lake_State_Park_(Wisconsin)"),
-("Lizard Mound, Wisconsin", 43.4633, -88.1392, "North America", 0, "A park with 28 mounds, some of them shaped like animals.", "w:Lizard_Mound_State_Park"),
+("Lizard Mound, Wisconsin", 43.4625, -88.1413, "North America", 0, "A park with 28 mounds, some of them shaped like animals.", "w:Lizard_Mound_State_Park"),
 ("Fort William Henry, New York", 43.4203, -73.7111, "North America", 0, "A British fort on Lake George, taken by a French and Native American force in 1757.", "Fort_William_Henry"),
 ("Mount Ascutney, Vermont", 43.4445, -72.4537, "North America", 0, "A single mountain that rises steeply from low ground.", "Mount_Ascutney"),
 ("Azores Plateau, north edge", 39.83, -28.3, "Atlantic and Spain", 1, "The plateau is an undersea rise hundreds of kilometers wide, so part of it could match many distances. Only its deep northern edge is on this ring. None of the islands is.", "Azores_Plateau"),
