@@ -586,6 +586,13 @@ Every statistic in \cref{tab:th-voices} is ordinary. For $\ell = 2$ the share of
 
 \paragraph{What they do not say.} The cluster of four denominators and the lean toward one note (Section~\ref{sec:th1}) remain the two unusual statistics, each at about the one-in-a-hundred level and each chosen after looking. None of the five new primes has a prime partner, so $n = 8$ is still the only convergent with both parts prime, in line with the \OqBothTail{} further cases expected in Section~\ref{sec:oq1}. And nothing here bears on whether the list is infinite: a number could agree with every test above for its first two million terms and still stop producing primes.
 
+\section{To fraction 100,000}\label{sec:th-hundred}
+\addednote{\revK}
+
+In December 2026 the search was carried on from $n = 50{,}001$ to $n = 100{,}000$, for numerators and denominators, on Teddy Rook's computer with the program in \texttt{search100k/} of the source. At $n = 100{,}000$ the denominator has \HuDigitsQ{} digits. The rhythm sieve of Section~\ref{sec:th6} \textit{(primes below $10^7$)} left \HuSurvQ{} denominators and \HuSurvP{} numerators. Each was given a strong probable-prime test to base 2 and then the strong Baillie--PSW test, in six parallel workers, \HuHours{} processor-hours in all. None passed. Before the run the same program was given $q_{25332}$ and $p_{42037}$ and reported both as probable primes, and its sieve keeps all five primes of Section~\ref{sec:th1}, so an error that hides every prime is ruled out; a single survivor tested wrongly is not, and this part of the search has not been repeated.
+
+So $\pi$ has \HuObsQ{} prime denominators and \HuObsP{} prime numerators (counting probable primes) among its first $100{,}000$ convergents. \Cref{heur:primeconv} expects \HuExpQ{} and \HuExpP, with central 95\% ranges \HuRangeQ{} and \HuRangeP; the observed counts sit at the \HuShareQ{} and \HuShareP{} points of their laws. For the new stretch alone it expects \HuNewQ{} prime denominators and \HuNewP{} prime numerators, so finding none of either kind has probability \HuNoneQ{} and \HuNoneP, and none of both \HuNoneBoth. The empty stretch is a little unlucky and nothing more. It does not change the conclusions of Section~\ref{sec:th7}, which rest on the counts to $50{,}000$. Continuing $\ln q_n$ at its slope over the last $50{,}000$ steps, the chance of a fifteenth prime denominator by $n = 200{,}000$ is \HuOddsQTwoHundred\% and by $n = 400{,}000$ \HuOddsQFourHundred\%; the same holds for a seventeenth prime numerator (\HuOddsPTwoHundred\% and \HuOddsPFourHundred\%). Each doubling of $n$ adds about one expected prime of each kind, while the cost of a search grows a little faster than the square of the number of digits.
+
 \section{Status after the third look}\label{sec:th-status}
 \addednote{\revC}
 
@@ -598,7 +605,7 @@ Every statistic in \cref{tab:th-voices} is ordinary. For $\ell = 2$ the share of
 \toprule
 question & new in this round & status \\
 \midrule
-1. Prime convergents of $\pi$ & search to $n = 50{,}000$ with the rhythm sieve; four new prime denominators: $n = 25{,}332$ (proved, by ECPP) and $n = 27{,}651$, $32{,}394$, $37{,}721$ (probable primes), and a new probable-prime numerator at $n = 42{,}037$, found by Teddy Rook; a cluster and a lean toward one note, both probably chance; many primes among intermediate fractions (evidence). For $e$: sign flip, exact periods $6\ell$ and $3\ell$, forced divisors, primes only at $n = 2$ or $n \equiv 1 \pmod 3$ (proved) & open \\
+1. Prime convergents of $\pi$ & search to $n = 50{,}000$ with the rhythm sieve; four new prime denominators: $n = 25{,}332$ (proved, by ECPP) and $n = 27{,}651$, $32{,}394$, $37{,}721$ (probable primes), and a new probable-prime numerator at $n = 42{,}037$, found by Teddy Rook [update: none further to $n = 100{,}000$, Section~\ref{sec:th-hundred} \addedon{\revK}]; a cluster and a lean toward one note, both probably chance; many primes among intermediate fractions (evidence). For $e$: sign flip, exact periods $6\ell$ and $3\ell$, forced divisors, primes only at $n = 2$ or $n \equiv 1 \pmod 3$ (proved) & open \\
 2. Fibonacci and Pell primes & nothing & open \\
 3. The heuristic for almost every number & \cref{thm:ob-ae} stands; for $\pi$ itself the data now favor the constant $2\ln 2$ over the uncorrected \RaNaiveC{} by about \RaFiLR{} to 1 (evidence) & answered a.e. \\
 4. Is $\pi$ typical? & the rate of every small prime among two million convergents, and the share with no factor below $10^7$, match a typical number (evidence) & open \\
