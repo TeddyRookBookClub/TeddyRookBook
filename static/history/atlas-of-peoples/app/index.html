@@ -103,6 +103,8 @@ button{cursor:pointer}
     <label><input type="checkbox" id="tIce" checked> Ice Age coasts and ice sheets</label>
     <label><input type="checkbox" id="tLat"> Equator, tropics and polar circles</label>
     <label><input type="checkbox" id="tGlobe"> Globe</label>
+    <h3>Curiosities</h3>
+    <label><input type="checkbox" id="tRing"> The Antarctic “pyramid” ring: a theory, tested</label>
     <h3>Distances</h3>
     <label class="usel"><select id="units" aria-label="Distances"><option value="both">Miles and kilometers</option><option value="mi">Miles</option><option value="km">Kilometers</option></select></label>
   </div>
@@ -122,6 +124,8 @@ button{cursor:pointer}
 .land path.sel{stroke:var(--ink);stroke-width:1.4}
 .modern{fill:none;stroke:var(--ink);stroke-opacity:.55;stroke-width:.7;stroke-dasharray:3 3}
 #lats{fill:none;stroke:var(--acc);stroke-opacity:.7;stroke-width:1;stroke-dasharray:5 4;pointer-events:none}
+#ring{fill:none;stroke:#d6127e;stroke-width:2;pointer-events:none}
+.rlist{list-style:none;margin:6px 0 0;padding:0}.rlist li{border-top:1px solid var(--line)}.rlist button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center;background:none;border:0;padding:4px 2px;font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}.rlist small{color:var(--mute);white-space:nowrap;text-align:right;line-height:1.3;flex:none;font-variant-numeric:tabular-nums}
 .grat{fill:none;stroke:var(--ink);stroke-opacity:.07}
 .rivers{fill:none;stroke:var(--river);stroke-width:.9;stroke-linecap:round;pointer-events:none}
 .lakes{fill:var(--sea);stroke:var(--river);stroke-width:.4;pointer-events:none}
@@ -151,7 +155,7 @@ button{cursor:pointer}
 </style>
 <main class="main">
   <div class="mapbox" id="mapbox">
-    <svg id="map" aria-label="World map"><g id="zg"><path class="sphere" id="sea"></path><path id="shelf"></path><path id="deep"></path><path class="grat" id="grat"></path><path id="lats"></path><g class="land" id="land"></g><path class="lakes" id="lakes"></path><path class="rivers" id="rivers"></path><path class="ice" id="ice"></path><path class="modern" id="modern"></path><g id="migs"></g></g></svg>
+    <svg id="map" aria-label="World map"><g id="zg"><path class="sphere" id="sea"></path><path id="shelf"></path><path id="deep"></path><path class="grat" id="grat"></path><path id="lats"></path><g class="land" id="land"></g><path class="lakes" id="lakes"></path><path class="rivers" id="rivers"></path><path class="ice" id="ice"></path><path class="modern" id="modern"></path><path id="ring"></path><g id="migs"></g></g></svg>
     <canvas id="relief"></canvas>
     <canvas id="finds"></canvas>
     <svg id="ov"><g id="tlabels"></g><g id="labels"></g><g id="heads"></g><g id="pins"></g></svg>
@@ -284,6 +288,7 @@ details.gl dt{font-weight:600;margin-top:6px}details.gl dd{margin:0 0 4px}
 <script src="content/groups.js"></script>
 <script src="content/extra.js"></script>
 <script src="content/places.js"></script>
+<script src="content/ring.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -316,7 +321,7 @@ const KIND = {migration: {t: 'tMig', label: 'Migration'}, voyage: {t: 'tVoy', la
 const kindOn = k => $(KIND[k].t).checked && (k !== 'slavery' || LEVEL > 1);
 const chapterOf = m => X.SLAVERY.chapters.find(c => c.route === m.id);
 const routeKid = m => m.kid || X.KID_M[m.id];
-const EVCOL = {idea: '#1971c2', build: '#b08900', conflict: '#c92a2a', disaster: '#5f3dc4', abolition: '#2b8a3e', mound: '#8a5a2b', town: '#d9480f', monument: '#5c6f8a', art: '#a8326b', site: '#4f7a3a', city: '#343a40', wonder: '#b08900', invent: '#1971c2', crop: '#5c940d', script: '#6741d9', battle: '#c92a2a', landfall: '#0b7285', quake: '#5f3dc4', wreck: '#1864ab', good: '#e67700', first: '#7a3b00'};
+const EVCOL = {idea: '#1971c2', build: '#b08900', conflict: '#c92a2a', disaster: '#5f3dc4', abolition: '#2b8a3e', mound: '#8a5a2b', town: '#d9480f', monument: '#5c6f8a', art: '#a8326b', site: '#4f7a3a', city: '#343a40', wonder: '#b08900', invent: '#1971c2', crop: '#5c940d', script: '#6741d9', battle: '#c92a2a', landfall: '#0b7285', ring: '#d6127e', ring4: '#8a3f0c', quake: '#5f3dc4', wreck: '#1864ab', good: '#e67700', first: '#7a3b00'};
 const EVNAME = {idea: 'Ideas and inventions', build: 'Great building', conflict: 'Turning point', disaster: 'Disaster', abolition: 'Abolition', mound: 'Mound or earthwork', town: 'Town or city', monument: 'Monument', art: 'Rock art and carving', site: 'Archaeological site', city: 'City', wonder: 'Wonder or great building', invent: 'Invention', crop: 'Crop or animal', script: 'Writing system', battle: 'Battle', landfall: 'Landfall', quake: 'Volcano or earthquake', wreck: 'Shipwreck', good: 'Trade good', first: 'Earliest known people'};
 // which Layers switch shows each kind of pin; lv 2 = hidden at the youngest reading level
 const PINL = {first: {t: 'tFirst', name: 'Earliest known people'}, city: {t: 'tCities', name: 'Cities and capitals'}, wonder: {t: 'tWonders', name: 'Wonders and great buildings'}, invent: {t: 'tInvent', name: 'Inventions'}, script: {t: 'tScripts', name: 'Writing systems'}, crop: {t: 'tCrops', name: 'Crops and animals'}, good: {t: 'tGoods', name: 'Metals and trade goods'}, battle: {t: 'tBattles', name: 'Battles that changed borders', lv: 2}, landfall: {t: 'tLand', name: "Explorers' landfalls"}, quake: {t: 'tQuakes', name: 'Volcanoes and earthquakes', lv: 2}, wreck: {t: 'tWrecks', name: 'Shipwrecks'}};
@@ -328,6 +333,11 @@ const PLACES = (window.PLACES || []).map(p => ({...p, t: p.n, y: p.s, P: true}))
 const plSpan = p => p.s === p.e ? fmtY(p.s) : fmtY(p.s) + ' – ' + (p.e >= 2012 ? 'today' : fmtY(p.e));
 const plSlug = p => p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const evOn = e => e.k === 'abolition' ? $('tSlave').checked && LEVEL > 1 : $('tEvents').checked && (LEVEL > 1 || e.k === 'idea' || e.k === 'build');
+
+// the Antarctic ring (content/ring.js): places 13,700 to 13,711 km from a pyramid-shaped peak in Antarctica; it does not change with the year
+const RING = (P => P && {...P, pins: [{t: 'Pyramid-shaped peak', c: P.peak, k: 'ring4', RG: true, pk: true, r: 'Antarctica', o: 1, w: 'w:Ellsworth_Mountains', x: 'An unnamed mountain in the Heritage Range of the Ellsworth Mountains, about 1,265 meters high. Freezing and thawing water has worn its sides into this shape over a very long time.'}, ...P.places.map(p => ({...p, t: p.n, k: p.o ? 'ring4' : 'ring', RG: true})).sort((a, b) => a.o - b.o)]})(window.RING);
+const ringOn = () => RING && $('tRing').checked && !S.quiz;
+const ringD = d => { const f = v => v.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}), k = f(d) + ' km', m = f(d * .621371) + ' miles'; return UNITS === 'km' ? k : UNITS === 'mi' ? m : `${k} (${m})`; };
 
 // ----- time scale (piecewise so the deep past doesn't swallow the rail)
 const SEG = [[-125000,0],[-75000,.03],[-10000,.17],[-3000,.29],[0,.47],[1500,.74],[2012,1]];
@@ -555,6 +565,14 @@ function drawOverlay() {
   // pins first so labels avoid them
   const pins = [], big = bigNow();
   if (!S.quiz) for (const e of [...X.EVENTS, ...PLACES]) { if (!evVisible(e) || !visible(e.c)) continue; const xy = proj(e.c); if (!xy || xy[0] < 0 || xy[1] < 0 || xy[0] > W || xy[1] > H) continue; pins.push({e, x: xy[0], y: xy[1], big: big.includes(e.n)}); boxes.push([xy[0] - 9, xy[1] - 9, xy[0] + 9, xy[1] + 9]); }
+  // the first four are drawn last, so they lie on top, but they get their names first; a name that would cover another is left out
+  if (ringOn()) { const rp = []; for (const e of RING.pins) { if (!visible(e.c)) continue; const xy = proj(e.c); if (!xy || xy[0] < 0 || xy[1] < 0 || xy[0] > W || xy[1] > H) continue; const d = {e, x: xy[0], y: xy[1], big: false, lab: false}; pins.push(d); rp.push(d); boxes.push([xy[0] - 7, xy[1] - 7, xy[0] + 7, xy[1] + 7]); }
+    const on = S.sel && S.sel.RG && S.sel.E, rank = d => d.e === on ? 0 : d.e.pk ? 1 : d.e.o ? 2 : 3, named = [];
+    for (const d of rp.sort((a, b) => rank(a) - rank(b))) {
+      const w = d.e.t.length * 6.4 + 6, bx = [d.x + 10, d.y - 7, d.x + 12 + w, d.y + 7], clash = named.some(o => bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]);
+      d.lab = !clash && (rank(d) < 3 || place(d.x + 12 + w / 2, d.y, w, 13)); if (d.lab) { named.push(bx); if (rank(d) < 3) boxes.push(bx); }
+    }
+  }
   const heads = [], slOpen = S.sel && S.sel.SL;
   migG.selectAll('g').each(function(d){ const at = d.tip ? d.tip[1] : d.mid; if (!at || !visible(at)) return; const b = proj(at), a = d.tip ? proj(d.tip[0]) : null; if (!b || (a && Math.hypot(b[0]-a[0], b[1]-a[1]) > W / 3)) return;
     let label = hide || !d.label || (d.m.kind === 'slavery' && !slOpen && !(S.sel && S.sel.M === d.m)) ? '' : d.label; if (label && !place(b[0] + 14 + label.length * 3.4, b[1] - 12, label.length * 6.8 + 8, 15)) label = '';
@@ -592,9 +610,9 @@ function drawOverlay() {
       g.select('text').attr('x', d.b[0] + 10).attr('y', d.b[1] - 8).attr('fill', d.col).text(d.label || '');
     });
   const showNames = pins.length <= 7 || S.k >= 2.5;
-  pinG.selectAll('g').data(pins, d => d.e.t).join(en => { const g = en.append('g'); g.append('circle'); g.append('text'); return g; })
-    .attr('transform', d => `translate(${d.x},${d.y})`).on('click', (ev, d) => { ev.stopPropagation(); selectEvent(d.e); })
-    .each(function(d){ const on = S.sel && S.sel.E === d.e; d3.select(this).select('circle').attr('r', on ? 9 : d.big ? 7.5 : d.e.P ? 5 : 6.5).attr('fill', EVCOL[d.e.k]); d3.select(this).select('text').attr('x', 11).attr('y', 4).text(showNames || on || d.big ? d.e.t : ''); });
+  pinG.selectAll('g').data(pins, d => (d.e.RG ? 'ring ' : '') + d.e.t).join(en => { const g = en.append('g'); g.append('circle'); g.append('text'); return g; })
+    .attr('transform', d => `translate(${d.x},${d.y})`).on('click', (ev, d) => { ev.stopPropagation(); d.e.RG ? selectRing(d.e) : selectEvent(d.e); })
+    .each(function(d){ const on = S.sel && S.sel.E === d.e; d3.select(this).select('circle').attr('r', on ? 9 : d.big ? 7.5 : d.e.P ? 5 : 6.5).attr('fill', EVCOL[d.e.k]); d3.select(this).select('text').attr('x', 11).attr('y', 4).text((d.e.RG ? d.lab : showNames || on || d.big) ? d.e.t : ''); });
 }
 
 // ----- routes
@@ -615,6 +633,7 @@ function routeState(m, y) {
   return clamp((y - m.start) / span);
 }
 function drawRoutes() {
+  drawRing();
   const rows = [];
   if (!S.quiz) for (const m of ROUTES) {
     const focus = S.sel && S.sel.M === m; if (!focus && !kindOn(m.kind)) continue;
@@ -810,6 +829,35 @@ function selectRoute(m, ch) {
   restyle(); drawRoutes(); renderPanel(true); openSide(); setHash(m.id);
 }
 function selectEvent(e) { stopPlay(); S.sel = {E: e}; if (e.P ? !plIn(e) : !evVisible(e) || Math.abs(S.year - e.y) > evWin(e.y)) setYear(e.y); centreOn(e.c); restyle(); drawRoutes(); renderPanel(true); openSide(); }
+// ----- the Antarctic ring
+function drawRing() { d3.select('#ring').attr('d', ringOn() ? path({type: 'MultiLineString', coordinates: RING.edges}) : null); }
+function selectRing(p) {
+  stopPlay(); if (!RING) return; if (!$('tRing').checked) { $('tRing').checked = true; store.set('tRing', true); }
+  S.sel = {RG: true, E: p || null}; restyle(); redraw(); renderPanel(true); openSide(); setHash('ring');
+  if (p && S.k >= 3) zoomTo([{type: 'Feature', properties: {}, geometry: {type: 'Point', coordinates: p.c}}], S.k); else if (p) centreOn(p.c);
+}
+function renderRing() {
+  const p = S.sel.E, by = d3.group(RING.places, q => q.r), ix = new Map(RING.pins.map((q, i) => [q.n, i]));
+  const list = `<h3>The places on the ring</h3>${LEVEL > 1 ? '<p class="meta">Brown pins are the four Aaron Hynes found. Pink pins are places we found later by looking along the ring. Tap one to see it.</p>' : ''}${[...by].map(([r, a]) => `<p class="meta" style="margin:12px 0 0"><b>${esc(r)}</b></p><ul class="rlist">${a.map(q => `<li><button data-rp="${ix.get(q.n)}"><span><span class="sw" style="display:inline-block;background:${EVCOL[q.o ? 'ring4' : 'ring']}"></span> ${esc(q.n)}</span><small>${LEVEL > 1 ? ringD(q.d).replace(' (', '<br>(') : ''}</small></button></li>`).join('')}</ul>`).join('')}`;
+  const top = p ? `<div class="meta"><span class="sw" style="display:inline-block;vertical-align:-1px;background:${EVCOL[p.k]}"></span> ${p.pk ? 'The center of the ring' : `The Antarctic ring · ${p.o ? 'one of the first four, found by Aaron Hynes' : 'found later'}`}</div>
+    <h2>${esc(p.t)}</h2><p class="lead">${esc(p.x)}</p>${p.pk ? '' : `<p>Distance from the peak: <b>${ringD(p.d)}</b>${p.d > 13710 ? ', just past the outer edge of the ring' : ''}.</p>`}
+    <div class="acts"><button class="pri" data-rz>Zoom in here</button><button data-rall>About the ring</button>${p.w && LEVEL > 1 ? wikiLink(p.w).replace(/%25/g, '%') : ''}</div>${list}`
+  : `<div class="meta">An idea by Aaron Hynes of Megalithic Mystery, tested</div><h2>The ring around Antarctica’s “pyramid”</h2>` + (LEVEL === 1 ? `<p class="lead">There is a mountain in Antarctica that looks like a pyramid. The pink ring shows every place that is the same distance from it. The Great Pyramid in Egypt is on the ring! So are other famous places. Is that a secret pattern? Probably not. A ring this big goes past so many places that it is sure to touch some famous ones.</p>`
+  : `<p class="lead">A mountain in Antarctica is shaped like a pyramid. Using Google Earth, Aaron Hynes of Megalithic Mystery noticed that the Great Pyramid of Giza, Mount Shasta, the Yonaguni Monument and the Azores Plateau are all nearly the same distance from it. We measured, and he is right: all four are between ${ringD(d3.min(RING.places.filter(q => q.o), q => q.d))} and ${ringD(d3.max(RING.places.filter(q => q.o), q => q.d))} away. The pink ring is every point on Earth at about that distance.</p>
+    <h3>Is it more than chance?</h3><p>Probably not. Here is how we checked.</p>
+    <p><b>The ring passes where old places are thickest.</b> The peak is close to the South Pole, so the ring is almost a circle of latitude, between 23° and 44° north. That belt is 15% of the Earth’s surface, but 49% of the historical places in this atlas are in it.</p>
+    <p><b>Other points do as well or better.</b> We chose 20,000 random points in Antarctica and drew a ring just as thin through Giza from each one. On average those rings caught 1.8 of the 438 places we used from this atlas. The ring from the peak catches one: Giza itself.</p>
+    ${LEVEL > 2 ? `<p><b>Any point has a good ring.</b> If you may choose the distance too, the best ring around a random point catches 6 atlas places. The best one around the peak also catches 6, at a different distance.</p><p><b>The matches are flexible.</b> The Azores Plateau is so wide that part of it would fit many distances. And the later places were found by searching along the ring, so of course they are on it.</p>` : ''}
+    <p><b>The mountain is natural.</b> Geologists say freezing and thawing water shaped it over a very long time.</p>`) + `<div class="acts"><button class="pri" data-rpk>Show the peak</button><button data-rgl>See it on the globe</button></div>${S.globe ? '<p class="meta">Seen from above the point exactly opposite the peak, the ring is a perfect circle. The peak is on the far side.</p>' : ''}` + list +
+    (LEVEL > 1 ? `<p class="note">This layer stays the same in every year. Distances are shortest paths on the WGS84 model of the Earth, from 79°58′39.25″S, 81°57′32.21″W. Large places cover several kilometers, so another starting point can move them on or off the ring. The idea and the first four places: <a href="https://x.com/Megalithicmyste" target="_blank" rel="noopener">Aaron Hynes, Megalithic Mystery, on X ↗</a>. The other places and the test are ours. About the mountain: <a href="https://www.livescience.com/57009-antarctica-pyramid-mountain-explained.html" target="_blank" rel="noopener">Live Science ↗</a>.</p>` : '');
+  panel.innerHTML = backBtn + top;
+  panel.querySelector('[data-home]').onclick = clearSel;
+  const on = (q, f) => { const b = panel.querySelector(q); if (b) b.onclick = f; };
+  on('[data-rz]', () => zoomTo([{type: 'Feature', properties: {}, geometry: {type: 'Point', coordinates: p.c}}], p.r === 'Egypt' ? 60 : 14));
+  on('[data-rall]', () => selectRing()); on('[data-rpk]', () => selectRing(RING.pins[0]));
+  on('[data-rgl]', () => { $('tGlobe').checked = true; $('tGlobe').onchange(); animateTo({lam: wrap(180 - RING.peak[0]), phi: RING.peak[1], k: 1}); renderPanel(false); });
+  panel.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => selectRing(RING.pins[+b.dataset.rp]));
+}
 function selectSlavery(ch) {
   stopPlay();
   const m = ch && ch.route ? ROUTES.find(r => r.id === ch.route) : null;
@@ -845,6 +893,7 @@ function renderPanel(scroll) {
   if (S.quiz) return renderQuiz();
   if (!sel) { panel.innerHTML = homeHTML(); bindHome(); return; }
   if (sel.SL) return renderSlavery();
+  if (sel.RG) return renderRing();
   if (sel.E) { const e = sel.E; panel.innerHTML = `${backBtn}
     <div class="meta"><span class="sw" style="display:inline-block;vertical-align:-1px;background:${EVCOL[e.k]}"></span> ${esc(EVNAME[e.k])} · ${esc(e.P ? plSpan(e) : fmtY(e.y))}${e.u ? ' · UNESCO World Heritage' : ''}</div>
     <h2>${esc(e.t)}</h2><p class="lead">${esc(e.x)}</p>
@@ -1003,12 +1052,13 @@ function doSearch() {
   const sl = /slav|abol|serf/.test(v) ? [{SL: true, label: X.SLAVERY.title, col: '#495057', sub: 'story'}] : [];
   const ns = [...nameYears.keys()].filter(n => n.toLowerCase().includes(v)).sort((a, b) => (a.toLowerCase().startsWith(v) ? 0 : 1) - (b.toLowerCase().startsWith(v) ? 0 : 1) || nameYears.get(b).length - nameYears.get(a).length).slice(0, 12)
     .map(n => { const ys = nameYears.get(n); return {name: n, label: n, col: colorOf(n), sub: ys.length > 1 ? `${fmtY(ys[0])} – ${fmtY(ys[ys.length-1])}` : fmtY(ys[0])}; });
-  hits = [...sl, ...ls, ...ms, ...es, ...ns].slice(0, 24); hi = 0;
+  const rs = RING && /pyramid|antarc|ring|yonaguni|shasta/.test(v) ? [{RG: true, label: 'The ring around Antarctica’s “pyramid”', col: EVCOL.ring, sub: 'a theory, tested'}] : [];
+  hits = [...sl, ...rs, ...ls, ...ms, ...es, ...ns].slice(0, 24); hi = 0;
   sugg.innerHTML = hits.length ? hits.map((h, i) => `<button role="option" data-i="${i}" class="${i === 0 ? 'on' : ''}"><span class="sw" style="background:${h.col}"></span><span>${esc(h.label)}</span><small>${esc(h.sub)}</small></button>`).join('') : '<div style="padding:12px 14px" class="meta">Nothing by that name in the atlas.</div>';
   sugg.style.display = 'block';
   sugg.querySelectorAll('button').forEach(b => b.onmousedown = e => { e.preventDefault(); pick(hits[+b.dataset.i]); });
 }
-function pick(h) { if (!h) return; if (S.quiz) endQuiz(); q.value = ''; sugg.style.display = 'none'; q.blur(); if (h.SL) selectSlavery(); else if (h.E) selectEvent(h.E); else if (h.M) selectRoute(h.M); else if (h.L) select({L: h.L}); else select({name: h.name}); }
+function pick(h) { if (!h) return; if (S.quiz) endQuiz(); q.value = ''; sugg.style.display = 'none'; q.blur(); if (h.SL) selectSlavery(); else if (h.RG) selectRing(); else if (h.E) selectEvent(h.E); else if (h.M) selectRoute(h.M); else if (h.L) select({L: h.L}); else select({name: h.name}); }
 q.addEventListener('input', doSearch);
 q.addEventListener('keydown', e => {
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) { e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; sugg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === hi)); }
@@ -1020,7 +1070,7 @@ q.addEventListener('blur', () => setTimeout(() => sugg.style.display = 'none', 1
 function drawLevels() { $('levels').innerHTML = X.LEVELS.map(l => `<button data-lv="${l.id}" aria-pressed="${l.id === LEVEL}" title="${esc(l.hint)}">${esc(l.label)}</button>`).join(''); $('levels').querySelectorAll('button').forEach(b => b.onclick = () => { LEVEL = +b.dataset.lv; store.set('level', LEVEL); drawLevels(); if (S.sel && S.sel.SL && LEVEL === 1) S.sel.M = null; drawRoutes(); renderPanel(false); drawGantt(); }); }
 $('layersbtn').onclick = () => { const o = $('tog').classList.toggle('open'); $('layersbtn').setAttribute('aria-expanded', o); };
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#tog') && !e.target.closest('#layersbtn')) $('tog').classList.remove('open'); });
-const SAVED = ['tFirst', 'tCities', 'tBig', 'tWonders', 'tWalls', 'tInvent', 'tScripts', 'tCrops', 'tGoods', 'tBattles', 'tLand', 'tQuakes', 'tWrecks', 'tLat', 'tPlaces', 'tFinds', 'tBorders', 'tLabels', 'tRuler', 'tModern', 'tMig', 'tSlave', 'tEvents', 'tVoy', 'tTrade', 'tFacts', 'tTerrain', 'tIce'];
+const SAVED = ['tRing', 'tFirst', 'tCities', 'tBig', 'tWonders', 'tWalls', 'tInvent', 'tScripts', 'tCrops', 'tGoods', 'tBattles', 'tLand', 'tQuakes', 'tWrecks', 'tLat', 'tPlaces', 'tFinds', 'tBorders', 'tLabels', 'tRuler', 'tModern', 'tMig', 'tSlave', 'tEvents', 'tVoy', 'tTrade', 'tFacts', 'tTerrain', 'tIce'];
 SAVED.forEach(id => { const v = store.get(id, null); if (v !== null) $(id).checked = !!v; $(id).addEventListener('change', () => store.set(id, $(id).checked)); });
 $('tBorders').onchange = () => landG.classed('nob', !$('tBorders').checked);
 async function loadModern() { if (!modernMesh) { const w = await fetch(DATA + 'modern.json').then(r => r.json()).catch(() => null); if (w) modernMesh = topojson.mesh(w, w.objects.countries); } drawModern(); }
@@ -1029,6 +1079,7 @@ $('tLabels').onchange = drawOverlay; $('tRuler').onchange = restyle;
 ['tMig', 'tVoy', 'tTrade', 'tSlave', 'tEvents'].forEach(id => $(id).onchange = drawRoutes);
 $('tFacts').onchange = showFact;
 ['tPlaces', 'tFirst', 'tCities', 'tBig', 'tWonders', 'tInvent', 'tScripts', 'tCrops', 'tGoods', 'tBattles', 'tLand', 'tQuakes', 'tWrecks'].forEach(id => $(id).onchange = drawOverlay);
+$('tRing').onchange = () => { if ($('tRing').checked) selectRing(); else { redraw(); if (S.sel && S.sel.RG) clearSel(); } };
 $('tWalls').onchange = drawRoutes; $('tLat').onchange = redraw;
 $('tFinds').onchange = () => $('tFinds').checked ? loadFinds() : (drawFinds(), note(), S.sel || renderPanel(false));
 document.addEventListener('click', e => { if (e.target.closest('[data-fc]') && !S.sel) renderPanel(false); });
@@ -1052,6 +1103,7 @@ function fromHash() {
   const [h, at] = decodeURIComponent(location.hash.slice(1)).split('@'); if (!h) return false;   // #egypt, or #egypt@-1300 to open at a chosen year
   if (h === 'slavery') { selectSlavery(); return true; }
   if (h === 'quiz') { startQuiz(); return true; }
+  if (h === 'ring') { selectRing(); return true; }
   const L = LINEAGES.find(L => L.id === h); if (L) { select({L}); /* a link to a group opens it at its largest extent */ const pres = S.sel.series.filter(d => d.a > 0); if (at && isFinite(+at)) setYear(+at); else if (pres.length) setYear(pres.reduce((a, b) => b.a > a.a ? b : a).y); return true; }
   const r = ROUTES.find(r => r.id === h); if (r) { selectRoute(r); return true; }
   const pl = PLACES.find(p => plSlug(p) === h); if (pl) { selectEvent(pl); return true; }   // #cahokia, #mohenjo-daro

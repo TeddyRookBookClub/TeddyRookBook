@@ -13,6 +13,7 @@ The page about it, with its limits and sources, is at https://teddyrookbook.com/
 | `content/groups.js` | 56 curated groups (which map names belong together, color, summary) and the 26 migrations |
 | `content/extra.js` | Reading levels, child-level text, key moments, why-it-ended notes, "Meanwhile" facts, event pins, trade routes, voyages, slave-trade routes, the slavery section, population table, glossary |
 | `content/places.js` | All map pins: ancient places (`tools/places.txt`) and the other pin layers, cities, wonders, inventions, crops, scripts, battles, landfalls, volcanoes, wrecks, trade goods, earliest people (`tools/pins.txt`). Built by `node tools/prep-places.mjs`, which also reads `unesco.txt`, `site-links.json` and `big-cities.json`; edit those files |
+| `content/ring.js` | The Antarctic ring layer: the ring, its places and their distances. Built by `tools/prep-ring.py`, which also runs the test of chance quoted in the panel |
 | `data/finds.json` | The "dated finds" layer: 1-degree squares with radiocarbon dates, per time bin. Built by `tools/prep-finds.py` |
 | `data/catalog.json` | Every group name and its area in each of the 59 maps (drives search, charts and the quiz) |
 | `data/lo/`, `data/hi/` | The 59 border maps at low detail (world view) and high detail (loaded when zoomed in) |
