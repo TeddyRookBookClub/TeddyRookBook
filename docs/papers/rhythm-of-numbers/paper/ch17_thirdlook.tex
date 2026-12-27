@@ -220,9 +220,91 @@ mean of $1/\lambda$ & $\prod_p(1 + 2/(p(p-1)))$ (\cref{prop:th-trace}) & $\ThKap
 \end{center}
 None is $6/\pi^2 = \prod_p(1 - 1/p^2)$ or a simple function of it. So the answer to ``does $6/\pi^2$ shape the bulk?'' is now: a limiting bulk law exists, and $6/\pi^2$ enters the matrix as the share of zero entries and as the constant in the first test vector (\cref{thm:oq-top}), but it does not appear in any exact bulk statistic found so far.
 
-One caution, added in checking. The first two statistics are statistics of $\nu$ itself (\cref{thm:th-law}). Weak convergence does not carry the last two over, because $\ln\lambda$ and $1/\lambda$ are unbounded near 0, where the smallest eigenvalues go. For $\nu$ itself Fatou's lemma gives only $\int\lambda^{-1}\,d\nu \le \kappa$; equality would need the eigenvalues near 0 to carry a vanishing share of the sum of the $1/\lambda$. So the last two rows are exact limits of statistics of $C_m$, and statistics of $\nu$ only if that holds. Still open: a formula for $\nu$, whether $\nu$ has a density, and whether the weak level repulsion of Section~\ref{sec:ob5} survives in the limit.
+One caution, added in checking, is now resolved \addedon{\revL}. Weak convergence alone did not carry $\ln\lambda$ or $1/\lambda$ over to $\nu$ itself, leaving only Fatou's inequality $\int\lambda^{-1}\,d\nu \le \kappa$. In fact, every integer moment of $C_m$ (positive and negative) converges to a finite limit, which supplies uniform integrability for both functions, upgrades all four rows above to exact statistics of $\nu$, proves $\nu(\{0\}) = 0$, and forces super-polynomial decay at both ends.
 
-\paragraph{Status of Question 5.} The extremes are answered to leading order (\cref{thm:th-top,thm:th-min}, proved), a limiting law exists (\cref{thm:th-law}, proved), and the mean of $1/\lambda$ tends to $\kappa$ (\cref{prop:th-trace}, proved). The shape of the bulk law is open.
+\begin{theorem}[all integer moments of $C_m$ and $G_m$]\label{thm:th-moments}
+\addedon{\revL} For every integer $k \in \Z$, the $k$th moment of the empirical spectral distribution of $C_m$ (and of $G_m$) converges to a finite limit:
+\[
+  \lim_{m \to \infty}\frac{1}{m-1}\operatorname{tr}(C_m^k)
+  = \lim_{m \to \infty}\frac{1}{m}\operatorname{tr}(G_m^k)
+  = \int_0^\infty \lambda^k\,d\nu(\lambda) < \infty.
+\]
+\end{theorem}
+
+\begin{proof}
+We prove the limit first for $G_m$ (positive $k$, then negative $k$), then transfer to $C_m$ and to $\nu$.
+\begin{enumerate}
+\item \emph{Positive moments of $G_m$ ($k \ge 1$).} Writing $a_j = g b_j$ with $g = \gcd(a_1,\dots,a_k)$ and $\gcd(b_1,\dots,b_k) = 1$ (indices cyclic modulo $k$), the factor $\gcd(a_j,a_{j+1})/\sqrt{a_ja_{j+1}}$ is independent of $g$, and $a_1,\dots,a_k \le m$ holds iff $g \le m/\max(b_1,\dots,b_k)$. Thus
+\[
+  \frac{1}{m}\operatorname{tr}(G_m^k)
+  = \frac{1}{m}\sum_{\substack{b_1,\dots,b_k \ge 1\\ \gcd(b_1,\dots,b_k)=1}}
+    \Bigl\lfloor\frac{m}{\max(b_1,\dots,b_k)}\Bigr\rfloor
+    \prod_{j=1}^k \frac{\gcd(b_j,b_{j+1})}{\sqrt{b_jb_{j+1}}}.
+\]
+Each summand is dominated, uniformly in $m$, by the $m$-independent bound obtained from $\max(b_1,\dots,b_k) \ge (b_1\cdots b_k)^{1/k}$, whose sum factors as an Euler product $\prod_p F_k(p)$:
+\[
+  F_k(p) = \sum_{\substack{e_1,\dots,e_k \ge 0\\ \min e_j = 0}}
+           p^{-\frac{1}{k}\sum_j e_j - \frac{1}{2}\sum_j |e_j - e_{j+1}|}.
+\]
+For any nonzero tuple with $\min e_j = 0$ and $E = \max e_j \ge 1$, the closed walk visits $0$ and $E$, so $\sum_j |e_j - e_{j+1}| \ge 2E$ and $\sum_j e_j \ge E$; there are at most $(E+1)^k$ such tuples, giving $F_k(p) - 1 \le \sum_{E\ge 1}(E+1)^k p^{-(1+1/k)E} = O_k(p^{-1-1/k})$. Since $1 + 1/k > 1$, $\prod_p F_k(p) < \infty$. Dominated convergence gives $\frac{1}{m}\operatorname{tr}(G_m^k) \to M_k < \infty$.
+\item \emph{Negative moments of $G_m$ ($k \ge 1$).} Since $G_m^{-1} = D^{-1}V^{-\mathsf T}\Phi^{-1}V^{-1}D^{-1}$ with $D = \operatorname{diag}(a^{-1/2})$, $G_m^{-1}$ is isospectral to $R_m = \Phi^{-1/2}V^{-1}D^{-2}V^{-\mathsf T}\Phi^{-1/2}$, whose entry is
+\[
+  (R_m)_{d_1,d_2} = \frac{1}{\sqrt{\varphi(d_1)\varphi(d_2)}}\sum_{a \mid \gcd(d_1,d_2)} a\,\mu(d_1/a)\mu(d_2/a).
+\]
+This entry is multiplicative in $(d_1,d_2)$ and vanishes unless $|v_p(d_1) - v_p(d_2)| \le 1$ for every prime $p$. Writing $d_j = g b_j$ with $g = \gcd(d_1,\dots,d_k)$, let $e_j = v_p(b_j)$ (so $\min e_j = 0$, $|e_j - e_{j+1}| \le 1$, and $E = \max e_j \le \lfloor k/2\rfloor$). At a prime $p \nmid b_1\cdots b_k$, the product around the cycle is $1$ if $p \nmid g$ and $((p+1)/(p-1))^k$ if $p \mid g$, independently of $v_p(g) \ge 1$. At a prime $p \mid b_1\cdots b_k$ (so $E \ge 1$), every edge with $|e_j - e_{j+1}| = 1$ (at least $2E$ edges) contributes at most $\sqrt p/(p-1)$ and every edge with $e_j = e_{j+1}$ contributes at most $(p+1)/(p-1)$, uniformly in $v_p(g) \ge 0$; thus the local factor is at most $w_k(p,E) = (\sqrt p/(p-1))^{2E}((p+1)/(p-1))^{k-2E} = O_k(p^{-E})$. Averaging $H_k(g) = \prod_{p\mid g}((p+1)/(p-1))^k$ over $g \le D = m/\max(b_1,\dots,b_k)$ via $H_k = 1 * \gamma_k$ ($\gamma_k(p) = ((p+1)/(p-1))^k - 1 = O_k(1/p)$) gives $\sum_{g \le D} H_k(g) \le C_k^* D$ with $C_k^* = \prod_p(1 + \gamma_k(p)/p) < \infty$. Summing over $(b_1,\dots,b_k)$ with $\max(b_1,\dots,b_k) \ge (b_1\cdots b_k)^{1/k}$ dominates $\frac{1}{m}\sum |\prod_j(R_m)_{d_j,d_{j+1}}|$ by $C_k^*\prod_p(1 + \sum_{E=1}^{\lfloor k/2\rfloor}(E+1)^k p^{-E/k}w_k(p,E)) < \infty$, because $p^{-E/k}w_k(p,E) = O_k(p^{-1-1/k})$. For each fixed $(b_1,\dots,b_k)$ the $g$-average converges to a finite Euler product, so dominated convergence yields $\frac{1}{m}\operatorname{tr}(G_m^{-k}) \to \kappa_k < \infty$.
+\item \emph{Transfer to $C_m$ and $\nu$.} For $k \ge 1$, step~2 of \cref{thm:th-law} gives $\|C_m - G_m^{(2..m)}\|_F = O(\ln m)$, while the border of row and column~1 of $G_m$ has Frobenius norm $O(\sqrt{\ln m})$. By \cref{thm:th-top}, $\|C_m\|_{\mathrm{op}}$ and $\|G_m\|_{\mathrm{op}}$ are $O_\varepsilon(m^\varepsilon)$ for every $\varepsilon > 0$. Telescoping $A^k - B^k = \sum_{j=0}^{k-1} A^j(A-B)B^{k-1-j}$ and applying Cauchy--Schwarz gives $|\operatorname{tr}(C_m^k) - \operatorname{tr}(G_m^k)| = O(m^{1/2+\varepsilon}) = o(m)$. For negative powers, $C_m^{-1}$ is isospectral to $R_m^{(C)}$ on $2 \le d_1,d_2 \le m$, which differs from $R_m^{(2..m)}$ by $\Delta_{d_1,d_2} = (\varphi(d_1)\varphi(d_2))^{-1/2}\sum_{a\mid\gcd(d_1,d_2)}\mu(d_1/a)\mu(d_2/a)$. Writing $d_1 = du$, $d_2 = dv$ with $\gcd(u,v)=1$ and $u,v$ square-free gives $|\sum_a\mu(du/a)\mu(dv/a)| \le 2^{\omega(d)}$, so $\|\Delta\|_F^2 \le (\sum_{d\le m}4^{\omega(d)}/\varphi(d)^2)(\sum_{u\le m}1/\varphi(u))^2 = O(\ln^2m)$, and row/column~1 of $R_m$ has $\ell^2$-norm $O(\sqrt{\ln m})$. Since $\|C_m^{-1}\|_{\mathrm{op}}$ and $\|G_m^{-1}\|_{\mathrm{op}}$ are $O_\varepsilon(m^\varepsilon)$ by \cref{thm:th-min}, telescoping gives $|\operatorname{tr}(C_m^{-k}) - \operatorname{tr}(G_m^{-k})| = O(m^{1/2+\varepsilon}) = o(m)$. Finally, for every $k \in \Z$, boundedness of the $(2k)$th moments makes $\lambda^k$ uniformly integrable under $\nu_m$, so weak convergence $\nu_m \to \nu$ (\cref{thm:th-law}) implies $\int_0^\infty \lambda^k\,d\nu(\lambda) = \lim_{m\to\infty}\frac{1}{m-1}\operatorname{tr}(C_m^k)$.
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}[uniform integrability and tails of $\nu$]\label{cor:th-fatou}
+\addedon{\revL} The limiting spectral law $\nu$ of \cref{thm:th-law} satisfies:
+\begin{enumerate}[label=(\roman*)]
+\item $\displaystyle\int_0^\infty \lambda^{-1}\,d\nu(\lambda) = \kappa = \prod_p\Bigl(1 + \frac{2}{p(p-1)}\Bigr)$ and $\displaystyle\int_0^\infty \ln\lambda\,d\nu(\lambda) = \sum_p\frac{1}{p}\ln\Bigl(1 - \frac{1}{p}\Bigr)$;
+\item $\nu(\{0\}) = 0$ (no atom at $0$);
+\item for every integer $k \ge 1$, $\nu([0,\varepsilon]) \le \kappa_k\varepsilon^k$ ($\varepsilon > 0$) and $\nu([\Lambda,\infty)) \le M_k\Lambda^{-k}$ ($\Lambda > 0$).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) The first equality is \cref{thm:th-moments} at $k = -1$ combined with \cref{prop:th-trace}. For the second, $|\ln\lambda|^2 \le \lambda + \lambda^{-1}$ on $(0,\infty)$, so $\sup_m\int|\ln\lambda|^2\,d\nu_m < \infty$ by \cref{thm:th-moments}; hence $\ln\lambda$ is uniformly integrable under $\nu_m$, and \cref{prop:oq-gram}(iii) carries over to $\nu$. (ii) and (iii) follow immediately from Markov's inequality applied to $\int\lambda^{-k}\,d\nu = \kappa_k < \infty$ and $\int\lambda^k\,d\nu = M_k < \infty$.
+\end{proof}
+
+\begin{proposition}[the second inverse moment $\kappa_2$]\label{prop:th-kappa2}
+\addedon{\revL} With $E = \prod_p\bigl(1 + 4/(p-1)^2\bigr) = \UpEConst\ldots$ and $h$ multiplicative on square-free integers with $h(p) = (p^2 - p + 1)/\bigl(p((p-1)^2 + 4)\bigr)$,
+\[
+  \kappa_2 = \int_0^\infty \lambda^{-2}\,d\nu(\lambda)
+  = E \sum_{\substack{u,v \ge 1\\ \gcd(u,v)=1}}\frac{\mu^2(u)\mu^2(v)\,h(u)h(v)}{\max(u,v)}
+  = \UpKappaTwo\ldots,
+\]
+so $\operatorname{Var}_\nu(\lambda^{-1}) = \kappa_2 - \kappa^2 = \UpVarInv\ldots$
+\end{proposition}
+
+\begin{proof}
+Setting $k = 2$ in the $R_m$ representation of \cref{thm:th-moments} and writing $d_1 = du$, $d_2 = dv$ with $\gcd(u,v) = 1$ and $u, v$ square-free gives
+\[
+  \operatorname{tr}(G_m^{-2}) = \sum_{\substack{u,v \ge 1\\ \gcd(u,v)=1,\ \mu^2(u)=\mu^2(v)=1}}
+  \sum_{d \le m/\max(u,v)} \frac{d^2\prod_{p\mid d,\ p\nmid uv}(1+1/p)^2}{\varphi(du)\varphi(dv)}.
+\]
+For fixed $u, v$, the summand is a multiplicative function of $d$ whose local value at $p \nmid uv$ is $1$ for $p \nmid d$ and $((p+1)/(p-1))^2$ for $p \mid d$ (mean $(1-1/p) + p^{-1}((p+1)/(p-1))^2 = 1 + 4/(p-1)^2$), and at $p \mid uv$ is $1/(p-1)$ for $p \nmid d$ and $p/(p-1)^2$ for $p \mid d$ (mean $1/p + 1/(p-1)^2 = (p^2-p+1)/(p(p-1)^2)$). Dividing by the $p \nmid uv$ factor yields $h(p)$, and dominated convergence in $u, v$ gives the stated limit.
+\end{proof}
+
+Our script \texttt{c21\_math\_upgrades.py} verifies the exact finite-$m$ double-sum formulas for $\operatorname{tr}(G_m^{-2})/m$ and $\operatorname{tr}(C_m^{-2})/(m-1)$ against dense matrix eigenvalues through $m = 400$ (maximum error below $10^{-11}$), evaluates $\kappa_2$ from the partial sum to $v \le 8{,}000$ with its analytical tail, and tracks the convergence of both $\operatorname{tr}(C_m^{-2})/(m-1)$ and $\operatorname{tr}(C_m^3)/(m-1)$ through $m = 2{,}000$ (\cref{tab:th-moments}).
+
+\begin{table}[t]
+\centering
+\caption[Higher positive and negative moments of $G_m$ and $C_m$]{Second inverse moment and third positive moment of $G_m$ and $C_m$ (\texttt{c21\_math\_upgrades.py}). Both pairs converge to finite limits ($\kappa_2 = \UpKappaTwo\ldots$ for the left columns; $M_3$ for the right).}
+\label{tab:th-moments}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$m$ & $\operatorname{tr}(G_m^{-2})/m$ & $\operatorname{tr}(C_m^{-2})/(m-1)$ & $\operatorname{tr}(G_m^3)/m$ & $\operatorname{tr}(C_m^3)/(m-1)$ \\
+\midrule
+\UpMatTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Status of Question 5.} The extremes are answered to leading order (\cref{thm:th-top,thm:th-min}, proved), a limiting law $\nu$ exists (\cref{thm:th-law}, proved), all positive and negative integer moments of $C_m$ converge to those of $\nu$ (\cref{thm:th-moments}, proved), all four earlier bulk constants plus $\kappa_2 = \UpKappaTwo\ldots$ are exact properties of $\nu$, and $\nu$ has no atom at $0$ and decays faster than any power at both $0$ and $\infty$ (\cref{cor:th-fatou,prop:th-kappa2}, proved). Still open: a closed-form density for $\nu$ and whether the weak level repulsion of Section~\ref{sec:ob5} survives in the limit.
 
 \section{Question 1: the number e, completed}\label{sec:th2}
 \addednote{\revC}
@@ -294,7 +376,19 @@ Schalm states his conjecture for the sequence $Q(n) = q_{n-1}$, which has one mo
 
 \paragraph{What this explains.} Section~\ref{sec:oq1} found that $e$'s denominators are divisible by a small prime $\ell$ about twice as often as random integers (the average of $\ell f_\ell$ was \OqEavg) and that the divisibility comes in clumps. Both follow. In each window of $3\ell$ indices there are three forced multiples of $\ell$, and on average over the \ThEnprimes{} odd primes below \ThElim{} there are \ThEextra{} more, about the number chance would give ($3\ell - 3$ further residues, each $0$ with chance $1/\ell$); so $f_\ell = (3 + \text{extra})/(3\ell) \ge 1/\ell$, with equality for $\ell = 5, 17, 19, 29$ and for \ThEzeroextra{} of the primes below \ThElim{} in all. And $q_{3m-1}$ is divisible by every prime factor of $m$ and of $m + 2$ at once. That the further zeros average 3 is numerical evidence, not a theorem.
 
-\paragraph{Evidence.} All ten known prime denominators of $e$ sit where \cref{thm:th-div} allows: $n = 2, 4, 7, 13, 19, 34, 40, 64, 238, 268$, and every one after $n = 2$ is $\equiv 1 \pmod 3$ (our script finds exactly these for $n \le 3{,}000$). OEIS A094007, whose index is our $n + 1$, records that there are no more up to about $n = 50{,}000$ \citep{OEIS_A094007}, well past the $n = 3{,}000$ of Chapter~\ref{ch:primeconv}. Teddy Rook's notes add a heuristic count: restricted to $n \equiv 1 \pmod 3$, the denominators are never divisible by 2, 3 or 5 and are $3.4$ times as likely as random integers to have no prime factor below 1{,}000; with that factor, the count predicted for $4 \le n \le 50{,}000$ is $3.4 \times \sum 1/\ln q_n = 3.4 \times 2.57 \approx 8.8$, against 9 found. The sum grows like $\ln\ln N$, so the forecast of Section~\ref{sec:oq1} stands: infinitely many, but very few. This is a heuristic, not a theorem, and its numbers are from his notes (we did not recompute the factor $3.4$).
+\begin{proposition}[palindrome of $q_{3k+1}(e)$]\label{prop:th-palindrome}
+\addedon{\revL} Set $Q_k = q_{3k+1}(e)$ ($Q_{-1} = q_{-2} = 1$, $Q_0 = q_1 = 1$). Then $Q_{k+1} = (4k + 6)Q_k + Q_{k-1}$ for all $k \ge 0$. For every odd integer $M \ge 3$,
+\[
+  Q_{M-3-k} \equiv Q_k \pmod M \quad (k \in \Z), \qquad Q_{M-2} \equiv 1, \qquad Q_{M-1} \equiv -1 \pmod M.
+\]
+Consequently, $\gcd(q_{3k+1}(e), 30) = 1$ for every $k \ge 0$; and for every odd prime $\ell$, the zeros of $Q_k \bmod \ell$ in $0 \le k < \ell$ occur in symmetric pairs $\{k, \ell - 3 - k\}$ off the unique central index $k_* = (\ell - 3)/2$, so their count $z_1(\ell)$ is even whenever $\ell \nmid Q_{(\ell-3)/2}$.
+\end{proposition}
+
+\begin{proof}
+Multiplying the three consecutive transfer matrices for $a_{3k+2} = 2k+2$, $a_{3k+3} = 1$, $a_{3k+4} = 1$ yields the $3$-step recurrence $Q_{k+1} = (4k+6)Q_k + Q_{k-1}$. Set $R_k = Q_{M-3-k}$. Replacing $k$ by $M - 3 - k$ in the recurrence gives $Q_{M-2-k} \equiv -(4k+6)Q_{M-3-k} + Q_{M-4-k} \pmod M$, i.e.\ $R_{k+1} \equiv (4k+6)R_k + R_{k-1} \pmod M$, the exact same recurrence. By \cref{thm:th-schalm} ($q_{n+3M} \equiv -q_n \pmod M$ for odd $M$) and the backward continuation $q_{-2} = 1, q_{-5} = -1, q_{-8} = -1$, we have $Q_{M-1} = q_{3M-2} \equiv -q_{-2} = -1$, $R_{-1} = Q_{M-2} = q_{3M-5} \equiv -q_{-5} = 1 = Q_{-1}$, and $R_0 = Q_{M-3} = q_{3M-8} \equiv -q_{-8} = 1 = Q_0 \pmod M$. Thus $R_k \equiv Q_k \pmod M$ for all $k$. Checking one period for $\ell = 2, 3, 5$ ($Q_0 = 1$, $Q_1 = 7$, $Q_2 = 71$, none divisible by $2, 3, 5$) gives $\gcd(Q_k, 30) = 1$ for all $k \ge 0$. The pairing of zeros follows immediately from $Q_{M-2} \equiv 1$, $Q_{M-1} \equiv -1$, and $Q_{\ell-3-k} \equiv Q_k \pmod\ell$.
+\end{proof}
+
+\paragraph{Evidence.} All ten known prime denominators of $e$ sit where \cref{thm:th-div} allows: $n = 2, 4, 7, 13, 19, 34, 40, 64, 238, 268$, and every one after $n = 2$ is $\equiv 1 \pmod 3$ (our script finds exactly these for $n \le 3{,}000$). OEIS A094007, whose index is our $n + 1$, records that there are no more up to about $n = 50{,}000$ \citep{OEIS_A094007}, well past the $n = 3{,}000$ of Chapter~\ref{ch:primeconv}. Teddy Rook's notes add a heuristic count: restricted to $n \equiv 1 \pmod 3$, the denominators are never divisible by 2, 3 or 5 (now proved in \cref{prop:th-palindrome}) and are about $3.4$ times as likely as random integers to have no prime factor below 1{,}000; with that factor, the count predicted for $4 \le n \le 50{,}000$ is $3.4 \times \sum 1/\ln q_n = 3.4 \times 2.57 \approx 8.8$, against 9 found. \addedon{\revL} Our script \texttt{c21\_math\_upgrades.py} independently recomputes the local prime-divisibility product $\prod_{\ell \le B}(1 - z_1(\ell)/\ell)/(1 - 1/\ell)$ for $q_{3k+1}(e)$: it equals $\UpEProdH$ ($B = 100$), $\UpEProdK$ ($B = 1{,}000$), $\UpEProdFiveK$ ($B = 5{,}000$) and $\UpEProdTenK$ ($B = 10{,}000$), confirming the $3.4$ multiplier. It also verifies \cref{prop:th-palindrome} for all odd $M < 500$ and checks all primes $\ell < 10{,}000$: $\ell = 79$ is the unique prime below $10{,}000$ with an odd zero count ($Q_{38} \equiv 0 \pmod{79}$, giving $z_1(79) = 1$), and because non-central zeros arrive in pairs, $\UpEZeroFreeN$ of the $\UpEPrimesTenK$ primes $5 \le \ell < 10{,}000$ ($\UpEZeroFreePct\%$, close to $e^{-1/2} \approx 60.7\%$) never divide any $q_{3k+1}(e)$. The sum $\sum 1/\ln q_n$ grows like $\ln\ln N$, so the forecast of Section~\ref{sec:oq1} stands: infinitely many, but very few.
 
 \paragraph{Status.} The arithmetic of $e$'s convergents modulo primes is now completely proved. What remains open for $e$ is Question~1 itself: whether infinitely many $q_n$ with $n \equiv 1 \pmod 3$ are prime, which is as hard as the Fibonacci prime problem.
 
@@ -504,6 +598,47 @@ For a typical number the average of $q_n/\varphi(q_n)$ over the levels is $\prod
 
 The first statement is the usual count of primes in an arithmetic progression with difference $q_n$, applied to a range of $k$ far too short for any theorem. For the second, a prime $\ell$ divides $q_n$ for a share $1/(\ell + 1)$ of the levels (\cref{cor:divisible}), which gives the product; and the sum of the first $N$ terms of a typical number is about $N\log_2N$ (in probability, by a theorem of Khinchin \citep{Khintchine1935}), which turns $\sum_n(a_{n+1} - 1)\zeta(2)/(Ln)$ into $(\ln N)^2$. The count is dominated by the few largest terms, so it fluctuates far more than the count for convergents.
 
+In expectation, the analogue of \cref{thm:oq-exact} can be proved in full, and it reveals a sharp contrast between typical growth and expected count \addedon{\revL}.
+
+\begin{theorem}[exact expectation for intermediate denominators]\label{thm:th-inter-exact}
+\addedon{\revL} For $x$ uniform in $(0,1)$ and every integer $q \ge 2$,
+\[
+  \mathbb{E}\,\#\{n \ge 1,\ 1 \le k < a_{n+1}(x) : q_{n-1}(x) + k q_n(x) = q\}
+  = \sum_{\substack{1 \le r < q\\ \gcd(r,q) = 1}} \frac{2}{r(q+r)} - \frac{1}{q+1}.
+\]
+For a prime $p$, this equals $\frac{2}{p}\bigl(H_{p-1} - H_{2p-1} + H_p\bigr) - \frac{1}{p+1}$. Consequently, as $X \to \infty$,
+\[
+  \mathbb{E}\,\#\{\text{prime intermediate denominators } q \le X\}
+  = 2\ln X + (2\gamma - 2\ln 2 - 1)\ln\ln X + B_{\mathrm{int}} + o(1),
+\]
+where $2\gamma - 2\ln 2 - 1 = \UpInterLogLog\ldots$ and $B_{\mathrm{int}} = \UpInterB\ldots$
+\end{theorem}
+
+\begin{proof}
+Fix $(a_1,\dots,a_n)$ ($n \ge 1$) and $k \ge 1$, giving $q = q_{n-1} + k q_n$ and $r = q_n$. The event $a_{n+1} \ge k + 1$ is the disjoint union of the cylinders $(a_1,\dots,a_n,m)$ over $m \ge k + 1$, whose total length telescopes to
+\[
+  \sum_{m=k+1}^\infty \frac{1}{(m q_n + q_{n-1})((m+1)q_n + q_{n-1})}
+  = \frac{1}{q_n\bigl((k+1)q_n + q_{n-1}\bigr)} = \frac{1}{r(q+r)}.
+\]
+Conversely, given $q \ge 2$ and $1 \le r < q$ with $\gcd(r,q) = 1$, division with remainder uniquely determines $k = \lfloor q/r\rfloor \ge 1$ and $q_{n-1} = q \bmod r$. For $r \ge 2$, $1 \le q_{n-1} < r$ with $\gcd(q_{n-1},r) = 1$, so by the mirror formula of \cref{thm:oq-exact} there are exactly two sequences $(a_1,\dots,a_n)$ producing $(q_{n-1},r)$. For $r = 1$, the sole $n \ge 1$ sequence is $(a_1) = (1)$ with $k = q - 1$, contributing $1/(q+1)$ instead of $2/(q+1)$ (including $n = 0$, i.e.\ $1/q$ for $1 \le q < a_1$, would restore the missing $1/(q+1)$). Summing over $r$ gives the exact identity. For a prime $p$, partial fractions $\frac{1}{r(p+r)} = \frac{1}{p}(\frac{1}{r} - \frac{1}{p+r})$ yield $\frac{2}{p}(H_{p-1} - (H_{2p-1} - H_p)) - \frac{1}{p+1}$. Expanding $H_{p-1} = \ln p + \gamma + O(1/p)$ and $H_{2p-1} - H_p = \ln 2 + O(1/p)$ and applying Mertens' theorems $\sum_{p\le X}(\ln p)/p = \ln X - E_M + o(1)$ and $\sum_{p\le X}1/p = \ln\ln X + M + o(1)$ \citep[Ch.~XXII]{HardyWright2008} gives the asymptotic.
+\end{proof}
+
+Notice the contrast with \cref{thm:oq-exact}: up to denominator bound $X$, the expected number of prime intermediate denominators grows like $2\ln X$ (against $2\ln 2\cdot\ln\ln X$ for convergents), and up to a fixed level $N$ the expectation is infinite because $\mathbb{E}[a_{n+1}] = \infty$. Rare large partial quotients dominate the expectation, whereas for almost every $x$ the largest partial quotient up to level $N$ is bounded by $N\ln^{1+\varepsilon}N$, leaving the typical count at order $(\ln N)^2$ as in \cref{heur:th-inter}. Our script \texttt{c21\_math\_upgrades.py} verifies the exact rational identity for every $2 \le q \le \UpInterQMax$ and checks the prime expectation against $\UpInterSimN$ uniform random reals (\cref{tab:th-inter-sim}).
+
+\begin{table}[t]
+\centering
+\caption[Exact expectation for prime intermediate denominators against simulation]{Simulation of $\UpInterSimN$ uniform random reals: mean number of prime intermediate denominators $q_{n-1} + k q_n \le X$ ($n \ge 1$, $1 \le k < a_{n+1}$), standard error, and the exact expectation of \cref{thm:th-inter-exact} (\texttt{c21\_math\_upgrades.py}).}
+\label{tab:th-inter-sim}
+\small
+\begin{tabular}{rrrr}
+\toprule
+$X$ & mean & s.e. & exact \\
+\midrule
+\UpInterSimTable
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{table}[t]
 \centering
 \caption[Prime intermediate fractions of $\pi$]{Probable-prime denominators among the intermediate fractions of $\pi$, $q_{n-1} + kq_n$, $1 \le k < a_{n+1}$: the level $n$, the term $a_{n+1}$, the number of candidates, their size in digits, the number of probable primes, and the expected number $\sum(q_n/\varphi(q_n))/\ln x$ over the candidates $x$, with $q_n/\varphi(q_n)$ computed from the primes below the sieve limit (\cref{heur:th-inter}).}
@@ -618,9 +753,9 @@ question & new in this round & status \\
 \begin{itemize}
 \item A second-order term for $\lambda_{\max}(C_m)$. The proofs as written give a relative error no better than about $\ln\ln\ln m/\ln\ln m$; Soundararajan's analysis suggests $1/\sqrt{\ln\ln m}$ is attainable, and the data ask for a description of the small-prime factor that dominates at computable sizes.
 \item Whether $(1/\lambda_{\min})/\lambda_{\max}$ tends to a constant. It is $\ThRatioLo$ to $\ThRatioHi$ for every $m$ in \cref{tab:th-ratio}.
-\item A description of the limiting law $\nu$: a density, its behavior near 0, its tail, and whether its mean of $1/\lambda$ equals $\kappa$.
-\item For $e$, an asymptotic for the count of prime denominators among $n \equiv 1 \pmod 3$. This is as hard as the Fibonacci prime problem.
-\item A rigorous version of \cref{heur:th-inter} for almost every number.
+\item A description of the limiting law $\nu$: whether it has a closed-form density and exact tail rate. (Update \addedon{\revL}: $\int\lambda^{-1}\,d\nu = \kappa$, $\int\ln\lambda\,d\nu = \sum_p p^{-1}\ln(1-1/p)$, $\nu(\{0\}) = 0$, the finiteness of all integer moments, $\kappa_2 = \UpKappaTwo\ldots$, and super-polynomial decay at both $0$ and $\infty$ are now proved in \cref{thm:th-moments,cor:th-fatou,prop:th-kappa2}.)
+\item For $e$, an asymptotic for the count of prime denominators among $n \equiv 1 \pmod 3$. This is as hard as the Fibonacci prime problem. (Update \addedon{\revL}: \cref{prop:th-palindrome} now proves the palindrome symmetry of $q_{3k+1}(e) \bmod M$ and $\gcd(q_{3k+1}(e), 30) = 1$, and the $3.4$ local factor is independently verified.)
+\item A rigorous almost-everywhere version of \cref{heur:th-inter}. (Update \addedon{\revL}: the exact expectation up to denominator bound $X$, growing like $2\ln X$, is now proved in \cref{thm:th-inter-exact}.)
 \item Anything at all about $\pi$ itself. Nothing here, or anywhere, touches it.
 \end{itemize}
 
