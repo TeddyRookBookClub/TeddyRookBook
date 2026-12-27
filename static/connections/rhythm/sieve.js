@@ -118,7 +118,7 @@
     stop(); st.num = num;
     if (num === 'pi' && !piTerms) { loadPi(); return; }
     st.res = residues(num); $('svStart').max = st.res.N; setStart(1);
-    $('svNote').textContent = num === 'pi' ? 'Pi’s terms here run to beat 50,000; the last four stars (25,332, 27,651, 32,394 and 37,721) were found by Teddy Rook in November 2026: the first is proved prime, the other three are probable primes.'
+    $('svNote').textContent = num === 'pi' ? 'Pi’s terms here run to beat 50,000 (bottom numbers only). The last four stars in this range—at beats 25,332 (13,017 digits, proved prime), 27,651, 32,394 and 37,721 (probable primes)—were found by Teddy Rook in November 2026; he also found a probable-prime top number at beat 42,037 and, beyond this window, a 15th probable-prime bottom number at beat 114,198 (58,720 digits).'
       : num === 'e' ? 'For e each voice repeats exactly: the voice of a prime l comes back every 3l beats. Two beats out of every three can never be prime.'
         : num === 'phi' ? 'For the golden ratio the denominators are Fibonacci numbers. Each voice repeats with a fixed period, and a star can only sit on a beat n where n + 1 is prime (or on beat 3).'
           : 'For √2 the denominators are Pell numbers, which also repeat in fixed periods modulo every prime.';
