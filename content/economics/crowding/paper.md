@@ -1,12 +1,12 @@
 ---
 title: "Crowding Out the Good: the paper"
 linkTitle: "The paper"
-description: "A working paper by Teddy Rook: a classification of how good things are spoiled by their own popularity, with four small models, the proofs of the thresholds between them, and simulations. Free PDF, 33 pages."
+description: "A working paper by Teddy Rook: a classification of how good things are spoiled by their own popularity, with four small models, the proofs of the thresholds between them, and simulations. Free PDF, 38 pages."
 type: crowding
 # The PDF is static/pdfs/Crowding-Out-the-Good-paper.pdf; its TeX source and the Python scripts behind every number are in
 # docs/papers/crowding/ (see its README). When the PDF is rebuilt, update pdf_size (pages and size, as `pdfinfo` reports them).
 pdf: "/pdfs/Crowding-Out-the-Good-paper.pdf"
-pdf_size: "33 pages, 0.4 MB"
+pdf_size: "38 pages, 0.4 MB"
 paper_title: "Crowding Out the Good: Toward a Unified Theory of Self-Defeating Popularity"
 year: 2026
 version: "Working paper, first version 2026-11-29, seventh version 2026-12-27"
