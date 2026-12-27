@@ -447,6 +447,27 @@ than the top by a factor tending to $M_2^2 = \KmsMTwoSq$ (already $\KmsTwoDefRat
 effective chain lengths are $k + M_2^{-1} \approx 24.17$ against $k + M_2 \approx 29.83$); for $p = 3, 5, 7$
 the asymptotic deficit ratios are $\KmsMThreeSq$, $\KmsMFiveSq$ and $\KmsMSevenSq$ (Table~\ref{tab:18kms}).
 
+In fact, the bottom's lead over the top is not merely asymptotic: it holds strictly for every finite chain length $k \ge 2$ and every finite product lattice \addedon{\revL}.
+
+\begin{proposition}[strict universal KMS ratio inequality]\label{prop:18kms-strict}
+\addedon{\revL} For every integer $k \ge 2$ and every $r \in (0, 1)$, let $K^{(k)}(r) = [r^{|i-j|}]_{0\le i,j < k}$. Then
+\[
+  \frac{1/\lambda_{\min}(K^{(k)}(r))}{\lambda_{\max}(K^{(k)}(r))}
+  = \left(\frac{\cos(\theta_1/2)\cos(\phi_1/2)}{\sin(k\theta_1/2)\sin(k\phi_1/2)}\right)^2 > 1
+\]
+strictly, where $\theta_1, \phi_1 \in (0, \pi/k)$ are the unique roots of $\tan(k\theta_1/2)\tan(\theta_1/2) = (1-r)/(1+r)$ and $\tan(k\phi_1/2)\tan(\phi_1/2) = (1+r)/(1-r)$. Consequently, for every finite divisor-closed product lattice $D = \prod_{p\in S}\{1, p, \dots, p^{k_p - 1}\}$ with $k_p \ge 2$ for at least one $p \in S$, the gcd matrix $G_D$ satisfies $(1/\lambda_{\min}(G_D))/\lambda_{\max}(G_D) > 1$ strictly.
+\end{proposition}
+
+\begin{proof}
+Write $\alpha = (1+r)/(1-r) > 1$ and $T_k(r) = (1-r^2)(K^{(k)}(r))^{-1}$, whose smallest and largest eigenvalues are $\mu_1 = 1+r^2-2r\cos\theta_1$ and $\mu_k = 1+r^2+2r\cos\phi_1$. By reversal symmetry ($j \leftrightarrow k-1-j$), the eigenvectors for $\mu_1$ and $\mu_k$ satisfy the half-angle boundary conditions $g(\theta_1) = 1/\alpha$ and $g(\phi_1) = \alpha$, where $g(x) = \tan(kx/2)\tan(x/2)$ is strictly increasing from $0$ to $\infty$ on $(0, \pi/k)$. At $x = \pi/(k+1)$ we have $\tan(k\pi/(2k+2)) = \cot(\pi/(2k+2))$, so $g(\pi/(k+1)) = 1$, forcing $0 < \theta_1 < \pi/(k+1) < \phi_1 < \pi/k$. Setting $t = \tan(\theta_1/2)$ and $s = \tan(\phi_1/2)$ gives $\alpha t = \cot(k\theta_1/2)$, $s/\alpha = \cot(k\phi_1/2)$, and
+\[
+  \frac{1/\lambda_{\min}}{\lambda_{\max}} = \frac{\mu_1\mu_k}{(1-r^2)^2}
+  = \frac{(1 + \alpha^2 t^2)(1 + s^2/\alpha^2)}{(1 + t^2)(1 + s^2)}
+  = \left(\frac{\cos(\theta_1/2)\cos(\phi_1/2)}{\sin(k\theta_1/2)\sin(k\phi_1/2)}\right)^2.
+\]
+From the middle expression, the ratio exceeds $1$ iff $\alpha^2 t^2 + s^2/\alpha^2 > t^2 + s^2$, i.e.\ $\alpha t > s$, which is $\cot(k\theta_1/2) > \tan(\phi_1/2)$, or $\phi_1 < \pi - k\theta_1$. If $\pi - k\theta_1 \ge \pi/k$ this is automatic since $\phi_1 < \pi/k$. Otherwise $x_0 = \pi - k\theta_1 \in (0, \pi/k)$, and $\phi_1 < x_0$ is equivalent to $1 = g(\phi_1)g(\theta_1) < g(x_0)g(\theta_1) = \tan\bigl(\frac{k(\pi - k\theta_1)}{2}\bigr)\tan(\theta_1/2)$, i.e.\ $\frac{k(\pi - k\theta_1)}{2} + \frac{\theta_1}{2} > \frac{\pi}{2}$, which rearranges to $(k-1)\pi > (k^2-1)\theta_1$, i.e.\ $\theta_1 < \pi/(k+1)$---already established. The product-lattice corollary follows from $G_D = \bigotimes_{p\in S} K^{(k_p)}(p^{-1/2})$ (checked in \texttt{c24\_round4\_verify.py}).
+\end{proof}
+
 \begin{table}[ht]
 \centering
 \caption{Single-prime KMS deficit asymmetry (\cref{thm:18kms}, checked by \texttt{c22\_mirror\_tails.py}):
@@ -939,7 +960,7 @@ The butterfly read as a number's musical form; the instrument & new presentation
 instrument.\\
 The harmonic form, Proposition~\ref{prop:18harmonic} & new, as far as we found & One line from
 \cref{prop:oq-gram}. The harmonic numbers make it worth stating.\\
-The tridiagonal mirror, KMS deficits, damped Euler bounds, and asymptotic symmetry of $\rho(\sigma)$ (Propositions~\ref{prop:18tridiag}, \ref{prop:18euler-ub} and Theorems~\ref{thm:18kms}, \ref{thm:18rho}) & new, as far as we found & Sum-free mirror $M_S \sim G_S^{-1}$ for any divisor-closed $S$; exact $M_p^2$ deficit ratio explaining Table~\ref{tab:18smooth}; grand-canonical ratio $\rho(\sigma)$ proved to satisfy $|\ln\rho(\sigma)| = O(1/\ln(1/\sigma)) \to 0$ as $\sigma \to 0^+$ (Table~\ref{tab:18rho}). \addedon{\revL}\\
+The tridiagonal mirror, KMS deficits and strict ratio inequality, damped Euler bounds, and asymptotic symmetry of $\rho(\sigma)$ (Propositions~\ref{prop:18tridiag}, \ref{prop:18kms-strict}, \ref{prop:18euler-ub} and Theorems~\ref{thm:18kms}, \ref{thm:18rho}) & new, as far as we found & Sum-free mirror $M_S \sim G_S^{-1}$ for any divisor-closed $S$; exact $M_p^2$ deficit ratio and strict $>1$ inequality for all $k \ge 2$ explaining Table~\ref{tab:18smooth}; grand-canonical ratio $\rho(\sigma)$ proved to satisfy $|\ln\rho(\sigma)| = O(1/\ln(1/\sigma)) \to 0$ as $\sigma \to 0^+$ (Table~\ref{tab:18rho}). \addedon{\revL}\\
 The ratio of the two ends, Tables~\ref{tab:18ratio} and~\ref{tab:18smooth} & new computation & To
 $m=3\times10^{7}$. The exact cases of Proposition~\ref{prop:18exact} are elementary.\\
 Conjunction figures, Proposition~\ref{prop:18conj} & new presentation & The cycles are ancient and the

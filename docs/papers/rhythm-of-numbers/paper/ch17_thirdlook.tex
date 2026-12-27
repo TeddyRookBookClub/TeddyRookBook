@@ -342,19 +342,20 @@ $m$ & $\operatorname{tr}(G_m^{-2})/m$ & $\operatorname{tr}(C_m^{-2})/(m-1)$ & $\
 \end{tabular}
 \end{table}
 
-\begin{theorem}[sharp two-sided tails of $\nu$]\label{thm:th-tails}
+\begin{theorem}[exact two-sided tails and moment growth of $\nu$]\label{thm:th-tails}
 \addedon{\revL} As $k \to \infty$, the positive and negative integer moments of $\nu$ satisfy
 \[
-  \ln M_k \le \Bigl(\frac{1}{2} + o(1)\Bigr)\frac{k^2}{\ln k},
+  \ln M_k = \Bigl(\frac{1}{2} + o(1)\Bigr)\frac{k^2}{\ln k},
   \qquad
-  \ln \kappa_k \le \Bigl(\frac{1}{2} + o(1)\Bigr)\frac{k^2}{\ln k}.
+  \ln \kappa_k = \Bigl(\frac{1}{2} + o(1)\Bigr)\frac{k^2}{\ln k}.
 \]
 Consequently, as $\Lambda \to \infty$ and $\varepsilon \to 0^+$,
 \[
-  \nu([\Lambda,\infty)) \le \exp\Bigl(-\Bigl(\frac{1}{2} + o(1)\Bigr)(\ln\Lambda)^2\ln\ln\Lambda\Bigr),
+  \ln\nu([\Lambda,\infty)) = -\Bigl(\frac{1}{2} + o(1)\Bigr)(\ln\Lambda)^2\ln\ln\Lambda,
   \qquad
-  \nu([0,\varepsilon]) \le \exp\Bigl(-\Bigl(\frac{1}{2} + o(1)\Bigr)\Bigl(\ln\frac{1}{\varepsilon}\Bigr)^2\ln\ln\frac{1}{\varepsilon}\Bigr).
+  \ln\nu([0,\varepsilon]) = -\Bigl(\frac{1}{2} + o(1)\Bigr)\Bigl(\ln\frac{1}{\varepsilon}\Bigr)^2\ln\ln\frac{1}{\varepsilon}.
 \]
+In particular, Carleman's sufficient condition for moment determinacy fails at both ends: $\sum_{k\ge 1} M_{2k}^{-1/(2k)} < \infty$ and $\sum_{k\ge 1} \kappa_{2k}^{-1/(2k)} < \infty$.
 \end{theorem}
 
 \begin{proof}
@@ -378,9 +379,19 @@ For $\kappa_k$, let $\widetilde{L}_p$ be the constant-entry tridiagonal Toeplitz
 by the same shift-invariance and interlacing argument. Here $\ln C_k^* \le \sum_{p\le 2k}2k/(p-1) + \sum_{p>2k}2ek/(p(p-1)) = O(k\ln\ln k) = o(k^2/\ln k)$. Splitting $\prod_p\widetilde{F}_k(p)$ at $y = k^2/(\ln k)^{3/2}$ and $z = k^2\ln k$: primes $p \le y$ contribute at most $k\sum_{p\le y}\ln M_p = o(k^2/\ln k)$; on $y < p \le z$, $\sum_{y<p\le z}k\ln((p+1)/(p-1)) = O(k\ln\ln k/\ln k) = o(k)$; and on $p > y$ the block bound gives $\lambda_{\max}(\widetilde{L}_p(1/k)) \le (p+1)/(p-1) + (1+o(1))/(p(p^{1/k}-1))$, whose $k$th power sums to $(\tfrac{1}{2} + o(1))k^2/\ln k$ (on $p > z$, both $k/(p(p^{1/k}-1)) = o(1)$ and $((p+1)/(p-1))^k = 1 + o(1)$). Finally, choosing $k = \lfloor\ln\Lambda\cdot\ln\ln\Lambda\rfloor$ in $\nu([\Lambda,\infty)) \le M_k\Lambda^{-k}$ (and $k = \lfloor\ln(1/\varepsilon)\cdot\ln\ln(1/\varepsilon)\rfloor$ in $\nu([0,\varepsilon]) \le \kappa_k\varepsilon^k$) yields both tail bounds.
 \end{proof}
 
-Notice that the constant $\frac{1}{2}$ matches the extreme-eigenvalue scale of \cref{thm:th-top,thm:th-min}: at $\Lambda = \exp((2 + o(1))\sqrt{\ln m/\ln\ln m})$, we have $\frac{1}{2}(\ln\Lambda)^2\ln\ln\Lambda = (1 + o(1))\ln m$, giving $\exp(-(\frac{1}{2} + o(1))(\ln\Lambda)^2\ln\ln\Lambda) = m^{-1 + o(1)}$. Our script \texttt{c22\_mirror\_tails.py} checks the trace-to-spectral-radius inequality $F_k(p) \le \lambda_{\max}(K_p(1/k))^k$ and its $\widetilde{L}_p$ counterpart across $p \le 29$ and $k \le 10$.
+\begin{proof}[Proof of the matching lower bounds]
+Fix $N \ge 2$ and let $D = \{1,\dots,N\}$ and $P_N = \prod_{p \le N} p$. For any $m \ge N$, let $S_m = \{c \le m/N : \gcd(c, P_N) = 1\}$. Because every prime dividing $d \in D$ is at most $N$ and every prime dividing $c \in S_m$ exceeds $N$, the translates $cD$ ($c \in S_m$) are pairwise disjoint subsets of $\{1,\dots,m\}$, and $\gcd(c_1 d_1, c_2 d_2) = \gcd(c_1, c_2)\gcd(d_1, d_2)$ for all $c_1,c_2 \in S_m$ and $d_1,d_2 \in D$. Let $v \in \R^N$ be a unit eigenvector of $G_N$ for $\lambda_{\max}(G_N)$, and form the $m \times |S_m|$ matrix $V$ with orthonormal columns $v^{(c)}$ placing $v$ on $cD$. Then $V^{\mathsf T}G_m V = \lambda_{\max}(G_N)\,G_{S_m}$ identically. For $G_{S_m}$, $\operatorname{tr}(G_{S_m}) = |S_m|$ and $\limsup_{m\to\infty}|S_m|^{-1}\operatorname{tr}(G_{S_m}^2) \le 3$ (the same coprime-pair bound as in \cref{thm:oq-moments}), so by the Paley--Zygmund inequality at least $(1 - \frac{1}{2})^2/4 = \frac{1}{16}$ of the eigenvalues of $G_{S_m}$ are at least $\frac{1}{2}$ for large $m$. By Cauchy interlacing, $G_m$ has at least $\frac{1}{16}|S_m|$ eigenvalues $\ge \frac{1}{2}\lambda_{\max}(G_N)$. Dividing by $m$, noting $|S_m|/m \to N^{-1}\prod_{p\le N}(1 - 1/p)$, and applying the Portmanteau theorem to the closed set $[\frac{1}{2}\lambda_{\max}(G_N), \infty)$ yields
+\[
+  \nu\bigl([\tfrac{1}{2}\lambda_{\max}(G_N),\infty)\bigr)
+  \ge \frac{1}{16N}\prod_{p\le N}\Bigl(1 - \frac{1}{p}\Bigr)
+  = \exp\bigl(-(1 + o(1))\ln N\bigr).
+\]
+Given large $\Lambda$, pick $N$ with $\frac{1}{2}\lambda_{\max}(G_N) \ge \Lambda$ minimal; by \cref{thm:th-top}, $\ln\Lambda = (2 + o(1))\sqrt{\ln N/\ln\ln N}$, so $\ln N = (\frac{1}{2} + o(1))(\ln\Lambda)^2\ln\ln\Lambda$, giving the matching lower bound for $\nu([\Lambda,\infty))$. For the lower tail, \cref{prop:18tridiag} makes $G_m^{-1}$ isospectral to $M_m = [\prod_p (L_p)_{v_p(a),v_p(b)}]$, which factors identically on $\bigcup_{c\in S_m} cD$ as $V_M^{\mathsf T}M_m V_M = \lambda_{\min}(G_N)^{-1}\,M_{S_m}$. Every diagonal entry of $M_{S_m}$ is at least $1$, while $\limsup_{m\to\infty}|S_m|^{-1}\operatorname{tr}(M_{S_m}^2) \le \kappa_2 < \infty$ by \cref{prop:th-kappa2}. The same Paley--Zygmund, interlacing, and Portmanteau steps yield $\nu([0, 2\lambda_{\min}(G_N)]) \ge (4(\kappa_2+1)N)^{-1}\prod_{p\le N}(1-1/p)$, and inverting \cref{thm:th-min} gives the matching lower bound for $\nu([0,\varepsilon])$. Finally, $M_k \ge \Lambda^k\nu([\Lambda,\infty))$ with $\ln\Lambda = k/\ln k$ yields $\ln M_k \ge (\frac{1}{2} - o(1))k^2/\ln k$, and the same choice of $\varepsilon = \Lambda^{-1}$ in $\kappa_k \ge \varepsilon^{-k}\nu([0,\varepsilon])$ gives $\ln\kappa_k \ge (\frac{1}{2} - o(1))k^2/\ln k$. Since $M_{2k}^{-1/(2k)} = \exp(-(1+o(1))k/\ln k)$, Carleman's sum converges.
+\end{proof}
 
-\paragraph{Status of Question 5.} The extremes are answered to leading order (\cref{thm:th-top,thm:th-min}, proved), a limiting law $\nu$ exists (\cref{thm:th-law}, proved), all positive and negative integer moments of $C_m$ converge to those of $\nu$ (\cref{thm:th-moments}, proved), all four earlier bulk constants plus $\kappa_2 = \UpKappaTwo\ldots$ are exact properties of $\nu$, $\nu$ has no atom at $0$, and both tails decay at least as fast as $\exp(-(\frac{1}{2} + o(1))(\ln x)^2\ln\ln x)$ (\cref{cor:th-fatou,prop:th-kappa2,thm:th-tails}, proved). Still open: a closed-form density for $\nu$ and whether the weak level repulsion of Section~\ref{sec:ob5} survives in the limit.
+Notice that the constant $\frac{1}{2}$ matches the extreme-eigenvalue scale of \cref{thm:th-top,thm:th-min}: at $\Lambda = \exp((2 + o(1))\sqrt{\ln m/\ln\ln m})$, we have $\frac{1}{2}(\ln\Lambda)^2\ln\ln\Lambda = (1 + o(1))\ln m$, giving $\exp(-(\frac{1}{2} + o(1))(\ln\Lambda)^2\ln\ln\Lambda) = m^{-1 + o(1)}$. Our scripts \texttt{c22\_mirror\_tails.py} and \texttt{c24\_round4\_verify.py} check the trace-to-spectral-radius inequality $F_k(p) \le \lambda_{\max}(K_p(1/k))^k$, its $\widetilde{L}_p$ counterpart, and the exact Kronecker compressions $V^{\mathsf T}G_m V = \lambda_{\max}(G_N)G_{S_m}$ and $V_M^{\mathsf T}M_m V_M = \lambda_{\min}(G_N)^{-1}M_{S_m}$.
+
+\paragraph{Status of Question 5.} The extremes are answered to leading and second order (\cref{thm:th-top,thm:th-min,thm:th-top2}, proved), a limiting law $\nu$ exists (\cref{thm:th-law}, proved), all positive and negative integer moments of $C_m$ converge to those of $\nu$ (\cref{thm:th-moments}, proved), all four earlier bulk constants plus $\kappa_2 = \UpKappaTwo\ldots$ are exact properties of $\nu$, $\nu$ has no atom at $0$, and both tails and moment growth rates are pinned down to exact logarithmic order $\exp(-(\frac{1}{2} + o(1))(\ln x)^2\ln\ln x)$ and $\exp((\frac{1}{2}+o(1))k^2/\ln k)$ (\cref{cor:th-fatou,prop:th-kappa2,thm:th-tails}, proved). Still open: a closed-form density for $\nu$ and whether the weak level repulsion of Section~\ref{sec:ob5} survives in the limit.
 
 \section{Question 1: the number e, completed}\label{sec:th2}
 \addednote{\revC}
@@ -466,7 +477,26 @@ Multiplying the three consecutive transfer matrices for $a_{3k+2} = 2k+2$, $a_{3
 
 \paragraph{Evidence.} All ten known prime denominators of $e$ sit where \cref{thm:th-div} allows: $n = 2, 4, 7, 13, 19, 34, 40, 64, 238, 268$, and every one after $n = 2$ is $\equiv 1 \pmod 3$ (our script finds exactly these for $n \le 3{,}000$). OEIS A094007, whose index is our $n + 1$, records that there are no more up to about $n = 50{,}000$ \citep{OEIS_A094007}, well past the $n = 3{,}000$ of Chapter~\ref{ch:primeconv}. Teddy Rook's notes add a heuristic count: restricted to $n \equiv 1 \pmod 3$, the denominators are never divisible by 2, 3 or 5 (now proved in \cref{prop:th-palindrome}) and are about $3.4$ times as likely as random integers to have no prime factor below 1{,}000; with that factor, the count predicted for $4 \le n \le 50{,}000$ is $3.4 \times \sum 1/\ln q_n = 3.4 \times 2.57 \approx 8.8$, against 9 found. \addedon{\revL} Our script \texttt{c21\_math\_upgrades.py} independently recomputes the local prime-divisibility product $\prod_{\ell \le B}(1 - z_1(\ell)/\ell)/(1 - 1/\ell)$ for $q_{3k+1}(e)$: it equals $\UpEProdH$ ($B = 100$), $\UpEProdK$ ($B = 1{,}000$), $\UpEProdFiveK$ ($B = 5{,}000$) and $\UpEProdTenK$ ($B = 10{,}000$), confirming the $3.4$ multiplier. It also verifies \cref{prop:th-palindrome} for all odd $M < 500$ and checks all primes $\ell < 10{,}000$: $\ell = 79$ is the unique prime below $10{,}000$ with an odd zero count ($Q_{38} \equiv 0 \pmod{79}$, giving $z_1(79) = 1$), and because non-central zeros arrive in pairs, $\UpEZeroFreeN$ of the $\UpEPrimesTenK$ primes $5 \le \ell < 10{,}000$ ($\UpEZeroFreePct\%$, close to $e^{-1/2} \approx 60.7\%$) never divide any $q_{3k+1}(e)$. The sum $\sum 1/\ln q_n$ grows like $\ln\ln N$, so the forecast of Section~\ref{sec:oq1} stands: infinitely many, but very few.
 
-\paragraph{Status.} The arithmetic of $e$'s convergents modulo primes is now completely proved. What remains open for $e$ is Question~1 itself: whether infinitely many $q_n$ with $n \equiv 1 \pmod 3$ are prime, which is as hard as the Fibonacci prime problem.
+\begin{proposition}[palindromes and forced divisors of $e$'s numerators]\label{prop:th-num-palindrome}
+\addedon{\revL} For every integer $M \ge 3$ (even or odd) and every $k \in \Z$,
+\[
+  p_{3(M-3-k)+1}(e) \equiv p_{3k+1}(e) \pmod M,
+  \qquad
+  p_{3(M-2-k)}(e) \equiv p_{3k}(e) \pmod M \quad (M \ge 2).
+\]
+Consequently, for every $j, k \ge 0$:
+\begin{enumerate}[label=(\roman*)]
+\item $2 \mid p_{6j}(e)$ and $3 \mid p_{9j+1}(e)$, so $p_n(e)$ is composite for every $n \ge 6$ with $n \equiv 0 \pmod 6$ and every $n \ge 10$ with $n \equiv 1 \pmod 9$;
+\item $\gcd(p_{3k+1}(e), 770) = 1$ ($770 = 2\cdot 5\cdot 7\cdot 11$) and $\gcd(p_{3k}(e), 105) = 1$ ($105 = 3\cdot 5\cdot 7$);
+\item for $n \ge 10$, a numerator $p_n(e)$ can be prime only if $n \equiv 3, 4, 7, 13, 16 \pmod{18}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The sequence $P_k = p_{3k+1}(e)$ satisfies the same $3$-step recurrence $P_{k+1} = (4k+6)P_k + P_{k-1}$ as $Q_k$ in \cref{prop:th-palindrome}, with backward values $P_{-1} = p_{-2} = 1$, $P_{-2} = 1$, $P_{-3} = 3 = P_0$. Because \cref{thm:th-schalm} gives $p_{n+3M} \equiv +p_n \pmod M$ with no sign flip for \emph{every} integer $M \ge 1$, the reversed sequence $R_k = P_{M-3-k}$ satisfies the same recurrence with $R_{-1} = P_{M-2} \equiv 1 = P_{-1}$ and $R_0 = P_{M-3} \equiv 3 = P_0 \pmod M$, giving $P_{M-3-k} \equiv P_k \pmod M$. For $p_{3k}(e)$, the $3$-step transfer matrix for $(a_{3k+1},a_{3k+2},a_{3k+3}) = (1, 2k+2, 1)$ sends $v_k = (p_{3k}, p_{3k-1})^{\mathsf T}$ to $v_{k+1} = M_3(k)v_k$ with $M_3(k) = \bigl(\begin{smallmatrix} 2k+4 & 2k+3 \\ 2k+3 & 2k+2 \end{smallmatrix}\bigr)$ and $\det M_3(k) = -1$. With $J = \operatorname{diag}(1,-1)$, a direct check gives $J M_3(M-3-k)^{-1} J \equiv M_3(k) \pmod M$, so $w_k = J v_{M-2-k}$ obeys $w_{k+1} \equiv M_3(k)w_k \pmod M$. Backward continuation from $v_0 = (2,1)^{\mathsf T}$ gives $v_{-1} = (1,0)^{\mathsf T}$ and $v_{-2} = (2,-1)^{\mathsf T}$, hence $w_0 = J v_{M-2} \equiv J v_{-2} = (2,1)^{\mathsf T} = v_0 \pmod M$. Thus $w_k \equiv v_k \pmod M$ for all $k$, yielding $p_{3(M-2-k)} \equiv p_{3k} \pmod M$. Checking one period of $p_{3k+1}$ modulo $2, 3, 5, 7, 11$ ($P_0 = 3, P_1 = 19, P_2 = 193, \dots$) and of $p_{3k}$ modulo $2, 3, 5, 7$ ($p_0 = 2, p_3 = 11, p_6 = 106, \dots$) proves (i) and (ii); combining (i) with \cref{thm:th-div} ($n \not\equiv 2 \pmod 3$) eliminates 13 of the 18 residue classes modulo 18, leaving (iii). Verified in \texttt{c24\_round4\_verify.py} for all $2 \le M < 200$.
+\end{proof}
+
+\paragraph{Status.} The arithmetic of $e$'s convergents modulo primes is now completely proved. What remains open for $e$ is Question~1 itself: whether infinitely many $q_n$ with $n \equiv 1 \pmod 3$ (or $p_n$ with $n \equiv 3, 4, 7, 13, 16 \pmod{18}$) are prime, which is as hard as the Fibonacci prime problem.
 
 \section{Question 1: five new prime convergents for pi}\label{sec:th1}
 \addednote{\revC}
@@ -829,7 +859,7 @@ question & new in this round & status \\
 \begin{itemize}
 \item A second-order term for $\lambda_{\max}(C_m)$. (Update \addedon{\revL}: \cref{thm:th-top2} now establishes the exact second-order term $+\frac{\ln\ln\ln m}{2\ln\ln m}$ with $O(1/\ln\ln m)$ relative error for both $\ln\lambda_{\max}(C_m)$ and $\ln(1/\lambda_{\min}(C_m))$; pinning down the $O(1/\ln\ln m)$ constant and the finite-size small-prime factor remains open.)
 \item Whether $(1/\lambda_{\min})/\lambda_{\max}$ tends to a constant. It is $\ThRatioLo$ to $\ThRatioHi$ for every $m$ in \cref{tab:th-ratio}.
-\item A description of the limiting law $\nu$: whether it has a closed-form density and matching lower tail bounds. (Update \addedon{\revL}: $\int\lambda^{-1}\,d\nu = \kappa$, $\int\ln\lambda\,d\nu = \sum_p p^{-1}\ln(1-1/p)$, $\nu(\{0\}) = 0$, the finiteness of all integer moments, $\kappa_2 = \UpKappaTwo\ldots$, and the sharp super-lognormal upper tail bounds $\exp(-(\tfrac{1}{2}+o(1))(\ln x)^2\ln\ln x)$ at both $0$ and $\infty$ are now proved in \cref{thm:th-moments,cor:th-fatou,prop:th-kappa2,thm:th-tails}.)
+\item A description of the limiting law $\nu$: whether it has a closed-form density. (Update \addedon{\revL}: $\int\lambda^{-1}\,d\nu = \kappa$, $\int\ln\lambda\,d\nu = \sum_p p^{-1}\ln(1-1/p)$, $\nu(\{0\}) = 0$, the finiteness of all integer moments, $\kappa_2 = \UpKappaTwo\ldots$, and the exact two-sided super-lognormal tail and moment asymptotics $\exp(-(\tfrac{1}{2}+o(1))(\ln x)^2\ln\ln x)$ and $\exp((\tfrac{1}{2}+o(1))k^2/\ln k)$---both upper and matching lower bounds---are now proved in \cref{thm:th-moments,cor:th-fatou,prop:th-kappa2,thm:th-tails}.)
 \item For $e$, an asymptotic for the count of prime denominators among $n \equiv 1 \pmod 3$. This is as hard as the Fibonacci prime problem. (Update \addedon{\revL}: \cref{prop:th-palindrome} now proves the palindrome symmetry of $q_{3k+1}(e) \bmod M$ and $\gcd(q_{3k+1}(e), 30) = 1$, and the $3.4$ local factor is independently verified.)
 \item A rigorous almost-everywhere version of \cref{heur:th-inter}. (Update \addedon{\revL}: the exact expectation up to denominator bound $X$, growing like $2\ln X$, is now proved in \cref{thm:th-inter-exact}.)
 \item Anything at all about $\pi$ itself. Nothing here, or anywhere, touches it.
