@@ -72,6 +72,23 @@
     }
     return { x: x, y: y, dt: dt };
   };
+  M.fate4Forced = function (gamma, a, bF, T, dt, start, eps, omega) {
+    var n = Math.round(T / dt), x = new Float64Array(n + 1), y = new Float64Array(n + 1), z = start ? start[1] : 0; x[0] = start ? start[0] : 0.2; y[0] = start ? start[2] : 0;
+    for (var i = 0; i < n; i++) {
+      var drive = eps * Math.cos(omega * i * dt);
+      x[i + 1] = x[i] + dt * (Math.tanh(3 * (x[i] - gamma * y[i])) - x[i] + drive);
+      y[i + 1] = y[i] + dt * bF * (Math.tanh(3 * z) - y[i]); z += dt * a * (x[i] - z);
+    }
+    return { x: x, y: y, dt: dt };
+  };
+  M.fareyApprox = function (ratio, maxDen) {
+    var best = { p: 0, q: 1, err: Math.abs(ratio) };
+    for (var q = 1; q <= (maxDen || 6); q++) {
+      var p = Math.round(ratio * q), err = Math.abs(ratio - p / q);
+      if (err < best.err - 1e-9) best = { p: p, q: q, err: err };
+    }
+    return best;
+  };
   M.chaseStats = function (gamma, a, bF, start) {
     var slow = Math.min(a, bF, 1), r = M.fate4(gamma, a, bF, Math.max(400, 220 / slow), 0.01, start), n = r.x.length, flips = [], ys = [], lo = 9, hi = -9;
     for (var i = Math.floor(0.6 * n); i < n - 1; i++) { if (r.x[i] < lo) lo = r.x[i]; if (r.x[i] > hi) hi = r.x[i]; if ((r.x[i] > 0) !== (r.x[i + 1] > 0)) { flips.push((i + 1) * r.dt); ys.push(Math.abs(r.y[i + 1])); } }
@@ -271,12 +288,16 @@
 
   // ------------------------------------------------------------------ fate 4
   function sim4(host) {
-    var s = shell(host), ga, sp, from = 'mixed';
+    var s = shell(host), ga, sp, frc, famp, fper, from = 'mixed';
     ga = slider(s.ctl, 'How much insiders dislike sharing a venue with followers', 0, 3, 0.02, 1, function (v) { return fmt(v, 2); }, run);
     sp = slider(s.ctl, 'How fast followers follow', -1.5, 1.3, 0.001, Math.log(0.3) / Math.LN10, function (v) { var r = Math.pow(10, v); return fmt(r, r < 1 ? 2 : 1) + (r > 4 ? ' (very fast)' : r < 0.1 ? ' (very slow)' : ''); }, run);
     var tabs = el('div', 'cr-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Where everyone starts');
     [['mixed', 'Start: spread over both venues'], ['together', 'Start: all together in A']].forEach(function (m) { var b = el('button', null, m[1]); b.type = 'button'; b.setAttribute('aria-pressed', m[0] === from); b.addEventListener('click', function () { from = m[0]; [].forEach.call(tabs.children, function (x) { x.setAttribute('aria-pressed', x === b); }); run(); }); tabs.appendChild(b); });
     s.ctl.appendChild(tabs);
+    var fw = el('label', 'cr-check'); frc = el('input'); frc.type = 'checkbox'; fw.appendChild(frc); fw.appendChild(document.createTextNode(' Seasonal forcing (Arnold tongues)')); s.ctl.appendChild(fw);
+    famp = slider(s.ctl, 'Seasonal forcing strength', 0, 0.35, 0.01, 0.12, function (v) { return fmt(v, 2); }, run); famp.box.hidden = true;
+    fper = slider(s.ctl, 'Seasonal period', 4, 45, 0.5, 18.5, function (v) { return fmt(v, 1) + ' time units'; }, run); fper.box.hidden = true;
+    frc.addEventListener('change', function () { famp.box.hidden = !frc.checked; fper.box.hidden = !frc.checked; run(); });
     function lg(r) { return Math.log(r) / Math.LN10; }
     presets(s.ctl, [['They don’t mind much', [0.3, 0.3]], ['The paper’s example', [1, 0.3]], ['Strong dislike', [1.8, 0.3]], ['Slow followers', [1, 0.05]], ['Followers copy at once', [1, 12]], ['History decides', [0.42, 3]]], function (v) { ga.set(v[0]); sp.set(lg(v[1])); run(); });
     var two = el('div', 'cr-two'), p1 = el('div'), p2 = el('div'); two.appendChild(p1); two.appendChild(p2); s.plot.appendChild(two);
@@ -286,15 +307,28 @@
     var mx = [], my = []; for (var q = 4.02; q <= 20.01; q *= 1.02) { mx.push(Math.min(M.gammaMix(q, q), 3.2)); my.push(lg(q)); }
     var S0 = { mixed: [0.05, 0, 0], together: [0.95, 0.95, 0.99] };
     function run() {
-      var g = ga.get(), r = +Math.pow(10, sp.get()).toPrecision(3), T = Math.max(150, 45 / r);
-      var sim = M.fate4(g, r, r, T, 0.01, S0[from]), n = sim.x.length, xs = new Float64Array(n), ys = new Float64Array(n);
+      var g = ga.get(), r = +Math.pow(10, sp.get()).toPrecision(3), T = Math.max(150, 45 / r), on = frc.checked;
+      var eps = on ? famp.get() : 0, Tdr = on ? fper.get() : 18.5;
+      var sim = on ? M.fate4Forced(g, r, r, T, 0.01, S0[from], eps, 2 * Math.PI / Tdr) : M.fate4(g, r, r, T, 0.01, S0[from]);
+      var n = sim.x.length, xs = new Float64Array(n), ys = new Float64Array(n);
       for (var i = 0; i < n; i++) { xs[i] = (1 + sim.x[i]) / 2; ys[i] = (1 + sim.y[i]) / 2; }
       ch.set({ x0: 0, x1: T, y0: 0, y1: 1, xl: 'time', s: [{ y: xs, c: 'crowd' }, { y: ys, c: 'rep' }], h: [{ y: 0.5 }] });
       var st = M.chaseStats(g, r, r, S0[from]), other = M.chaseStats(g, r, r, S0[from === 'mixed' ? 'together' : 'mixed']), msg;
-      if (st.kind === 'C') msg = '<b>An endless chase.</b> Insiders stay about <b>' + fmt(st.stay, 1) + '</b> time units in a venue. At the moment they leave, <b>' + fmt(100 * st.atExit, 0) + '%</b> of the followers have arrived there.' + (st.amp < 0.7 ? ' It is a shallow chase: followers are so quick that insiders never gather fully before they are found.' : '');
-      else if (st.kind === 'M') msg = '<b>An even mix.</b> Followers copy so fast that insiders cannot get away from them. Both groups end up split half and half, and neither venue belongs to anyone.';
-      else msg = '<b>Both groups settle in one venue.</b> ' + fmt(50 * (1 + Math.abs(st.x)), 0) + '% of insiders and ' + fmt(50 * (1 + Math.abs(st.y)), 0) + '% of followers end up together.';
-      if (other.kind !== st.kind) msg += ' <b>History decides here:</b> from the other start the outcome is ' + (other.kind === 'C' ? 'a chase' : other.kind === 'M' ? 'an even mix' : 'settling together') + '. Press the other Start button to see it.';
+      if (on && eps > 0) {
+        var ups = []; for (var k = Math.floor(0.4 * n); k < n - 1; k++) if (sim.x[k] <= 0 && sim.x[k + 1] > 0) ups.push((k + 1) * sim.dt);
+        if (ups.length >= 2) {
+          var Tcyc = (ups[ups.length - 1] - ups[0]) / (ups.length - 1), rat = Tdr / Tcyc, far = M.fareyApprox(rat, 6);
+          var locked = far.p > 0 && far.err < 0.025;
+          msg = '<b>Seasonally forced chase.</b> Full cycle period ≈ <b>' + fmt(Tcyc, 1) + '</b> (drive period ' + fmt(Tdr, 1) + ', frequency ratio ' + fmt(rat, 3) + '). ' + (locked ? 'Mode-locked near the Farey ratio <b>' + far.p + '/' + far.q + '</b>.' : 'Between Arnold tongues (nearest simple ratio ' + far.p + '/' + far.q + ').');
+        } else {
+          msg = '<b>Seasonally forced.</b> No full venue-switching cycles in the measurement window; try a larger dislike or a different seasonal period.';
+        }
+      } else {
+        if (st.kind === 'C') msg = '<b>An endless chase.</b> Insiders stay about <b>' + fmt(st.stay, 1) + '</b> time units in a venue. At the moment they leave, <b>' + fmt(100 * st.atExit, 0) + '%</b> of the followers have arrived there.' + (st.amp < 0.7 ? ' It is a shallow chase: followers are so quick that insiders never gather fully before they are found.' : '');
+        else if (st.kind === 'M') msg = '<b>An even mix.</b> Followers copy so fast that insiders cannot get away from them. Both groups end up split half and half, and neither venue belongs to anyone.';
+        else msg = '<b>Both groups settle in one venue.</b> ' + fmt(50 * (1 + Math.abs(st.x)), 0) + '% of insiders and ' + fmt(50 * (1 + Math.abs(st.y)), 0) + '% of followers end up together.';
+        if (other.kind !== st.kind) msg += ' <b>History decides here:</b> from the other start the outcome is ' + (other.kind === 'C' ? 'a chase' : other.kind === 'M' ? 'an even mix' : 'settling together') + '. Press the other Start button to see it.';
+      }
       var col = st.kind === 'C' ? 'bad' : st.kind === 'M' ? 'qual' : 'crowd';
       map.set({ x0: 0, x1: 3, y0: -1.5, y1: 1.3, xl: 'dislike', yt: [[-1, '0.1'], [0, '1'], [1, '10']], s: [{ x: mx, y: my, c: 'qual' }], v: [{ x: M.gammaStar }], dots: [{ x: g, y: lg(r), c: col }], txt: [{ x: 0.03, y: -1.25, t: 'settle', c: 'crowd', al: 'left' }, { x: 1.7, y: -0.5, t: 'chase', c: 'bad' }, { x: 1.2, y: 1.12, t: 'even mix', c: 'qual' }] });
       s.out.innerHTML = '<p>' + msg + '</p>';
