@@ -521,9 +521,107 @@ $\sigma$ & $\ln\prod K_p(\sigma)$ & $\ln\prod L_p(\sigma)$ & $p\le 29$ & $31\le 
 \end{table}
 
 With all primes, whether $(1/\lambda_{\min}(G_m))/\lambda_{\max}(G_m)$ actually tends to $1$ (as $\rho(\sigma)$
-suggests) or to a limit greater than $1$ remains open. We did not recognize $2.57$ as any known constant,
-and the grand-canonical peak at $\RhoPeakVal$ suggests it is simply a finite-$m$ maximum rather than a
-fundamental constant.
+suggests) or to a limit greater than $1$ remains open. For the grand-canonical model $\rho(\sigma)$ itself,
+however, the slow return to $1$ observed in Table~\ref{tab:18rho} can be proved in full \addedon{\revL}.
+
+\begin{theorem}[asymptotic symmetry of the grand-canonical Euler-product ratio]\label{thm:18rho}
+\addedon{\revL} As $\sigma \to 0^+$,
+\[
+  \bigl|\ln \rho(\sigma)\bigr|
+  = \Bigl|\sum_p \ln\frac{\lambda_{\max}(L_p(\sigma))}{\lambda_{\max}(K_p(\sigma))}\Bigr|
+  = O\Bigl(\frac{1}{\ln(1/\sigma)}\Bigr),
+\]
+and consequently $\lim_{\sigma \to 0^+} \rho(\sigma) = 1$.
+\end{theorem}
+
+\begin{proof}
+Fix $0 < \sigma < e^{-4}$ and set $p_1 = 16/(\sigma^2\ln^2(1/\sigma))$. For each prime $p$, let
+$r = p^{-1/2}$, $M_p = (1+r)/(1-r)$, $D_\sigma = \operatorname{diag}(p^{-\sigma j/2})_{j \ge 0}$, and let
+$\widetilde{L}_p$ be the symmetric tridiagonal Toeplitz matrix on $\ell^2(\Z_{\ge 0})$ with diagonal
+$(p+1)/(p-1)$ and first off-diagonals $\sqrt p/(p-1)$. On $\ell^2(\Z)$, the Fourier symbols of $K_p$ and
+$\widetilde{L}_p$ satisfy
+\[
+  M_p - \widetilde{L}_p(\theta) = \frac{2r(1-\cos\theta)}{1-r^2},
+  \qquad
+  M_p - K_p(\theta) = M_p\,\frac{2r(1-\cos\theta)}{(1-r)^2 + 2r(1-\cos\theta)},
+\]
+whence $M_p - \widetilde{L}_p(\theta) \le M_p - K_p(\theta) \le M_p^2\bigl(M_p - \widetilde{L}_p(\theta)\bigr)$
+for every $\theta \in [0, 2\pi]$. Restricting both inequalities to $\ell^2(\Z_{\ge 0})$ (zero-padding
+negative indices) preserves the Loewner order: for every $y \in \ell^2(\Z_{\ge 0})$,
+\begin{equation}\label{eq:18rho-sandwich}
+  M_p\|y\|^2 - y^{\mathsf T}\widetilde{L}_p y
+  \le M_p\|y\|^2 - y^{\mathsf T}K_p y
+  \le M_p^2\bigl(M_p\|y\|^2 - y^{\mathsf T}\widetilde{L}_p y\bigr).
+\end{equation}
+Summation by parts also gives the exact identity
+\begin{equation}\label{eq:18rho-sbp}
+  M_p\|y\|^2 - y^{\mathsf T}\widetilde{L}_p y
+  = \frac{\sqrt p}{p-1}\Bigl(y_0^2 + \sum_{j=0}^\infty(y_{j+1} - y_j)^2\Bigr).
+\end{equation}
+Furthermore, $\widetilde{L}_p - L_p$ is supported on indices $\{0,1\}$ with entrywise non-negative values
+$(\widetilde{L}_p - L_p)_{0,0} = 2/(p-1)$ and $(\widetilde{L}_p - L_p)_{0,1} = (\sqrt p - \sqrt{p-1})/(p-1)$,
+so $0 \le y^{\mathsf T}(\widetilde{L}_p - L_p)y \le \frac{3}{p-1}(y_0^2 + y_1^2)$ for every $y \ge 0$.
+
+\emph{Small and medium primes ($p \le p_1$).} Let $x \ge 0$ ($\|x\|_2 = 1$) be the Perron eigenvector of
+$L_p(\sigma)$, and set $y = D_\sigma x \ge 0$ ($\|y\|_2 \le 1$). Using $y^{\mathsf T}L_p y \le y^{\mathsf T}\widetilde{L}_p y$
+in the right half of \eqref{eq:18rho-sandwich} yields
+\[
+  \lambda_{\max}(L_p(\sigma)) - \lambda_{\max}(K_p(\sigma))
+  \le y^{\mathsf T}L_p y - y^{\mathsf T}K_p y
+  \le (M_p^2 - 1)\bigl(M_p - \lambda_{\max}(L_p(\sigma))\bigr).
+\]
+To bound $M_p - \lambda_{\max}(L_p(\sigma))$, test $L_p(\sigma)$ on the unit sine vector
+$v_j = \sqrt{2/k}\sin(\pi j/k)$ ($1 \le j \le k-1$, $v_0 = 0$), which avoids index $0$ and is an exact
+eigenvector of the interior tridiagonal block of $L_p$:
+\[
+  \lambda_{\max}(L_p(\sigma)) \ge v^{\mathsf T}L_p(\sigma)v
+  \ge p^{-\sigma k}\Bigl(M_p - \frac{\pi^2\sqrt p}{(p-1)k^2}\Bigr)
+  \ge M_p - M_p\sigma k\ln p - \frac{\pi^2\sqrt p}{(p-1)k^2}.
+\]
+Choosing $k = \lceil(2\pi^2\sqrt p/((p-1)M_p\sigma\ln p))^{1/3}\rceil$ when the bracket is at least $1$ (and
+using the trivial bound $M_p - \lambda_{\max}(L_p(\sigma)) \le M_p - 1 = 2/(\sqrt p - 1)$ otherwise) gives
+$M_p - \lambda_{\max}(L_p(\sigma)) \le C_1 M_p p^{-1/6}(\sigma\ln p)^{2/3}$ for all $p \le p_1$. Since
+$M_p^2 - 1 = 4\sqrt p/(\sqrt p - 1)^2 = O(p^{-1/2})$, we obtain
+$\lambda_{\max}(L_p(\sigma)) - \lambda_{\max}(K_p(\sigma)) \le C_2 p^{-2/3}(\sigma\ln p)^{2/3}$.
+In the opposite direction, let $x \ge 0$ ($\|x\|_2 = 1$) be the Perron eigenvector of $K_p(\sigma)$ and
+$y = D_\sigma x \ge 0$. By the left half of \eqref{eq:18rho-sandwich} and \eqref{eq:18rho-sbp},
+\[
+  \lambda_{\max}(K_p(\sigma)) - \lambda_{\max}(L_p(\sigma))
+  \le y^{\mathsf T}(\widetilde{L}_p - L_p)y \le \frac{3}{p-1}(y_0^2 + y_1^2),
+\]
+while the discrete Sobolev inequality $y_j^2 = -\sum_{m\ge j}(y_{m+1}^2 - y_m^2) \le 2\|y\|_2\bigl(\sum_{m\ge 0}(y_{m+1}-y_m)^2\bigr)^{1/2}$
+($j = 0,1$) combined with \eqref{eq:18rho-sbp} and $M_p - \lambda_{\max}(K_p(\sigma)) \le M_p^2(M_p - \lambda_{\max}(L_p(\sigma)))$
+gives $y_0^2 + y_1^2 \le 4\sqrt{(p-1)p^{-1/2}(M_p - \lambda_{\max}(K_p(\sigma)))} \le C_3 p^{1/6}(\sigma\ln p)^{1/3}$,
+so $\lambda_{\max}(K_p(\sigma)) - \lambda_{\max}(L_p(\sigma)) \le C_4 p^{-5/6}(\sigma\ln p)^{1/3}$. Summing both
+bounds over $p \le p_1$ via the prime number theorem gives
+\[
+  \sum_{p \le p_1}\Bigl|\ln\frac{\lambda_{\max}(L_p(\sigma))}{\lambda_{\max}(K_p(\sigma))}\Bigr|
+  = O\Bigl(\frac{\sigma^{2/3}p_1^{1/3}}{(\ln p_1)^{1/3}} + \frac{\sigma^{1/3}p_1^{1/6}}{(\ln p_1)^{2/3}}\Bigr)
+  = O\Bigl(\frac{1}{\ln(1/\sigma)}\Bigr).
+\]
+
+\emph{Large primes ($p > p_1$).} For $p > p_1$ and $\sigma < e^{-4}$, $\ln p > \ln(1/\sigma)$ and
+$p^\sigma - 1 \ge \sigma\ln p > 4/\sqrt p \ge 2(M_p - 1)$, so $p^\sigma - M_p \ge \frac{1}{2}(p^\sigma - 1)$.
+Partitioning $L_p(\sigma)$ (or $K_p(\sigma)$) around its $(0,0)$ entry $1$ with off-diagonal vector $u$ and
+trailing block $A$ ($\|A\|_{\mathrm{op}} \le p^{-\sigma}M_p < 1$), its unit Perron eigenvector $x = (x_0, x_{>0})$
+satisfies $(\lambda I - A)x_{>0} = x_0 u$ with $\lambda \ge 1$, so $\|x_{>0}\|_2 \le \|u\|_2/(1 - p^{-\sigma}M_p)$.
+Since $y_j = p^{-\sigma j/2}x_j$ satisfies $\|y_{>0}\|_2 \le p^{-\sigma/2}\|x_{>0}\|_2$ and $\|u\|_2 = O(p^{-(1+\sigma)/2})$,
+both Perron vectors obey $\|y_{>0}\|_2 \le 4/(\sqrt p\,(p^\sigma - 1))$. On $y \ge 0$:
+\begin{itemize}
+\item dropping the negative $|i-j| \ge 2$ entries of $L_p - K_p$ gives
+  $y^{\mathsf T}(L_p - K_p)y \le \frac{2}{p-1}\|y_{>0}\|_2^2 + \frac{2}{p^{3/2}}\|y_{>0}\|_2 + \frac{2}{\sqrt p(p-1)}\|y_{>0}\|_2^2 = O\bigl(\frac{1}{p^2(p^\sigma - 1)^2} + \frac{1}{p^2(p^\sigma - 1)}\bigr)$;
+\item dropping the negative $|i-j| \le 1$ entries of $K_p - L_p$ gives
+  $y^{\mathsf T}(K_p - L_p)y \le 2y_0\sum_{j\ge 2}p^{-j/2}y_j + \bigl(\sum_{|k|\ge 2}p^{-|k|/2}\bigr)\|y_{>0}\|_2^2 = O\bigl(\frac{1}{p^2(p^\sigma - 1)} + \frac{1}{p^2(p^\sigma - 1)^2}\bigr)$.
+\end{itemize}
+Summing over $p > p_1$ using $p^\sigma - 1 \ge \sigma\ln p$ yields
+$O\bigl(\frac{1}{\sigma^2 p_1(\ln p_1)^3} + \frac{1}{\sigma p_1(\ln p_1)^2}\bigr) = O\bigl(\frac{1}{\ln(1/\sigma)}\bigr)$.
+Combining both ranges completes the proof.
+\end{proof}
+
+Our script \texttt{c23\_rho\_second\_order.py} verifies the operator inequalities \eqref{eq:18rho-sandwich},
+the summation-by-parts identity \eqref{eq:18rho-sbp}, and the per-prime sine bounds across $p \le 10{,}007$.
+We still do not recognize $2.57$ as any known constant, and \cref{thm:18rho} confirms that the grand-canonical
+peak at $\RhoPeakVal$ is purely a finite-scale maximum that eventually returns to $1$.
 
 %-------------------------------------------------------------------------------------------------------
 \section{The butterfly of a number}\label{sec:18butterfly}
@@ -841,7 +939,7 @@ The butterfly read as a number's musical form; the instrument & new presentation
 instrument.\\
 The harmonic form, Proposition~\ref{prop:18harmonic} & new, as far as we found & One line from
 \cref{prop:oq-gram}. The harmonic numbers make it worth stating.\\
-The tridiagonal mirror, KMS deficits, and damped Euler bounds (Propositions~\ref{prop:18tridiag}, \ref{prop:18euler-ub} and \cref{thm:18kms}) & new, as far as we found & Sum-free mirror $M_S \sim G_S^{-1}$ for any divisor-closed $S$; exact $M_p^2$ deficit ratio explaining Table~\ref{tab:18smooth}; grand-canonical ratio $\rho(\sigma)$ peaking at $\RhoPeakVal$ and declining slowly (Table~\ref{tab:18rho}). \addedon{\revL}\\
+The tridiagonal mirror, KMS deficits, damped Euler bounds, and asymptotic symmetry of $\rho(\sigma)$ (Propositions~\ref{prop:18tridiag}, \ref{prop:18euler-ub} and Theorems~\ref{thm:18kms}, \ref{thm:18rho}) & new, as far as we found & Sum-free mirror $M_S \sim G_S^{-1}$ for any divisor-closed $S$; exact $M_p^2$ deficit ratio explaining Table~\ref{tab:18smooth}; grand-canonical ratio $\rho(\sigma)$ proved to satisfy $|\ln\rho(\sigma)| = O(1/\ln(1/\sigma)) \to 0$ as $\sigma \to 0^+$ (Table~\ref{tab:18rho}). \addedon{\revL}\\
 The ratio of the two ends, Tables~\ref{tab:18ratio} and~\ref{tab:18smooth} & new computation & To
 $m=3\times10^{7}$. The exact cases of Proposition~\ref{prop:18exact} are elementary.\\
 Conjunction figures, Proposition~\ref{prop:18conj} & new presentation & The cycles are ancient and the

@@ -147,6 +147,44 @@ The cut $d \le m$ and the subtracted sum are handled exactly as in \cref{lem:th-
 
 \paragraph{Evidence.} The two extremes track each other closely at computable sizes (\cref{tab:th-ratio}): $1/\lambda_{\min}$ is about $\ThRatioLo$ to $\ThRatioHi$ times $\lambda_{\max}$ from $m = 500$ to $3\times10^6$, the ratio drifting down slowly. We have no proof that the ratio stays bounded; \cref{thm:th-top,thm:th-min} only say that the two logarithms are asymptotically equal.
 
+\begin{theorem}[second-order asymptotic for both extremes]\label{thm:th-top2}
+\addedon{\revL} As $m \to \infty$,
+\[
+  \ln\lambda_{\max}(C_m) = 2\sqrt{\frac{\ln m}{\ln\ln m}}
+  \Bigl(1 + \frac{\ln\ln\ln m}{2\ln\ln m} + O\Bigl(\frac{1}{\ln\ln m}\Bigr)\Bigr),
+\]
+and the same holds for $\ln\bigl(1/\lambda_{\min}(C_m)\bigr)$, $\ln\lambda_{\max}(G_m)$ and $\ln\bigl(1/\lambda_{\min}(G_m)\bigr)$.
+\end{theorem}
+
+\begin{proof}
+Write $L = \ln m$ and set $y = e^4 L/\ln L$, so $\ln y = \ln L - \ln\ln L + 4$. By the prime number theorem in the form $\theta(t) = \sum_{p\le t}\ln p = t + O(t/(\ln t)^2)$ and partial summation,
+\[
+  \sum_{p > y}\frac{1}{p\ln p} = \frac{1}{\ln y} + O\Bigl(\frac{1}{(\ln y)^2}\Bigr),
+  \qquad
+  \sum_{p > y}\frac{1}{p^2(\ln p)^2} = O\Bigl(\frac{1}{y(\ln y)^3}\Bigr).
+\]
+\emph{Upper bound.} Take $\sigma = 1/\sqrt{L\ln y}$ in \cref{lem:th-upper}. For $p > y$, $p(p^\sigma - 1) \ge p\sigma\ln p \ge y\sigma\ln y \gg \sqrt{L/\ln L} \to \infty$, so $-\ln(1 - 1/(p(p^\sigma - 1))) = 1/(p(p^\sigma - 1)) + O(1/(p^2\sigma^2\ln^2 p))$. Summing over $p > y$ gives $\sigma^{-1}\bigl(1/\ln y + O(1/(\ln y)^2)\bigr) + O(1/(\sigma^2 y(\ln y)^3)) = \sqrt{L/\ln y}\bigl(1 + O(1/\ln L)\bigr)$. The small-prime product contributes $\sum_{p \le y} 2\ln(1 - p^{-1/2})^{-1} = O(\sqrt y/\ln y) = O(\sqrt{L/\ln L}/\ln L)$, and $\sigma L = \sqrt{L/\ln y}$. Adding the two gives
+\[
+  \ln\lambda_{\max}(G_m) \le 2\sqrt{\frac{L}{\ln y}}\Bigl(1 + O\Bigl(\frac{1}{\ln L}\Bigr)\Bigr)
+  = 2\sqrt{\frac{L}{\ln L}}\Bigl(1 + \frac{\ln\ln L}{2\ln L} + O\Bigl(\frac{1}{\ln L}\Bigr)\Bigr).
+\]
+The same choice of $y$ and $\sigma$ in the Schur upper bound for $N$ (\cref{thm:th-min}) gives the identical upper bound for $\ln(1/\lambda_{\min}(C_m))$ (the extra term $\sum_{p>y}p^{-\sigma}/(p-1) = O(\ln L)$ is absorbed into the $O(1/\ln L)$ relative error).
+
+\emph{Lower bound.} In \cref{lem:th-lower}, take $f_p = \alpha/(\sqrt p\ln p)$ for $y < p \le z := \exp((\ln L)^2)$ and $f_p = 0$ otherwise, with $\sigma = (\ln L)^{-3}$ and $\alpha = \sqrt{L\ln y}\bigl(1 - C_1/\ln L\bigr)$ for a sufficiently large constant $C_1 > 0$. On $(y, z]$, $\sigma\ln p \le 1/\ln L$, so $p^\sigma - 1 \le \sigma\ln p\cdot(1 + C_0/\ln L)$, and $f_p \le \alpha/(\sqrt y\ln y) \le e^{-1}$ for large $L$. Moreover $\sum_{y < p \le z}(p\ln p)^{-1} = 1/\ln y + O(1/(\ln y)^2)$ since $1/\ln z = 1/(\ln L)^2$. Hence the exponent of the second product in \cref{lem:th-lower} is at most
+\[
+  \sigma\Bigl(1 + \frac{C_0}{\ln L}\Bigr)\alpha^2\Bigl(\frac{1}{\ln y} + \frac{C_2}{(\ln y)^2}\Bigr) + O(\sigma\alpha\ln\ln L)
+  \le \sigma L\Bigl(1 - \frac{1}{\ln L}\Bigr)
+\]
+for $C_1$ large enough, so $m^{-\sigma}$ times that product is at most $\exp(-L/(\ln L)^4) \to 0$. The third product is at most $\exp(-\sum f_p^2/8) \to 0$ because $\sum f_p^2 \sim \alpha^2/(2(\ln y)^2) \asymp L/\ln L \to \infty$. Finally, the main product has logarithm
+\[
+  \sum_{y < p \le z}\ln\Bigl(1 + \frac{2f_p}{\sqrt p(1 + f_p^2)}\Bigr)
+  = 2\alpha\sum_{y < p \le z}\frac{1}{p\ln p} - O\Bigl(\alpha^3\sum_{p>y}\frac{1}{p^2(\ln p)^3} + \alpha^2\sum_{p>y}\frac{1}{p^2(\ln p)^2}\Bigr).
+\]
+Both error sums are $O(\sqrt{L/\ln L}/\ln L)$, leaving $2\sqrt{L/\ln y}\bigl(1 - O(1/\ln L)\bigr) = 2\sqrt{L/\ln L}\bigl(1 + \frac{\ln\ln L}{2\ln L} - O(\frac{1}{\ln L})\bigr)$. The same $f_p$, $y$, $z$ and $\sigma$ in the proof of \cref{thm:th-min} give the matching lower bound for $\ln(1/\lambda_{\min}(C_m))$.
+\end{proof}
+
+Notice the positive sign of the second-order term $+\frac{\ln\ln\ln m}{2\ln\ln m}$: at $m = 10^6$ it raises the leading asymptotic by $+18.4\%$ (and still $+15.6\%$ at $m = 10^{100}$), which explains why the ratio $\ln\lambda_{\max}/\sqrt{L/\ln L}$ in \cref{tab:th-mat} climbs past $2$ at computable sizes before its ultra-slow descent back to $2$.
+
 \begin{table}[t]
 \centering
 \caption[The two extreme eigenvalues of $C_m$]{The largest and smallest eigenvalues of $C_m$ (Lanczos method, for $C_m$ and for $C_m^{-1}$ in the form of \cref{prop:th-inv}), the ratio $(1/\lambda_{\min})/\lambda_{\max}$, and the mean of $1/\lambda$, $\operatorname{tr}C_m^{-1}/(m-1)$. The $\lambda_{\max}$ column reproduces \cref{tab:oq-top}.}
@@ -789,7 +827,7 @@ question & new in this round & status \\
 
 \paragraph{Still open,} in order of how reachable they look.
 \begin{itemize}
-\item A second-order term for $\lambda_{\max}(C_m)$. The proofs as written give a relative error no better than about $\ln\ln\ln m/\ln\ln m$; Soundararajan's analysis suggests $1/\sqrt{\ln\ln m}$ is attainable, and the data ask for a description of the small-prime factor that dominates at computable sizes.
+\item A second-order term for $\lambda_{\max}(C_m)$. (Update \addedon{\revL}: \cref{thm:th-top2} now establishes the exact second-order term $+\frac{\ln\ln\ln m}{2\ln\ln m}$ with $O(1/\ln\ln m)$ relative error for both $\ln\lambda_{\max}(C_m)$ and $\ln(1/\lambda_{\min}(C_m))$; pinning down the $O(1/\ln\ln m)$ constant and the finite-size small-prime factor remains open.)
 \item Whether $(1/\lambda_{\min})/\lambda_{\max}$ tends to a constant. It is $\ThRatioLo$ to $\ThRatioHi$ for every $m$ in \cref{tab:th-ratio}.
 \item A description of the limiting law $\nu$: whether it has a closed-form density and matching lower tail bounds. (Update \addedon{\revL}: $\int\lambda^{-1}\,d\nu = \kappa$, $\int\ln\lambda\,d\nu = \sum_p p^{-1}\ln(1-1/p)$, $\nu(\{0\}) = 0$, the finiteness of all integer moments, $\kappa_2 = \UpKappaTwo\ldots$, and the sharp super-lognormal upper tail bounds $\exp(-(\tfrac{1}{2}+o(1))(\ln x)^2\ln\ln x)$ at both $0$ and $\infty$ are now proved in \cref{thm:th-moments,cor:th-fatou,prop:th-kappa2,thm:th-tails}.)
 \item For $e$, an asymptotic for the count of prime denominators among $n \equiv 1 \pmod 3$. This is as hard as the Fibonacci prime problem. (Update \addedon{\revL}: \cref{prop:th-palindrome} now proves the palindrome symmetry of $q_{3k+1}(e) \bmod M$ and $\gcd(q_{3k+1}(e), 30) = 1$, and the $3.4$ local factor is independently verified.)
