@@ -304,7 +304,45 @@ $m$ & $\operatorname{tr}(G_m^{-2})/m$ & $\operatorname{tr}(C_m^{-2})/(m-1)$ & $\
 \end{tabular}
 \end{table}
 
-\paragraph{Status of Question 5.} The extremes are answered to leading order (\cref{thm:th-top,thm:th-min}, proved), a limiting law $\nu$ exists (\cref{thm:th-law}, proved), all positive and negative integer moments of $C_m$ converge to those of $\nu$ (\cref{thm:th-moments}, proved), all four earlier bulk constants plus $\kappa_2 = \UpKappaTwo\ldots$ are exact properties of $\nu$, and $\nu$ has no atom at $0$ and decays faster than any power at both $0$ and $\infty$ (\cref{cor:th-fatou,prop:th-kappa2}, proved). Still open: a closed-form density for $\nu$ and whether the weak level repulsion of Section~\ref{sec:ob5} survives in the limit.
+\begin{theorem}[sharp two-sided tails of $\nu$]\label{thm:th-tails}
+\addedon{\revL} As $k \to \infty$, the positive and negative integer moments of $\nu$ satisfy
+\[
+  \ln M_k \le \Bigl(\frac{1}{2} + o(1)\Bigr)\frac{k^2}{\ln k},
+  \qquad
+  \ln \kappa_k \le \Bigl(\frac{1}{2} + o(1)\Bigr)\frac{k^2}{\ln k}.
+\]
+Consequently, as $\Lambda \to \infty$ and $\varepsilon \to 0^+$,
+\[
+  \nu([\Lambda,\infty)) \le \exp\Bigl(-\Bigl(\frac{1}{2} + o(1)\Bigr)(\ln\Lambda)^2\ln\ln\Lambda\Bigr),
+  \qquad
+  \nu([0,\varepsilon]) \le \exp\Bigl(-\Bigl(\frac{1}{2} + o(1)\Bigr)\Bigl(\ln\frac{1}{\varepsilon}\Bigr)^2\ln\ln\frac{1}{\varepsilon}\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+For $p$ prime and $\sigma > 0$, define the damped single-prime operator $K_p(\sigma)_{i,j} = p^{-\sigma(i+j)/2 - |i-j|/2}$ on $\ell^2(\Z_{\ge 0})$ (with spectral norm at most $M_p = (\sqrt p+1)/(\sqrt p-1)$). In step~1 of \cref{thm:th-moments}, dropping the constraint $\min e_j = 0$ gives $\operatorname{tr}(K_p(1/k)^k)$, while shifting $e_j \mapsto e_j - 1$ on tuples with $\min e_j \ge 1$ multiplies each weight by $p^{-1}$; hence $F_k(p) = (1 - 1/p)\operatorname{tr}(K_p(1/k)^k)$. Deleting the first $r$ rows and columns of $K_p(1/k)$ leaves $p^{-r/k}K_p(1/k)$, so by Cauchy interlacing its eigenvalues $\lambda_0 \ge \lambda_1 \ge \cdots \ge 0$ satisfy $\lambda_r \le p^{-r/k}\lambda_0$ for every $r \ge 0$. Raising to the $k$th power and summing over $r$ yields
+\[
+  F_k(p) = \Bigl(1 - \frac{1}{p}\Bigr)\sum_{r=0}^\infty \lambda_r^k
+  \le \Bigl(1 - \frac{1}{p}\Bigr)\lambda_0^k\sum_{r=0}^\infty p^{-r}
+  = \lambda_{\max}\bigl(K_p(\tfrac{1}{k})\bigr)^k.
+\]
+Split the Euler product $M_k \le \prod_p F_k(p)$ at $y = k^2/(\ln k)^{3/2}$. For $p \le y$, $\lambda_{\max}(K_p(1/k)) \le M_p$, so $k\sum_{p \le y}\ln M_p = O(k\sqrt y/\ln y) = O(k^2/(\ln k)^{7/4}) = o(k^2/\ln k)$. For $p > y$, write $K_p(1/k)$ in block form with top-left entry $1$, off-diagonal vector $u$ ($\|u\|_2^2 = (p^{1+1/k}-1)^{-1}$), and trailing block $A$ ($\|A\|_{\mathrm{op}} \le p^{-1/k}M_p$). Since $(M_p - 1)/(p^{1/k} - 1) \le (2/\sqrt p)/((\ln p)/k) = O((\ln k)^{-1/4}) = o(1)$, we have $1 - \|A\|_{\mathrm{op}} \ge (1 - o(1))(1 - p^{-1/k})$, and the variational block bound $x_0^2 + 2x_0u^{\mathsf T}y + y^{\mathsf T}Ay \le 1 + \|u\|_2^2/(1 - \|A\|_{\mathrm{op}})$ gives
+\[
+  \lambda_{\max}\bigl(K_p(\tfrac{1}{k})\bigr) \le 1 + \frac{1 + o(1)}{p(p^{1/k} - 1)}.
+\]
+Summing $k\ln\lambda_{\max}(K_p(1/k))$ over $p > y$ via \eqref{eq:th-pnt} gives $(1 + o(1))k^2\sum_{p > y}(p\ln p)^{-1} = (1 + o(1))k^2/\ln y = (\tfrac{1}{2} + o(1))k^2/\ln k$.
+
+For $\kappa_k$, let $\widetilde{L}_p$ be the constant-entry tridiagonal Toeplitz matrix with $(p+1)/(p-1)$ on the diagonal and $\sqrt p/(p-1)$ on the first off-diagonals (norm $M_p$), and $\widetilde{L}_p(1/k)_{i,j} = p^{-(i+j)/(2k)}(\widetilde{L}_p)_{i,j}$. In step~2 of \cref{thm:th-moments}, every local factor of $R_m$ at $p \mid b_1\cdots b_k$ is bounded in magnitude by $\widetilde{L}_p$ uniformly in $v_p(g) \ge 0$, so $\kappa_k \le C_k^*\prod_p\widetilde{F}_k(p)$ with
+\[
+  \widetilde{F}_k(p) = 1 + \Bigl(1 - \frac{1}{p}\Bigr)\operatorname{tr}\bigl(\widetilde{L}_p(\tfrac{1}{k})^k\bigr) - \Bigl(\frac{p+1}{p-1}\Bigr)^k
+  \le 1 + \lambda_{\max}\bigl(\widetilde{L}_p(\tfrac{1}{k})\bigr)^k - \Bigl(\frac{p+1}{p-1}\Bigr)^k
+\]
+by the same shift-invariance and interlacing argument. Here $\ln C_k^* \le \sum_{p\le 2k}2k/(p-1) + \sum_{p>2k}2ek/(p(p-1)) = O(k\ln\ln k) = o(k^2/\ln k)$. Splitting $\prod_p\widetilde{F}_k(p)$ at $y = k^2/(\ln k)^{3/2}$ and $z = k^2\ln k$: primes $p \le y$ contribute at most $k\sum_{p\le y}\ln M_p = o(k^2/\ln k)$; on $y < p \le z$, $\sum_{y<p\le z}k\ln((p+1)/(p-1)) = O(k\ln\ln k/\ln k) = o(k)$; and on $p > y$ the block bound gives $\lambda_{\max}(\widetilde{L}_p(1/k)) \le (p+1)/(p-1) + (1+o(1))/(p(p^{1/k}-1))$, whose $k$th power sums to $(\tfrac{1}{2} + o(1))k^2/\ln k$ (on $p > z$, both $k/(p(p^{1/k}-1)) = o(1)$ and $((p+1)/(p-1))^k = 1 + o(1)$). Finally, choosing $k = \lfloor\ln\Lambda\cdot\ln\ln\Lambda\rfloor$ in $\nu([\Lambda,\infty)) \le M_k\Lambda^{-k}$ (and $k = \lfloor\ln(1/\varepsilon)\cdot\ln\ln(1/\varepsilon)\rfloor$ in $\nu([0,\varepsilon]) \le \kappa_k\varepsilon^k$) yields both tail bounds.
+\end{proof}
+
+Notice that the constant $\frac{1}{2}$ matches the extreme-eigenvalue scale of \cref{thm:th-top,thm:th-min}: at $\Lambda = \exp((2 + o(1))\sqrt{\ln m/\ln\ln m})$, we have $\frac{1}{2}(\ln\Lambda)^2\ln\ln\Lambda = (1 + o(1))\ln m$, giving $\exp(-(\frac{1}{2} + o(1))(\ln\Lambda)^2\ln\ln\Lambda) = m^{-1 + o(1)}$. Our script \texttt{c22\_mirror\_tails.py} checks the trace-to-spectral-radius inequality $F_k(p) \le \lambda_{\max}(K_p(1/k))^k$ and its $\widetilde{L}_p$ counterpart across $p \le 29$ and $k \le 10$.
+
+\paragraph{Status of Question 5.} The extremes are answered to leading order (\cref{thm:th-top,thm:th-min}, proved), a limiting law $\nu$ exists (\cref{thm:th-law}, proved), all positive and negative integer moments of $C_m$ converge to those of $\nu$ (\cref{thm:th-moments}, proved), all four earlier bulk constants plus $\kappa_2 = \UpKappaTwo\ldots$ are exact properties of $\nu$, $\nu$ has no atom at $0$, and both tails decay at least as fast as $\exp(-(\frac{1}{2} + o(1))(\ln x)^2\ln\ln x)$ (\cref{cor:th-fatou,prop:th-kappa2,thm:th-tails}, proved). Still open: a closed-form density for $\nu$ and whether the weak level repulsion of Section~\ref{sec:ob5} survives in the limit.
 
 \section{Question 1: the number e, completed}\label{sec:th2}
 \addednote{\revC}
@@ -753,7 +791,7 @@ question & new in this round & status \\
 \begin{itemize}
 \item A second-order term for $\lambda_{\max}(C_m)$. The proofs as written give a relative error no better than about $\ln\ln\ln m/\ln\ln m$; Soundararajan's analysis suggests $1/\sqrt{\ln\ln m}$ is attainable, and the data ask for a description of the small-prime factor that dominates at computable sizes.
 \item Whether $(1/\lambda_{\min})/\lambda_{\max}$ tends to a constant. It is $\ThRatioLo$ to $\ThRatioHi$ for every $m$ in \cref{tab:th-ratio}.
-\item A description of the limiting law $\nu$: whether it has a closed-form density and exact tail rate. (Update \addedon{\revL}: $\int\lambda^{-1}\,d\nu = \kappa$, $\int\ln\lambda\,d\nu = \sum_p p^{-1}\ln(1-1/p)$, $\nu(\{0\}) = 0$, the finiteness of all integer moments, $\kappa_2 = \UpKappaTwo\ldots$, and super-polynomial decay at both $0$ and $\infty$ are now proved in \cref{thm:th-moments,cor:th-fatou,prop:th-kappa2}.)
+\item A description of the limiting law $\nu$: whether it has a closed-form density and matching lower tail bounds. (Update \addedon{\revL}: $\int\lambda^{-1}\,d\nu = \kappa$, $\int\ln\lambda\,d\nu = \sum_p p^{-1}\ln(1-1/p)$, $\nu(\{0\}) = 0$, the finiteness of all integer moments, $\kappa_2 = \UpKappaTwo\ldots$, and the sharp super-lognormal upper tail bounds $\exp(-(\tfrac{1}{2}+o(1))(\ln x)^2\ln\ln x)$ at both $0$ and $\infty$ are now proved in \cref{thm:th-moments,cor:th-fatou,prop:th-kappa2,thm:th-tails}.)
 \item For $e$, an asymptotic for the count of prime denominators among $n \equiv 1 \pmod 3$. This is as hard as the Fibonacci prime problem. (Update \addedon{\revL}: \cref{prop:th-palindrome} now proves the palindrome symmetry of $q_{3k+1}(e) \bmod M$ and $\gcd(q_{3k+1}(e), 30) = 1$, and the $3.4$ local factor is independently verified.)
 \item A rigorous almost-everywhere version of \cref{heur:th-inter}. (Update \addedon{\revL}: the exact expectation up to denominator bound $X$, growing like $2\ln X$, is now proved in \cref{thm:th-inter-exact}.)
 \item Anything at all about $\pi$ itself. Nothing here, or anywhere, touches it.

@@ -9,8 +9,8 @@ chapter adds physics and astrophysics, and asks one question of them: where do t
 earlier chapters appear both in very small things and in very large ones? We found four places where the
 answer is exact or measurable, and a fifth section returns to Kepler, whose work runs through all of them.
 None of the physics is ours. What we add is the reading through the continued fraction, several
-computations, and two new exact statements about the correlation matrix
-(Propositions~\ref{prop:18mirror} and~\ref{prop:18harmonic}).
+computations, and exact statements about the correlation matrix
+(Propositions~\ref{prop:18mirror}, \ref{prop:18harmonic}, \ref{prop:18tridiag}, \ref{prop:18euler-ub} and \cref{thm:18kms}).
 
 A warning first. This subject is full of numerology: the Titius--Bode ``law'' of planetary distances and
 Dirac's large-number coincidences are the classic cases of patterns that explain nothing. The discipline
@@ -280,6 +280,44 @@ every coincidence $n$ counts, with weight $1/(n-1)$. For the bottom
 $n/b$ are square-free. In the gcd matrix the first of these is the harmonic series itself: the entry for
 two rhythms is a harmonic number, $H_k$, where $k$ is how many times they coincide before the horizon.
 
+\paragraph{The mirror without a sum.} \addedon{\revL} For the gcd matrix $G_m$ (and in fact on any finite
+divisor-closed set of integers, such as the $y$-smooth numbers of Table~\ref{tab:18smooth} or the powers
+of a single prime), the inverse can be written in a sum-free form that puts $G_m$ and $G_m^{-1}$ on
+identical multiplicative footing.
+
+\begin{proposition}[the tridiagonal tensor-product mirror]\label{prop:18tridiag}
+\addedon{\revL} Let $S \subset \N$ be any finite divisor-closed set ($a \in S,\, d \mid a \implies d \in S$),
+and let $G_S = [\gcd(a,b)/\sqrt{ab}]_{a,b \in S}$. Then $G_S^{-1}$ is isospectral to the entrywise
+non-negative, locally tridiagonal Kronecker truncation
+\[
+  M_S = \Bigl[\prod_p (L_p)_{v_p(a),\,v_p(b)}\Bigr]_{a,b \in S},
+\]
+where for each prime $p$, $L_p$ is the symmetric tridiagonal matrix on $\Z_{\ge 0}$ with entries
+$(L_p)_{0,0} = 1$, $(L_p)_{e,e} = (p+1)/(p-1)$ for $e \ge 1$, $(L_p)_{0,1} = (L_p)_{1,0} = 1/\sqrt{p-1}$,
+$(L_p)_{e,e+1} = (L_p)_{e+1,e} = \sqrt{p}/(p-1)$ for $e \ge 1$, and $(L_p)_{i,j} = 0$ for $|i-j| \ge 2$.
+\end{proposition}
+
+\begin{proof}
+Because $S$ is divisor-closed, the divisor matrix $(V_S)_{a,d} = \mathbf{1}_{d\mid a}$ on $S$ has inverse
+$(V_S^{-1})_{a,d} = \mu(a/d)\mathbf{1}_{d\mid a}$, so $G_S = B_S^{\mathsf T}B_S$ with
+$B_S = \Phi_S^{1/2}V_S^{\mathsf T}D_S$ ($D_S = \operatorname{diag}(a^{-1/2})$). Thus $G_S^{-1} = B_S^{-1}B_S^{-\mathsf T}$
+is isospectral to $R_S = B_S^{-\mathsf T}B_S^{-1}$, whose $(a,b)$ entry is
+$(\varphi(a)\varphi(b))^{-1/2}\sum_{d\mid\gcd(a,b)} d\,\mu(a/d)\mu(b/d)$, since every divisor of $\gcd(a,b)$
+lies in $S$. Conjugating by $S_{\lambda} = \operatorname{diag}((-1)^{\Omega(a)})$ flips the signs to
+non-negative and factors over primes: evaluating the local sum at $p$ for exponents $(i,j)$ yields
+$(L_p)_{i,j}$ directly.
+\end{proof}
+
+So $G_S$ is the truncation to $S$ of $\bigotimes_p K_p$, and $G_S^{-1}$ is isospectral to the exact same
+truncation of $\bigotimes_p L_p$. Unlike Proposition~\ref{prop:18mirror}, no sum over common multiples
+remains, and $M_S$ is sparse ($M_{a,b} = 0$ unless $|v_p(a) - v_p(b)| \le 1$ for every prime $p$). It also
+shows at a glance why the bottom eigenvector concentrates on small square-free numbers: in $K_p$ the
+diagonal is flat ($1,1,1,\ldots$), so approaching the ceiling $M_p = (\sqrt p+1)/(\sqrt p-1)$ requires
+spreading weight across many powers of $p$, whereas in $L_p$ the diagonal already jumps to $(p+1)/(p-1)$
+at $e = 1$ and the $(0,1)$ edge is $1/\sqrt{p-1} > 1/\sqrt{p}$. Our script \texttt{c22\_mirror\_tails.py}
+checks the eigenvalues of $M_S$ against $G_S^{-1}$ for intervals through $m = 100$ and for the \MirSmoothN{}
+$5$-smooth numbers up to $1{,}000$ (maximum error $\MirMaxErr$).
+
 \paragraph{How far apart are the two ends?} With these forms the two ends can be computed for much larger
 matrices (the divisor sums are done one prime at a time). Table~\ref{tab:18ratio} gives the result.
 
@@ -364,11 +402,128 @@ half the weight of the top vector lies on indices above $47{,}000$, and half the
 vector on indices below $600$: the bottom is made by a few small rhythms, the top by many large ones.
 
 For any fixed set of primes the ratio falls to $1$ as $m$ grows: with powers of $2$ only it is $1.200$,
-$1.117$ and $1.088$ at $m=10^{4}$, $10^{6}$ and $10^{7}$. With all primes it stays near $2.57$, because new
-primes keep arriving as the old ones saturate. Whether that balance has a limit is the open question, and
-the computation cannot decide it. A limit near $2.5$ and a very slow decline are both consistent with
-Table~\ref{tab:18ratio}. We did not recognize $2.57$ as any known constant, and at these sizes it would be
-numerology to try.
+$1.117$ and $1.088$ at $m=10^{4}$, $10^{6}$ and $10^{7}$. On a single prime chain, the bottom's lead can be
+pinned down exactly \addedon{\revL}.
+
+\begin{theorem}[KMS deficit asymmetry]\label{thm:18kms}
+\addedon{\revL} For a prime $p$, let $K_p^{(k)} = [r^{|i-j|}]_{0\le i,j < k}$ ($r = p^{-1/2}$) be the
+$k\times k$ single-prime chain, with infinite-chain ceiling $M_p = (\sqrt p+1)/(\sqrt p-1)$. As $k \to \infty$,
+\[
+  M_p - \lambda_{\max}\bigl(K_p^{(k)}\bigr) = \frac{\pi^2\sqrt p(\sqrt p+1)}{(\sqrt p-1)^3\,k^2} + O_p(k^{-3}),
+  \qquad
+  M_p - \frac{1}{\lambda_{\min}\bigl(K_p^{(k)}\bigr)} = \frac{\pi^2\sqrt p}{(p-1)\,k^2} + O_p(k^{-3}).
+\]
+Hence the ratio of the top and bottom deficits tends to $M_p^2 = \bigl((\sqrt p+1)/(\sqrt p-1)\bigr)^2$, and
+\[
+  \frac{1/\lambda_{\min}\bigl(K_p^{(k)}\bigr)}{\lambda_{\max}\bigl(K_p^{(k)}\bigr)}
+  = 1 + \frac{4\pi^2 p}{(p-1)^2\,k^2} + O_p(k^{-3}).
+\]
+\end{theorem}
+
+\begin{proof}
+The inverse $(K_p^{(k)})^{-1}$ is symmetric tridiagonal with diagonal $1/(1-r^2)$ at $i = 0, k-1$,
+diagonal $(1+r^2)/(1-r^2)$ for $1 \le i \le k-2$, and off-diagonal $-r/(1-r^2)$. Any eigenvector $v$ with
+eigenvalue $\mu = (1+r^2-2r\cos\theta)/(1-r^2)$ ($\theta \in (0,\pi)$) satisfies the interior recurrence
+$v_{j-1} + v_{j+1} = 2\cos\theta\,v_j$ and the boundary conditions $v_1 = (2\cos\theta - r)v_0$,
+$v_{k-2} = (2\cos\theta - r)v_{k-1}$. The ansatz $v_j = \sin((j+1)\theta) - r\sin(j\theta)$ satisfies the
+interior recurrence and the $j=0$ condition identically; imposing the $j=k-1$ condition yields the
+Kac--Murdock--Szeg\H{o} secular equation
+\[
+  \tan(k\theta) = -\frac{(1-r^2)\sin\theta}{(1+r^2)\cos\theta - 2r}.
+\]
+The largest eigenvalue of $K_p^{(k)}$ corresponds to the smallest root $\theta_1 \in (0,\pi/k)$, where
+$\tan(k\theta_1) = -M_p\theta_1 + O_p(k^{-3})$, giving $\theta_1 = \pi/(k + M_p) + O_p(k^{-3})$ and
+$\lambda_{\max} = (1-r^2)/((1-r)^2 + r\theta_1^2 + O(\theta_1^4)) = M_p(1 - r\theta_1^2/(1-r)^2) + O_p(k^{-3})$.
+The reciprocal of the smallest eigenvalue corresponds to the largest root $\theta_k = \pi - \phi$ with
+$\phi \in (0,\pi/k)$, where $\tan(k\phi) = -M_p^{-1}\phi + O_p(k^{-3})$, giving
+$\phi = \pi/(k + M_p^{-1}) + O_p(k^{-3})$ and
+$1/\lambda_{\min} = ((1+r)^2 - r\phi^2 + O(\phi^4))/(1-r^2) = M_p - r\phi^2/(1-r^2) + O_p(k^{-3})$.
+Dividing the two leading deficits gives $((1+r)/(1-r))^2 = M_p^2$, and subtracting the relative deficits
+gives $4\pi^2 r^2/((1-r^2)^2 k^2) = 4\pi^2 p/((p-1)^2 k^2)$.
+\end{proof}
+
+This quantifies Table~\ref{tab:18smooth}: for $p=2$, the bottom approaches its ceiling $3+2\sqrt 2$ faster
+than the top by a factor tending to $M_2^2 = \KmsMTwoSq$ (already $\KmsTwoDefRatio$ at $k = 24$, because the
+effective chain lengths are $k + M_2^{-1} \approx 24.17$ against $k + M_2 \approx 29.83$); for $p = 3, 5, 7$
+the asymptotic deficit ratios are $\KmsMThreeSq$, $\KmsMFiveSq$ and $\KmsMSevenSq$ (Table~\ref{tab:18kms}).
+
+\begin{table}[ht]
+\centering
+\caption{Single-prime KMS deficit asymmetry (\cref{thm:18kms}, checked by \texttt{c22\_mirror\_tails.py}):
+ceiling $M_p$, predicted deficit ratio $M_p^2$ against observed ratios at $k = 24$ and $k = 400$, and
+predicted $4\pi^2 p/(p-1)^2$ against observed $k^2((1/\lambda_{\min})/\lambda_{\max} - 1)$ at $k = 400$.}
+\label{tab:18kms}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$p$ & $M_p$ & $M_p^2$ & ratio ($k=24$) & ratio ($k=400$) & $4\pi^2p/(p-1)^2$ & obs.\ ($k=400$) \\
+\midrule
+\KmsTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A damped Euler-product bound and what it predicts for the ratio.} \addedon{\revL}
+Proposition~\ref{prop:18tridiag} also yields a one-line spectral upper bound for both ends of $G_m$.
+
+\begin{proposition}[damped spectral Euler-product bounds]\label{prop:18euler-ub}
+\addedon{\revL} For every $m \ge 1$ and every $\sigma > 0$,
+\[
+  \lambda_{\max}(G_m) \le m^\sigma\prod_p \lambda_{\max}\bigl(K_p(\sigma)\bigr),
+  \qquad
+  \frac{1}{\lambda_{\min}(G_m)} \le m^\sigma\prod_p \lambda_{\max}\bigl(L_p(\sigma)\bigr),
+\]
+where $K_p(\sigma)_{i,j} = p^{-\sigma(i+j)/2}(K_p)_{i,j}$ and $L_p(\sigma)_{i,j} = p^{-\sigma(i+j)/2}(L_p)_{i,j}$.
+Both Euler products converge for every $\sigma > 0$.
+\end{proposition}
+
+\begin{proof}
+Set $D_\sigma = \operatorname{diag}(a^{\sigma/2})_{1\le a\le m}$. For any $x \in \R^m$,
+$x^{\mathsf T}G_m x = (D_\sigma x)^{\mathsf T}(D_\sigma^{-1}G_m D_\sigma^{-1})(D_\sigma x)
+\le m^\sigma\|D_\sigma^{-1}G_m D_\sigma^{-1}\|_{\mathrm{op}}\|x\|^2$.
+Because $D_\sigma^{-1}G_m D_\sigma^{-1}$ is a principal submatrix of $\bigotimes_p K_p(\sigma)$ on
+$\ell^2(\N)$, its norm is at most $\prod_p \lambda_{\max}(K_p(\sigma))$. For all sufficiently large $p$
+($p^{-\sigma}M_p < 1$), writing $K_p(\sigma)$ in block form around $(0,0)$ gives
+$\lambda_{\max}(K_p(\sigma)) \le 1 + (p^{1+\sigma}-1)^{-1}/(1 - p^{-\sigma}M_p) = 1 + O_\sigma(p^{-1-\sigma})$,
+so the product converges. Applying the identical argument to $M_m$ (Proposition~\ref{prop:18tridiag}) gives
+the bound for $1/\lambda_{\min}(G_m) = \lambda_{\max}(M_m)$.
+\end{proof}
+
+Optimized over $\sigma$ (with a rigorous prime-tail bound beyond $p = 200{,}000$), Proposition~\ref{prop:18euler-ub}
+gives $\lambda_{\max}(G_m) \le \EulerUbKFour$ and $1/\lambda_{\min}(G_m) \le \EulerUbLFour$ at $m = 10^4$,
+and $\EulerUbKSix$ and $\EulerUbLSix$ at $m = 10^6$ (roughly ten times tighter than \cref{lem:th-upper} at $m = 10^4$).
+More intriguingly, the ratio of the two Euler products,
+\[
+  \rho(\sigma) = \prod_p \frac{\lambda_{\max}(L_p(\sigma))}{\lambda_{\max}(K_p(\sigma))},
+\]
+acts as a grand-canonical model of $(1/\lambda_{\min}(G_m))/\lambda_{\max}(G_m)$ with Lagrange multiplier
+$\sigma \asymp 1/\sqrt{\ln m\cdot\ln\ln m}$ (Table~\ref{tab:18rho}, evidence). As $\sigma$ decreases,
+$\rho(\sigma)$ rises to a peak of $\RhoPeakVal$ near $\sigma = \RhoPeakSigma$ (matching the plateau near
+$m = 10^5\text{--}10^7$ in Table~\ref{tab:18ratio}) and then declines slowly to $\RhoMinVal$ at
+$\sigma = 0.005$ (which corresponds to $m \sim 10^{3{,}200}$), with $\ln\rho(\sigma)$ shrinking on the slow
+$1/\ln(1/\sigma) \asymp 1/\ln\ln m$ scale. This is numerical evidence, not a proof for $G_m$ itself, but it
+strongly suggests that the slow downward drift past $m = 10^5$ in Table~\ref{tab:18ratio} is real and that
+the ratio eventually returns toward $1$ far beyond computable sizes.
+
+\begin{table}[ht]
+\centering
+\caption{Grand-canonical Euler-product ratio $\rho(\sigma) = \prod_p \lambda_{\max}(L_p(\sigma))/\lambda_{\max}(K_p(\sigma))$
+(\texttt{c22\_mirror\_tails.py}, primes to $200{,}000$): total log-products, contributions to $\ln\rho(\sigma)$
+by prime range, and $\rho(\sigma)$.}\label{tab:18rho}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$\sigma$ & $\ln\prod K_p(\sigma)$ & $\ln\prod L_p(\sigma)$ & $p\le 29$ & $31\le p\le 500$ & $p > 500$ & $\rho(\sigma)$ \\
+\midrule
+\RhoTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+With all primes, whether $(1/\lambda_{\min}(G_m))/\lambda_{\max}(G_m)$ actually tends to $1$ (as $\rho(\sigma)$
+suggests) or to a limit greater than $1$ remains open. We did not recognize $2.57$ as any known constant,
+and the grand-canonical peak at $\RhoPeakVal$ suggests it is simply a finite-$m$ maximum rather than a
+fundamental constant.
 
 %-------------------------------------------------------------------------------------------------------
 \section{The butterfly of a number}\label{sec:18butterfly}
@@ -686,6 +841,7 @@ The butterfly read as a number's musical form; the instrument & new presentation
 instrument.\\
 The harmonic form, Proposition~\ref{prop:18harmonic} & new, as far as we found & One line from
 \cref{prop:oq-gram}. The harmonic numbers make it worth stating.\\
+The tridiagonal mirror, KMS deficits, and damped Euler bounds (Propositions~\ref{prop:18tridiag}, \ref{prop:18euler-ub} and \cref{thm:18kms}) & new, as far as we found & Sum-free mirror $M_S \sim G_S^{-1}$ for any divisor-closed $S$; exact $M_p^2$ deficit ratio explaining Table~\ref{tab:18smooth}; grand-canonical ratio $\rho(\sigma)$ peaking at $\RhoPeakVal$ and declining slowly (Table~\ref{tab:18rho}). \addedon{\revL}\\
 The ratio of the two ends, Tables~\ref{tab:18ratio} and~\ref{tab:18smooth} & new computation & To
 $m=3\times10^{7}$. The exact cases of Proposition~\ref{prop:18exact} are elementary.\\
 Conjunction figures, Proposition~\ref{prop:18conj} & new presentation & The cycles are ancient and the
@@ -701,9 +857,11 @@ The second law in Bohr's atom; Sommerfeld's ellipses & classical & Bohr 1913, So
 \end{table}
 
 Still open, and the one item here that could become a theorem: does the ratio of $1/\lambda_{\min}$ to
-$\lambda_{\max}$ tend to a limit, and if so to what? Propositions~\ref{prop:18mirror}
-and~\ref{prop:18harmonic} reduce it to comparing the Perron eigenvalues of two explicit non-negative
-matrices of the same kind, both built from the common multiples of pairs of rhythms. The computation of
-Section~\ref{sec:18mirror} says the answer for the gcd matrix is close to $2.57$ at every size we can
-reach, that the correlation matrix is converging on the same value from above, and that for any fixed
-set of primes the answer is $1$.
+$\lambda_{\max}$ tend to a limit, and if so to what? Propositions~\ref{prop:18mirror},
+\ref{prop:18harmonic} and~\ref{prop:18tridiag} reduce it to comparing the Perron eigenvalues of two explicit
+non-negative Kronecker truncations ($G_m$ vs.\ $M_m$). The computation of Section~\ref{sec:18mirror} says
+the answer for the gcd matrix is close to $2.57$ at every size we can reach, that the correlation matrix is
+converging on the same value from above, that for any fixed set of primes the answer is $1$ (with the
+bottom approaching its ceiling $M_p^2$ times faster on each prime chain, \cref{thm:18kms}), and that the
+damped Euler-product model $\rho(\sigma)$ peaks at $\RhoPeakVal$ and declines slowly toward $1$ on a
+$1/\ln\ln m$ scale (Table~\ref{tab:18rho}).
