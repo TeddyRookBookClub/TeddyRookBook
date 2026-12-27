@@ -1,0 +1,112 @@
+{{ define "main" }}
+{{- /* /connections/lean-proofs/: dedicated page for all newly formalized and machine-checked Lean 4 theorems
+   across The Rhythm of Numbers (EPalindrome.lean) and Crowding Out the Good (Upgrades.lean).
+   All prose lives in content/connections/lean-proofs/_index.md in first-person singular (one-person project). */ -}}
+{{ partial "inline/ml-css.html" "connections/rhythm/rn.css" }}
+{{ partial "inline/ml-css.html" "connections/rhythm/prime.css" }}
+<style>
+.lp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 1.25rem 0 1.5rem; }
+.lp-stat { border: 1px solid var(--rn-line, #d4dbd6); border-radius: 10px; padding: 0.85rem 1rem; background: var(--rn-card, #fff); }
+.lp-stat-num { font-size: 1.6rem; font-weight: 700; line-height: 1.15; color: var(--rn-ink, #17241c); }
+.lp-stat-lbl { font-size: 0.85rem; color: var(--rn-muted, #4f5f55); margin-top: 0.25rem; }
+.lp-catch { border-left: 4px solid #b45309; background: rgba(180, 83, 9, 0.06); padding: 1rem 1.2rem; border-radius: 0 10px 10px 0; margin: 1.5rem 0; }
+.lp-catch h2 { margin-top: 0; font-size: 1.15rem; }
+.lp-group { border: 1px solid var(--rn-line, #d4dbd6); border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 0.9rem; background: var(--rn-card, #fff); }
+.lp-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.45rem; }
+.lp-group-head h3 { margin: 0; font-size: 1.05rem; }
+.lp-names { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0 0.6rem; }
+.lp-names code { font-size: 0.82rem; padding: 0.14rem 0.42rem; border-radius: 5px; background: rgba(20, 83, 45, 0.08); color: var(--rn-ink, #17241c); }
+.lp-code { overflow-x: auto; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--rn-line, #d4dbd6); background: rgba(0, 0, 0, 0.04); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; line-height: 1.5; }
+.lp-meta { font-size: 0.9rem; color: var(--rn-muted, #4f5f55); margin-top: 0.25rem; }
+@media (prefers-color-scheme: dark) {
+  .lp-catch { background: rgba(245, 158, 11, 0.1); border-left-color: #f59e0b; }
+  .lp-names code { background: rgba(74, 222, 128, 0.12); }
+  .lp-code { background: rgba(255, 255, 255, 0.05); }
+}
+</style>
+
+<article class="rn rn-np">
+<nav class="rn-crumbs" aria-label="Breadcrumbs">
+  <a href="{{ "connections/" | relURL }}">Where Music, Patterns, Math, Chemistry and Physics Meet</a>
+  <span aria-hidden="true">›</span>
+  <span>New Lean-Checked Theorems</span>
+</nav>
+
+<header class="rn-hero">
+  <p class="rn-eyebrow">{{ .Params.eyebrow }} · added {{ partial "connections/rn-date.html" .Params.added }}</p>
+  <h1>{{ .Title }}</h1>
+  <p class="rn-lede">{{ .Params.lede | markdownify }}</p>
+</header>
+
+<section class="lp-stats" aria-label="Verification summary">
+  {{- range .Params.stats }}
+  <div class="lp-stat">
+    <div class="lp-stat-num">{{ .num }}</div>
+    <div class="lp-stat-lbl">{{ .label }}</div>
+  </div>
+  {{- end }}
+</section>
+
+<section class="np-short" aria-labelledby="lp-short-h">
+  <h2 id="lp-short-h" class="rn-h3">The short version</h2>
+  <ul>{{ range .Params.short }}<li>{{ . | markdownify }}</li>{{ end }}</ul>
+</section>
+
+{{- with .Params.catch }}
+<section class="lp-catch" id="lean-catch" aria-labelledby="lp-catch-h">
+  <h2 id="lp-catch-h">{{ .heading }}</h2>
+  {{- range .paras }}<p>{{ . | markdownify }}</p>{{ end }}
+</section>
+{{- end }}
+
+{{- range .Params.papers }}
+<section class="np-sec" id="{{ .id }}" aria-labelledby="{{ .id }}-h">
+  <h2 id="{{ .id }}-h">{{ .title }} <span class="np-tag np-proved">{{ .badge }}</span></h2>
+  <p class="lp-meta">File: <code>{{ .file }}</code> · Running total for this paper: {{ .total }} · <a href="{{ .paper_url | relURL }}">{{ .paper_link_label }} →</a></p>
+  <div class="np-prose">{{ range .intro }}<p>{{ . | markdownify }}</p>{{ end }}</div>
+  {{- range .groups }}
+  <div class="lp-group">
+    <div class="lp-group-head">
+      <h3>{{ .name }}</h3>
+      <span class="np-tag np-proved">{{ .ref }}</span>
+    </div>
+    <div class="lp-names">{{ range .theorems }}<code>{{ . }}</code>{{ end }}</div>
+    <p>{{ .summary | markdownify }}</p>
+  </div>
+  {{- end }}
+</section>
+{{- end }}
+
+{{- with .Params.not_checked }}
+<section class="np-sec" id="not-checked" aria-labelledby="lp-nc-h">
+  <h2 id="lp-nc-h">{{ .heading }}</h2>
+  <div class="np-prose">{{ range .intro }}<p>{{ . | markdownify }}</p>{{ end }}</div>
+  <ul>{{ range .items }}<li>{{ . | markdownify }}</li>{{ end }}</ul>
+</section>
+{{- end }}
+
+{{- with .Params.reproduce }}
+<section class="np-sec" id="reproduce" aria-labelledby="lp-repro-h">
+  <h2 id="lp-repro-h">{{ .heading }}</h2>
+  <div class="np-prose">{{ range .intro }}<p>{{ . | markdownify }}</p>{{ end }}</div>
+  <pre class="lp-code"><code>{{ .commands }}</code></pre>
+  <p class="rn-small rn-muted">{{ .axioms_note | markdownify }}</p>
+</section>
+{{- end }}
+
+<section class="np-sec" aria-labelledby="lp-more-h">
+  <h2 id="lp-more-h">Read the papers</h2>
+  <p class="np-next">
+    <a href="{{ "connections/rhythm-of-numbers/paper/" | relURL }}">The Rhythm of Numbers (paper) →</a>
+    <a href="{{ "economics/crowding/paper/" | relURL }}">Crowding Out the Good (paper) →</a>
+    <a href="{{ "connections/" | relURL }}">Connections hub →</a>
+  </p>
+</section>
+
+<footer class="rn-notes" aria-labelledby="lp-notes-h">
+  <h2 id="lp-notes-h" class="rn-h3">Notes</h2>
+  <ul>{{ range .Params.notes }}<li>{{ . | markdownify }}</li>{{ end }}</ul>
+  <p><a href="{{ "connections/" | relURL }}">← Back to Connections</a></p>
+</footer>
+</article>
+{{ end }}

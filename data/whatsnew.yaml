@@ -2,6 +2,11 @@
 # Shown on /new/ and in the feed at /new/index.xml.
 - date: 2026-12-27
   kind: Site
+  title: "47 new Lean-checked theorems across both papers"
+  url: /connections/lean-proofs/
+  text: "I formalized and machine-checked 47 new theorems in Lean 4 (with Mathlib v4.36.0, zero sorry, standard axioms only) and put them on a dedicated page: 25 in The Rhythm of Numbers (EPalindrome.lean, covering e's denominator and numerator palindromes, forced divisors, and coprimality laws; 137 theorems total) and 22 in Crowding Out the Good (Upgrades.lean, covering the highest first peak, Fate 2 Hopf period bounds, supercritical Hopf bifurcation, settled-state stability, hump-shaped network-effect quality, the K-venue Potts chase, the revival race, and the Möbius golden-ratio bridge; 358 theorems total). Formalizing the mod-18 numerator filter in Lean also caught a slip in my own draft paper—p₂₇(e) is prime with 27 ≡ 9 (mod 18), so the filter eliminates 11 of 18 residue classes rather than 13."
+- date: 2026-12-27
+  kind: Site
   title: "A 58,720-digit probable prime from pi: the 15th prime bottom number"
   url: /connections/rhythm-of-numbers/new-prime/#q114198
   text: "In the ongoing search of pi's best fractions past step 100,000, Teddy Rook found a 15th prime bottom number: q₁₁₄₁₉₈, with 58,720 digits (OEIS A259490 index 114,199), ending a 76,477-step gap since fraction 37,721. Independently rebuilt from two certified computations of pi (MPFR 4.2.0 and mpmath 1.3.0), it has no prime factor below 10⁷ and passes the strong Baillie–PSW test in GMP 6.2.1; its top number is composite, and its note modulo 12 is F. It is a probable prime (a proof would take about 414 times as long as the 13,017-digit 11th). See all 58,720 digits on the New primes page and Section 17.8 and Appendix D of the paper."
@@ -14,7 +19,7 @@
   kind: Site
   title: "The Rhythm of Numbers: exact two-sided tails, universal KMS ratio bound, and e’s numerator palindrome"
   url: /connections/rhythm-of-numbers/#open-questions
-  text: "Chapters 17 and 18 of the paper add a fourth round of proved results. The limiting eigenvalue law ν of the correlation matrix C_m now has exact two-sided logarithmic tail asymptotics and exact moment growth (showing Carleman's condition fails, closing the tail open question in §17.7). For every finite divisor-closed product lattice, the Kac–Murdock–Szegő ratio (1/λ_min)/λ_max is proved strictly greater than 1 for all k ≥ 2 and r ∈ (0, 1). On prime fractions, e's numerator sequence p_n(e) is proved to form an exact palindrome modulo every integer M (even and odd), forcing 2 | p_{6j}(e), 3 | p_{9j+1}(e), gcd(p_{3k+1}(e), 770) = 1, and gcd(p_{3k}(e), 105) = 1, eliminating 13 of 18 residue classes mod 18 for n ≥ 10."
+  text: "Chapters 17 and 18 of the paper add a fourth round of proved results. The limiting eigenvalue law ν of the correlation matrix C_m now has exact two-sided logarithmic tail asymptotics and exact moment growth (showing Carleman's condition fails, closing the tail open question in §17.7). For every finite divisor-closed product lattice, the Kac–Murdock–Szegő ratio (1/λ_min)/λ_max is proved strictly greater than 1 for all k ≥ 2 and r ∈ (0, 1). On prime fractions, e's numerator sequence p_n(e) is proved to form an exact palindrome modulo every integer M (even and odd), forcing 2 | p_{6j}(e), 3 | p_{9j+1}(e), gcd(p_{3k+1}(e), 770) = 1, and gcd(p_{3k}(e), 105) = 1, eliminating 11 of 18 residue classes mod 18 for n ≥ 10 (all machine-checked in Lean 4)."
 - date: 2026-12-27
   kind: Site
   title: "Crowding Out the Good: four new proofs and four bridges to The Rhythm of Numbers"

@@ -4,6 +4,7 @@ description: "A five-way Venn diagram of music, patterns, math, chemistry and ph
 type: connections
 credits: false
 deepdives:
+  - { url: "/connections/lean-proofs/", icon: "✓", title: "New: 47 Lean-checked theorems", text: "All 47 new theorems I formalized and machine-checked in Lean 4 across The Rhythm of Numbers and Crowding Out the Good (zero sorry, standard axioms only)—plus the arithmetic slip Lean caught in my own draft." }
   - { url: "/connections/rhythm-of-numbers/", icon: "🥁", title: "Deep dive: The Rhythm of Numbers", text: "Play pi as a beat and follow its rhythm to the prime numbers, with a drum machine, a polyrhythm layerer and a composer that writes a piece you can download." }
   - { url: "/connections/rhythm-of-numbers/paper/", icon: "📄", title: "The paper: The Rhythm of Numbers", text: "The deep dive written up like a thesis: continued fractions, primes, music and self-similarity, with proofs, 41 figures and new computations. Free PDF, 229 pages." }
   - { url: "/connections/rhythm-of-numbers/newton/", icon: "🍎", title: "New physics deep dive: Newton, the rhythm of gravity", text: "Why one law of gravity closes an orbit and every other draws a flower, how Mercury weighed the law, why calendars and eclipse cycles are continued fractions, why the tide is a chord, and what a model solar system shows. With three instruments: Newton’s Rosette, The Tide Machine and Huygens’s Gears." }

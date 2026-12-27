@@ -1,6 +1,6 @@
 # Lean check of "The Rhythm of Numbers": the fractions of e
 
-Two files state and prove in Lean 4 with Mathlib the results of the paper about the fractions of e
+Three files state and prove in Lean 4 with Mathlib the results of the paper about the fractions of e
 (Section 16.2, "e modulo a prime", and Section 17.4, "Question 1: the number e, completed"), and Euler's theorem
 that those fractions belong to e.
 Lean accepts a proof only if every step follows from the definitions, so these results do not depend on anyone's
@@ -45,9 +45,19 @@ e" (2006). With J(a, b) = ∫₀¹ x^a (x-1)^b e^x dx, the errors q_n e - p_n ar
 `err_closed_two`), by one integration by parts (`J_parts`). The integrals are at most e in size (`J_bound`) and
 have a known sign (`J_sign`), so the errors tend to 0 and alternate in sign, and that fixes every term.
 
+## `EPalindrome.lean`: palindromes and forced coprimality (25 theorems)
+
+| Paper | Theorems | What is proved |
+|---|---|---|
+| Proposition (`prop:th-palindrome`, denominator palindrome) | `q_three_step`, `q_palindrome_boundary`, `q_palindrome`, `q_zero_pair` | The 3-step recurrence $Q_{k+1} = (4k+6)Q_k + Q_{k-1}$, the palindrome $q_{3(M-3-k)+1} \equiv q_{3k+1} \pmod M$ for every odd $M \ge 3$, and symmetric pairing of zeros |
+| Proposition (`prop:th-palindrome`, coprimality) | `q_not_dvd_two`, `q_not_dvd_three`, `q_not_dvd_five`, `q_coprime_30` | $\gcd(q_{3k+1}(e), 30) = 1$ for every $k \ge 0$ |
+| Proposition (`prop:th-num-palindrome`, numerator palindromes) | `p_three_step`, `p_block_step`, `p_palindrome_pair`, `p_zero_palindrome`, `p_one_palindrome` | $p_{3(M-3-k)+1} \equiv p_{3k+1} \pmod M$ for all $M \ge 3$ and $p_{3(M-2-k)} \equiv p_{3k} \pmod M$ for all $M \ge 2$ (both even and odd $M$) |
+| Proposition (`prop:th-num-palindrome`, forced divisors & coprimality) | `p_dvd_two`, `p_dvd_three`, `p_one_not_dvd_two`, `p_one_not_dvd_five`, `p_one_not_dvd_seven`, `p_one_not_dvd_eleven`, `p_one_coprime_770`, `p_zero_not_dvd_three`, `p_zero_not_dvd_five`, `p_zero_not_dvd_seven`, `p_zero_coprime_105` | $2 \mid p_{6j}(e)$, $3 \mid p_{9j+1}(e)$, $\gcd(p_{3k+1}(e), 770) = 1$, and $\gcd(p_{3k}(e), 105) = 1$ for all $j, k \ge 0$ |
+| Proposition (`prop:th-num-palindrome`, prime residue classes) | `p_prime_mod_18` | For $n \ge 10$, if $p_n(e)$ is prime then $n \bmod 18 \in \{3, 4, 7, 9, 13, 15, 16\}$ (eliminating 11 of 18 residue classes; formalizing this caught an earlier draft that omitted 9 and 15, since $p_{27}(e)$ is prime) |
+
 ## What is not checked
 
-The rest of the paper. In particular nothing about pi, the counts of primes, or anything found by computation.
+The rest of the paper. In particular nothing about pi, the correlation matrix, the counts of primes, or anything found by computation.
 
 ## Running it
 
@@ -57,9 +67,9 @@ This folder is a Lake project pinned to Lean 4.36.0 and Mathlib v4.36.0 (`lean-t
     lake exe cache get
     lake build
 
-The first command fetches Mathlib already compiled; the second checks both files. `EConvergents.lean` also stands alone: from any
+The first command fetches Mathlib already compiled; the second checks all three files. `EConvergents.lean` also stands alone: from any
 project that depends on Mathlib v4.36.0, `lake env lean EConvergents.lean` prints nothing when every proof is
-accepted. `EulerE.lean` imports it, so it needs the project.
+accepted. `EulerE.lean` and `EPalindrome.lean` import `EConvergents`, so they need the project.
 
-All 112 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms
+All 137 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`).

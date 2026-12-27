@@ -1,6 +1,6 @@
 # Lean check of "Crowding Out the Good"
 
-Seventeen files state and prove, in Lean 4 with Mathlib, parts of the paper.
+Eighteen files state and prove, in Lean 4 with Mathlib, parts of the paper.
 Lean accepts a proof only if every step follows from the definitions, so these parts do not depend on anyone's arithmetic.
 
 | File | What it proves | Theorems |
@@ -22,8 +22,9 @@ Lean accepts a proof only if every step follows from the definitions, so these p
 | `Composition.lean` | The working channel of the composition model is stable or unstable as Proposition 9 says, for the equations themselves | 15 |
 | `StagesN.lean` | Hands as well as age (Proposition 7) for any number of equal lags, for the equations themselves: stable if g cos(π/n) < 1, unstable if it is above 1 | 13 |
 | `Advice.lean` | Section 7: many people doing the opposite of the news (Proposition 18), and good news marks a bad time (Proposition 17), from the equations of motion | 11 |
+| `Upgrades.lean` | Sixth- and seventh-version upgrades: first peak strictly highest, Hopf onset period bounds, supercritical Hopf first Lyapunov coefficient, settled-state stability, hump-shaped quality, K-venue Potts chase, zero-pressure revival race, and the Möbius golden-ratio bridge | 22 |
 
-That is 336 theorems, 324 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that the first nine files can each be checked alone. The last eight import others.
+That is 358 theorems, 346 of them distinct: a dozen tools (`lag_upper`, `barbalat` and the like) are repeated so that the first nine files can each be checked alone. The last nine import others.
 
 ## `Crowding.lean`: the algebra
 
@@ -228,12 +229,23 @@ This folder is a Lake project pinned to Lean 4.36.0 and Mathlib v4.36.0 (`lean-t
     lake exe cache get
     lake build
 
-The first command fetches Mathlib already compiled; the second checks all seventeen files. It reports success and no errors when every proof is accepted.
+## `Upgrades.lean`: sixth- and seventh-version results (22 theorems)
+
+- **First peak strictly highest (`lyapunov_at_peak`, `first_peak_strictly_highest`)**: via the Lyapunov function $V = 2 b \Phi(r) + a c n^2$, any later local maximum of $N$ has strictly smaller height than the first peak.
+- **Fate 2 Hopf onset period bounds (`arccos_neg_inv_gt_half_pi`, `arccos_neg_inv_lt_pi`, `hopf_period_bounds`)**: for $G > 1$, the critical period $T_c = 2\pi / (b\sqrt{G^2 - 1})$ satisfies $2\tau_c < T_c < 4\tau_c$.
+- **Supercritical Hopf bifurcation (`hopf_N1_neg`, `hopf_first_lyapunov_neg`)**: the first Lyapunov coefficient at the even-mix Hopf boundary is strictly negative for all positive parameters.
+- **Settled-state stability (`settled_charpoly_expand`, `settled_prefold_unstable`, `settled_speed_independent_stable`)**: exact characteristic polynomial expansion, pre-fold Routh–Hurwitz Hopf boundary, and speed-independent stability when $D > 0$ and $\alpha \le 1$.
+- **Hump-shaped quality with network effects (`hump_roots_satisfy_quad`, `hump_freestanding`, `hump_critical_mass_pos`, `hump_effective_gain`, `hump_jacobian_dets`, `hump_delay_independent_iff`)**: equilibrium roots, critical mass $N_-$ vs. plateau $N_+$, effective crowding gain $G_{\mathrm{eff}}$, saddle vs. stable Jacobian determinants, and the delay-independent stability criterion $G_{\mathrm{eff}} < 1$.
+- **K-venue Potts chase (`potts_charpoly_expand`, `potts_stable_iff`)**: Routh–Hurwitz stability threshold for the $\mathbb{Z}/K\mathbb{Z}$ Fourier modes of the symmetric $K$-venue chase.
+- **Zero-pressure revival race (`revival_gap_geom`, `revival_eventually_neg`)**: discrete-time geometric gap formula showing $R(t)$ turns negative in finite time whenever $b_L < a$.
+- **Möbius continued-fraction bridge (`mobius_fixed_point_iff`, `mobius_golden_unique`)**: uniqueness of the positive golden-ratio fixed point of $x \mapsto 1/(1 + x)$.
+
+The first command fetches Mathlib already compiled; the second checks all eighteen files. It reports success and no errors when every proof is accepted.
 
 The first nine files in the table also stand alone. From any project that depends on Mathlib v4.36.0:
 
     lake env lean Plateau.lean
 
-prints nothing when every proof in that file is accepted. The last eight files in the table import other files, so they need the project.
+prints nothing when every proof in that file is accepted. The last nine files in the table import other files, so they need the project.
 
-All 336 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
+All 358 theorems are accepted, with no `sorry`, and `#print axioms` reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) for each.
