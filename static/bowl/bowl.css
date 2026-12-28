@@ -73,16 +73,31 @@
 .kb-canon-searchwrap input{width:100%;font:inherit;font-size:1rem;padding:.6rem .85rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;box-sizing:border-box}
 .kb-canon-searchwrap input:focus{outline:2px solid var(--g);border-color:var(--g)}
 .kb-canon-pills{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .4rem}
+.kb-canon-specials{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:0 0 .55rem}
+.kb-canon-label{font-size:.86rem;font-weight:700;color:var(--muted);margin-right:.15rem}
+.kb-canon-sortwrap{display:inline-flex}
+.kb-canon-sort{font-weight:600;padding-right:1.8rem}
 .kb-pill{font:600 .9rem system-ui,sans-serif;padding:.4rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:.35rem}
 .kb-pill:hover{border-color:var(--g)}
 .kb-pill.active{background:var(--g);border-color:var(--g);color:#fff}
 [data-theme=dark] .kb-pill.active{color:#0b1a13}
+.kb-pill.special{border-style:dashed;border-color:var(--gold,#b8963e)}
+.kb-pill.special:hover{border-style:solid;border-color:var(--gold,#b8963e)}
+.kb-pill.special.active{background:var(--gold,#b8963e);border-style:solid;border-color:var(--gold,#b8963e);color:#fff}
+[data-theme=dark] .kb-pill.special.active{color:#1a1406}
 .kb-pill-n{font-size:.78rem;opacity:.8;font-variant-numeric:tabular-nums}
 .kb-canon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.85rem}
-.kb-canon-card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:.9rem 1rem;display:flex;flex-direction:column;gap:.4rem}
+.kb-canon-card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:.9rem 1rem;display:flex;flex-direction:column;gap:.4rem;content-visibility:auto;contain-intrinsic-size:220px}
 .kb-canon-card[hidden]{display:none}
-.kb-canon-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.kb-canon-head{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
 .kb-canon-tag{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--g)}
+.kb-canon-badges{display:inline-flex;flex-wrap:wrap;gap:.3rem}
+.kb-canon-chip{font-size:.74rem;font-weight:700;padding:.12rem .48rem;border-radius:999px;border:1px solid var(--line);background:rgba(128,128,128,.08);color:var(--ink);white-space:nowrap}
+.kb-canon-chip.idiom{border-color:rgba(184,150,62,.55);background:rgba(184,150,62,.14)}
+.kb-canon-chip.date{border-color:rgba(44,110,73,.45);background:rgba(44,110,73,.12);font-variant-numeric:tabular-nums}
+.kb-canon-callout-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin-top:.55rem;font-size:.92rem;font-weight:600}
+.kb-canon-callout-links a{text-decoration:none}
+.kb-canon-callout-links a:hover{text-decoration:underline}
 .kb-canon-card h3{margin:.05rem 0;font-size:1.08rem;line-height:1.3}
 .kb-canon-desc{margin:0;line-height:1.5;color:var(--ink)}
 .kb-canon-clue{margin:.35rem 0 0;font-size:.88rem;line-height:1.45;color:var(--muted);padding:.35rem .55rem;border-radius:8px;background:rgba(128,128,128,.08)}

@@ -1,17 +1,24 @@
 {{- /* /knowledge-bowl/what-to-know/: searchable Cultural Literacy & Quiz Bowl reference (data/bowl/canon.yaml, static/bowl/canon.js).
-   Renders all cards statically for zero-JS readability and enhances with instant search, subject pills (?subject=<id>), and self-quiz mode. */ -}}
+   Renders all cards statically for zero-JS readability and enhances with instant search, subject pills (?subject=<id>),
+   special filters (?tag=idiom|date), chronological/A–Z sorting, and self-quiz mode. */ -}}
 {{ define "main" }}
 <link rel="stylesheet" href="{{ "homeschool/hs.css" | relURL }}?v={{ (partialCached "fv.html" "static/homeschool/hs.css" "static/homeschool/hs.css") }}">
 <link rel="stylesheet" href="{{ "bowl/bowl.css" | relURL }}?v={{ (partialCached "fv.html" "static/bowl/bowl.css" "static/bowl/bowl.css") }}">
 {{ $M := site.Data.bowl.meta }}{{ $C := site.Data.bowl.canon }}
 {{ $subMap := dict }}
 {{ range $M.subjects }}{{ $subMap = merge $subMap (dict .id .) }}{{ end }}
+{{ $idiomN := 0 }}{{ $dateN := 0 }}
+{{ range $C }}
+  {{ $tags := .tags | default (slice) }}
+  {{ if in $tags "idiom" }}{{ $idiomN = add $idiomN 1 }}{{ end }}
+  {{ if in $tags "date" }}{{ $dateN = add $dateN 1 }}{{ end }}
+{{ end }}
 <div class="hs kb kb-canon-page">
   <nav class="hs-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "knowledge-bowl/" | relURL }}">Knowledge Bowl and quiz bowl</a> › What to Know</nav>
   <header class="hs-hero">
     <p class="hs-eyebrow">Teddy Rook Book · {{ len $C }} high-frequency concepts across {{ len $M.subjects }} subjects</p>
     <h1>What to Know</h1>
-    <p>E. D. Hirsch Jr.'s <em>Cultural Literacy</em> ends with a long appendix of names, dates, and ideas that literate readers encounter everywhere—but it only lists the terms without explaining them. Inspired by that idea, I wrote this original reference of {{ len $C }} high-frequency concepts that show up constantly in Knowledge Bowl, quiz bowl, and everyday reading, complete with plain-English explanations, common buzz-in cues, and links to study deeper on this site.</p>
+    <p>E. D. Hirsch Jr.'s <em>Cultural Literacy</em> ends with a long appendix of names, dates, and ideas that literate readers encounter everywhere—but it only lists the terms without explaining them. Inspired by that idea, I wrote this original reference of {{ len $C }} high-frequency concepts that show up constantly in Knowledge Bowl, quiz bowl, and everyday reading, complete with plain-English explanations, common buzz-in cues, dedicated Idioms &amp; Allusions and Dates to Know filters, and links to study deeper on this site.</p>
     <div class="hs-actions">
       <a class="hs-btn big" href="{{ "knowledge-bowl/practice/" | relURL }}">🔔 Buzzer practice</a>
       <a class="hs-btn big ghost" href="{{ "knowledge-bowl/" | relURL }}">← Back to guide</a>
@@ -22,10 +29,24 @@
     <div class="kb-canon-controls">
       <label class="kb-canon-searchwrap">
         <span class="sr-only">Search terms, explanations, or buzz-in cues</span>
-        <input id="kb-canon-search" type="search" placeholder="Search terms, explanations, or buzz-in cues…" autocomplete="off">
+        <input id="kb-canon-search" type="search" placeholder="Search {{ len $C }} terms, explanations, dates, or buzz-in cues…" autocomplete="off">
+      </label>
+      <label class="kb-canon-sortwrap">
+        <span class="sr-only">Sort order</span>
+        <select id="kb-canon-sort" class="kb-btn kb-canon-sort" aria-label="Sort entries">
+          <option value="default">Sort: By subject</option>
+          <option value="az">Sort: A–Z</option>
+          <option value="chrono">Sort: Chronological</option>
+        </select>
       </label>
       <button id="kb-canon-quiz" type="button" class="kb-btn" aria-pressed="false">🧠 Self-quiz (hide explanations)</button>
       <button id="kb-canon-revealall" type="button" class="kb-btn" hidden>Reveal all</button>
+    </div>
+
+    <div class="kb-canon-specials" role="group" aria-label="Special collections">
+      <span class="kb-canon-label">Quick filters:</span>
+      <button type="button" class="kb-pill special" data-tag="idiom" aria-pressed="false">💬 Idioms &amp; Allusions <span class="kb-pill-n">{{ $idiomN }}</span></button>
+      <button type="button" class="kb-pill special" data-tag="date" aria-pressed="false">📅 Dates to Know <span class="kb-pill-n">{{ $dateN }}</span></button>
     </div>
 
     <div class="kb-canon-pills" role="group" aria-label="Filter by subject">
@@ -40,18 +61,24 @@
 
   <section class="hs-sec" aria-label="Reference entries">
     <div id="kb-canon-grid" class="kb-canon-grid">
-      {{ range $C }}{{ $s := index $subMap .c }}
-      <article class="kb-canon-card" data-sub="{{ .c }}" data-text="{{ printf "%s %s %s %s" .t .d (.clue | default "") $s.name | lower }}">
+      {{ range $idx, $e := $C }}{{ $s := index $subMap $e.c }}{{ $tags := $e.tags | default (slice) }}
+      <article class="kb-canon-card" data-idx="{{ $idx }}" data-sub="{{ $e.c }}" data-title="{{ $e.t | lower }}"{{ if gt (len $tags) 0 }} data-tags="{{ delimit $tags "," }}"{{ end }}{{ with $e.yr }} data-year="{{ . }}"{{ end }} data-text="{{ printf "%s %s %s %s %s" $e.t $e.d ($e.clue | default "") $s.name (delimit $tags " ") | lower }}">
         <div class="kb-canon-head">
           <span class="kb-canon-tag">{{ $s.icon }} {{ $s.name }}</span>
+          {{ if gt (len $tags) 0 }}
+          <span class="kb-canon-badges">
+            {{ if in $tags "idiom" }}<span class="kb-canon-chip idiom">💬 Idiom</span>{{ end }}
+            {{ with $e.yr }}<span class="kb-canon-chip date">📅 {{ if lt . 0 }}{{ mul . -1 }} BCE{{ else }}{{ . }}{{ end }}</span>{{ end }}
+          </span>
+          {{ end }}
         </div>
-        <h3>{{ .t }}</h3>
+        <h3>{{ $e.t }}</h3>
         <div class="kb-canon-body">
-          <p class="kb-canon-desc">{{ .d }}</p>
-          {{ with .clue }}<p class="kb-canon-clue"><b>Buzz-in cues:</b> {{ . }}</p>{{ end }}
+          <p class="kb-canon-desc">{{ $e.d }}</p>
+          {{ with $e.clue }}<p class="kb-canon-clue"><b>Buzz-in cues:</b> {{ . }}</p>{{ end }}
           <div class="kb-canon-links">
-            {{ with .url }}<a href="{{ . | relURL }}">Study deeper →</a>{{ end }}
-            <a href="{{ "knowledge-bowl/practice/" | relURL }}?subject={{ .c }}">Practice {{ $s.name | lower }} →</a>
+            {{ with $e.url }}<a href="{{ . | relURL }}">Study deeper →</a>{{ end }}
+            <a href="{{ "knowledge-bowl/practice/" | relURL }}?subject={{ $e.c }}">Practice {{ $s.name | lower }} →</a>
           </div>
         </div>
         <p class="kb-canon-prompt" aria-hidden="true">Click or tap to reveal explanation</p>
@@ -59,7 +86,7 @@
       {{ end }}
     </div>
     <div id="kb-canon-empty" class="kb-canon-empty" hidden>
-      <p>No entries match that search.</p>
+      <p>No entries match that combination of filters.</p>
       <button id="kb-canon-reset" type="button" class="kb-btn">Show all {{ len $C }} entries</button>
     </div>
   </section>
