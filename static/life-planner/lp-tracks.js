@@ -113,7 +113,7 @@
   function trRef(r) { return String(r).replace(/[a-z]$/, ''); }
   // a range for people: 1.1–33 in one book (verse), else 1.1–2.5 (prose sentence letters dropped)
   function trRange(r0, r1) { var a = trRef(r0), b = trRef(r1); if (a === b) return a; var p = a.split('.'), q = b.split('.'); return p.length === 2 && q.length === 2 && p[0] === q[0] ? a + '–' + q[1] : a + '–' + b; }
-  // the resolution's lists (D.extra: { latin, asl, memory: [[title, url, minutes]] }; recipes from Meal Prep)
+  // the resolution's lists (D.extra: { latin, greek, asl, memory: [[title, url, minutes, slug?]] }; recipes from Meal Prep)
   function list(D, key) {
     if (key === 'recipes') {
       if (!D.meals) return null;
@@ -124,6 +124,15 @@
     }
     if (/^trade:/.test(key)) { var tr = D.trades && D.trades[key.slice(6)]; return tr ? tr.ls : null; }
     return D.extra && D.extra[key];
+  }
+  function lessonsOf(D, o) {
+    var Ls = list(D, o.list); if (!Ls) return null;
+    if (Array.isArray(o.pick) && o.pick.length) {
+      var by = {}; Ls.forEach(function (q) { var s = q[3] || (q[1] || '').replace(/^.*\/([^/]+)\/?$/, '$1'); by[s] = q; });
+      var picked = o.pick.map(function (s) { return by[s]; }).filter(Boolean);
+      if (picked.length) return picked;
+    }
+    return Ls;
   }
   function provider(tr, D, P, ctx) {
     var o = tr.opt || {}; ctx = ctx || {};
@@ -194,7 +203,7 @@
         if (!T) return null;
         return { item: function (k) { var x = T.ls[s2 + k]; if (!x) return null; return { label: 'Lesson ' + (s2 + k + 1) + ': ' + x[0], url: ctx.base.replace(/\/$/, '') + x[1], mins: +x[2] || tr.mins }; } };
       case 'lessons':
-        var Ls = list(D, o.list), lim2 = Ls ? Math.min(Ls.length, +o.n || Ls.length) : 0;
+        var Ls = lessonsOf(D, o), lim2 = Ls ? Math.min(Ls.length, +o.n || Ls.length) : 0;
         if (!Ls || !lim2) return null;
         return {
           item: function (k) {
@@ -321,7 +330,7 @@
         case 'hc': r.text.push(plural(L.length, 'reading') + ' from the Five Foot Shelf, about ' + hrs(m)); break;
         case 'lessons':
           if (!L.length) break;
-          var LL = list(D, o.list) || [], lim3 = Math.min(LL.length, +o.n || LL.length), r1 = maxR(L);
+          var LL = lessonsOf(D, o) || [], lim3 = Math.min(LL.length, +o.n || LL.length), r1 = maxR(L);
           r.text.push(r1 + 1 >= lim3 ? 'All ' + lim3 + ' ' + (o.many || 'lessons') : (r1 + 1) + ' of ' + lim3 + ' ' + (o.many || 'lessons') + (r1 >= 0 ? ', through ' + LL[r1][0] : ''));
           break;
         case 'translate':

@@ -23,7 +23,7 @@
     var u = CFG.urls;
     if (G.key === 'bible') return !!u.bible; if (G.key === 'gb') return !!u.gb; if (G.key === 'hc') return !!u.hc; if (G.key === 'ladder') return CFG.courses.length > 0;
     if (G.key === 'trade') return CFG.trades.length > 0 && !!u.trades; if (G.key === 'cook') return !!u.meals;
-    if (G.key === 'memory' || G.key === 'latin' || G.key === 'asl' || G.key === 'lepanto') return !!u.extra;
+    if (G.key === 'memory' || G.key === 'latin' || G.key === 'greek' || G.key === 'asl' || G.key === 'lepanto') return !!u.extra;
     if (G.key === 'trla' || G.key === 'trgr') return !!u.tr;
     return true;
   }
@@ -94,8 +94,19 @@
       case 'trade': return '<label class="lp-wide">Course <select data-g="trade" data-f="tr">' + CFG.trades.map(function (t) { return '<option value="' + esc(t.k) + '"' + (o.tr === t.k ? ' selected' : '') + '>' + esc(t.t) + ' (' + t.n + ' lessons)</option>'; }).join('') + '</select></label>';
       case 'cook': return '<label>Recipes <input type="number" min="1" max="156" data-g="cook" data-f="n" value="' + o.n + '"></label>';
       case 'walk': return '<label>Miles <input type="number" min="10" max="3000" step="10" data-g="walk" data-f="n" value="' + o.n + '"></label>';
-      case 'memory': return '<label>Lists <input type="number" min="1" max="43" data-g="memory" data-f="n" value="' + o.n + '"></label>';
+      case 'memory':
+        var mls = CFG.memLists || [], sel = Array.isArray(o.lists) ? o.lists : [], byG = {};
+        mls.forEach(function (x) { (byG[x.g] = byG[x.g] || []).push(x); });
+        return '<div class="lp-wide lp-mpickw"><div class="lp-mpickh"><span><b>Which lists?</b> (' + sel.length + ' selected)</span>' + (sel.length ? '<button type="button" class="hs-btn ghost" id="lp-mclear">Clear</button>' : '') + '</div>' +
+          '<div class="lp-mpick" id="lp-mpick">' + Object.keys(byG).map(function (gn) {
+            return '<fieldset class="lp-mgrp"><legend>' + esc(gn) + '</legend>' + byG[gn].map(function (x) {
+              return '<label class="lp-chk"><input type="checkbox" data-mem="' + esc(x.s) + '"' + (sel.indexOf(x.s) >= 0 ? ' checked' : '') + '> ' + esc(x.t) + '</label>';
+            }).join('') + '</fieldset>';
+          }).join('') + '</div>' +
+          '<p class="hs-small"><a href="' + esc(CFG.base) + 'memory/challenges/">Browse all Memory Challenges</a></p></div>';
       case 'lepanto': return '<label>Lines a week <input type="number" min="1" max="30" data-g="lepanto" data-f="n" value="' + o.n + '"></label><p class="hs-small lp-wide"><a href="' + esc(CFG.base) + 'memory/challenges/lepanto/">About the Lepanto challenge</a></p>';
+      case 'greek':
+        return '<p class="hs-small lp-wide">Uses <a href="' + esc(CFG.base) + 'homeschool/greek/">Machen’s New Testament Greek for Beginners</a>, starting with the <a href="' + esc(CFG.base) + 'languages/alphabet/">Greek alphabet trainer</a> and paired with <a href="' + esc(CFG.base) + 'languages/jerome/">Jerome’s passages</a>.</p>';
       case 'trla': case 'trgr':
         var la = k === 'trla' ? 'lat' : 'grc', TRk = Object.keys(R.TR).filter(function (w) { return R.TR[w][0] === la; }), mo = +o.mo || 0, usual = (R.TR[o.w] || R.TR[TRk[0]])[2];
         return '<label class="lp-wide">Work <select data-g="' + k + '" data-f="w">' + TRk.map(function (w) { return '<option value="' + w + '"' + (o.w === w ? ' selected' : '') + '>' + esc(R.TR[w][1].replace(/^Translate /, '')) + '</option>'; }).join('') + '</select></label>' +
@@ -216,7 +227,8 @@
     if (key === 'ladder') { var c = built.goals.filter(function (x) { return x.key === 'ladder'; })[0], t = (built.state.tracks.filter(function (x) { return x.id === 'r-ladder-0'; })[0] || {}).opt; if (t && t.n > 10) return { text: 'Aim for ' + Math.ceil(t.n / 2) + ' lessons of the course', apply: function () { dr.goals.ladder.n = Math.ceil(t.n / 2); } }; }
     if (key === 'cook' && o.n > 6) return { text: 'Aim for ' + Math.ceil(o.n / 2) + ' recipes', apply: function () { dr.goals.cook.n = Math.ceil(o.n / 2); } };
     if (key === 'walk' && o.n > 50) return { text: 'Aim for ' + Math.round(o.n * 0.6 / 10) * 10 + ' miles', apply: function () { dr.goals.walk.n = Math.round(o.n * 0.6 / 10) * 10; } };
-    if (key === 'memory' && o.n > 3) return { text: 'Aim for ' + Math.ceil(o.n / 2) + ' lists', apply: function () { dr.goals.memory.n = Math.ceil(o.n / 2); } };
+    if (key === 'memory' && Array.isArray(o.lists) && o.lists.length > 2) return { text: 'Keep the first ' + Math.ceil(o.lists.length / 2) + ' lists', apply: function () { dr.goals.memory.lists = o.lists.slice(0, Math.ceil(o.lists.length / 2)); } };
+    if (key === 'memory' && !Array.isArray(o.lists) && o.n > 3) return { text: 'Aim for ' + Math.ceil(o.n / 2) + ' lists', apply: function () { dr.goals.memory.n = Math.ceil(o.n / 2); } };
     if ((key === 'trla' || key === 'trgr') && (o.w === 'aeneid' || o.w === 'iliad')) { var sm = o.w === 'aeneid' ? 'aeneid6' : 'iliad1'; return { text: 'Aim for ' + R.TR[sm][1].replace(/^Translate /, ''), apply: function () { dr.goals[key].w = sm; dr.goals[key].mo = 0; } }; }
     if ((key === 'trla' || key === 'trgr') && (+o.mo || R.TR[o.w][2]) < 12) return { text: 'Take the whole year for it', apply: function () { dr.goals[key].mo = 12; } };
     if (key === 'books' && o.mode !== 'pages' && o.n > 2) return { text: 'Aim for ' + Math.ceil(o.n / 2) + ' books', apply: function () { dr.goals.books.n = Math.ceil(o.n / 2); } };
@@ -227,17 +239,19 @@
 
   function render() {
     renderSteps();
-    var body = $('#lp-rbody');
+    var body = $('#lp-rbody'), mp = $('#lp-mpick'), msc = mp ? mp.scrollTop : 0;
     if (step > 1 && !on().length) step = 1;
     if (step === 3) { body.innerHTML = '<p class="lp-loading">Making your plan…</p>'; rebuild(function () { body.innerHTML = step3(); }); return; }
     body.innerHTML = step === 1 ? step1() : step2();
-    if (step < 3 && on().length) rebuild(function () { if (step < 3) { var f = D.activeElement && D.activeElement.id; body.innerHTML = step === 1 ? step1() : step2(); if (f && D.getElementById(f)) D.getElementById(f).focus(); } });
+    if (msc && $('#lp-mpick')) $('#lp-mpick').scrollTop = msc;
+    if (step < 3 && on().length) rebuild(function () { if (step < 3) { var f = D.activeElement && D.activeElement.id, mp2 = $('#lp-mpick'), msc2 = mp2 ? mp2.scrollTop : msc; body.innerHTML = step === 1 ? step1() : step2(); if (msc2 && $('#lp-mpick')) $('#lp-mpick').scrollTop = msc2; if (f && D.getElementById(f)) D.getElementById(f).focus(); } });
   }
 
   // ---------- events ----------
   box.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.dataset.goal) { var k = t.dataset.goal; dr.goals[k] = Object.assign({}, R.opts(dr, k), dr.goals[k] || {}, { on: t.checked }); if (k === 'ladder' && !dr.goals[k].c && CFG.courses[0]) dr.goals[k].c = CFG.courses[0].l + '|' + CFG.courses[0].k; if (k === 'trade' && !dr.goals[k].tr && CFG.trades[0]) dr.goals[k].tr = CFG.trades[0].k; save(); render(); return; }
+    if (t.dataset.goal) { var k = t.dataset.goal; dr.goals[k] = Object.assign({}, R.opts(dr, k), dr.goals[k] || {}, { on: t.checked }); if (k === 'memory') { delete dr.goals[k].n; if (!Array.isArray(dr.goals[k].lists)) dr.goals[k].lists = []; } if (k === 'ladder' && !dr.goals[k].c && CFG.courses[0]) dr.goals[k].c = CFG.courses[0].l + '|' + CFG.courses[0].k; if (k === 'trade' && !dr.goals[k].tr && CFG.trades[0]) dr.goals[k].tr = CFG.trades[0].k; save(); render(); return; }
+    if (t.dataset.mem) { var mo = dr.goals.memory || (dr.goals.memory = { on: true, lists: [] }); delete mo.n; var ls = Array.isArray(mo.lists) ? mo.lists.slice() : [], slug = t.dataset.mem, ix = ls.indexOf(slug); if (t.checked && ix < 0) ls.push(slug); else if (!t.checked && ix >= 0) ls.splice(ix, 1); mo.lists = ls; save(); render(); return; }
     if (t.dataset.g) { var o = dr.goals[t.dataset.g]; o[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? (t.value === '' ? 0 : +t.value) : t.value; save(); render(); return; }
     if (t.name === 'lp-dpw') { var pr = PRESETS.filter(function (x) { return x[0] === t.value; })[0]; if (pr) dr.days = pr[1].slice(); save(); render(); return; }
     if (t.classList.contains('lp-rday')) { dr.days = $$('.lp-rday:checked', box).map(function (x) { return +x.value; }); if (!dr.days.length) dr.days = [1]; save(); render(); return; }
@@ -247,6 +261,7 @@
   });
   box.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'lp-mclear') { if (dr.goals.memory) { delete dr.goals.memory.n; dr.goals.memory.lists = []; save(); render(); } return; }
     if (b.dataset.go) { go(+b.dataset.go); return; }
     if (b.dataset.roff != null) { dr.off.splice(+b.dataset.roff, 1); save(); render(); return; }
     if (b.id === 'lp-roff-add') {

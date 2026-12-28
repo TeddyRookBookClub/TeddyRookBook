@@ -89,15 +89,18 @@
     { key: 'chores', icon: '🧹', need: [], def: {},
       title: function () { return 'Keep the house on schedule'; },
       finish: 'The starter chore set (bathroom, kitchen, laundry, sheets, floors, dusting, alarm tests, air filter, gutters), each at its recommended frequency.' },
-    { key: 'memory', icon: '🧠', need: ['extra'], def: { n: 12 },
-      title: function (g) { return 'Learn ' + g.n + ' lists by heart'; },
-      finish: 'Memory Challenges: the books of the Bible, the presidents, the elements and more. 12 is one a month, studied in four short sessions each.' },
+    { key: 'memory', icon: '🧠', need: ['extra'], def: { lists: [] },
+      title: function (g) { var n = Array.isArray(g.lists) && !(g.n && !g.lists.length) ? g.lists.length : (+g.n || 12); return n ? 'Learn ' + n + (n === 1 ? ' list' : ' lists') + ' by heart' : 'Learn lists by heart'; },
+      finish: 'Memory Challenges: pick the lists you want to learn by heart — books of the Bible, presidents, elements, countries and more — each studied in four short sessions.' },
     { key: 'lepanto', icon: '⚓', need: ['extra'], def: { n: 5 },
       title: function (g) { return 'Memorize Lepanto, ' + g.n + (+g.n === 1 ? ' line' : ' lines') + ' a week'; },
       finish: 'All 143 lines of G. K. Chesterton’s poem by heart, a chunk of four to seven lines at a time with spaced review. 5 lines a week takes about 29 weeks; 3 a week takes most of the year.' },
     { key: 'latin', icon: '🏛️', need: ['extra'], def: {},
       title: function () { return 'Learn Latin basics: Latin for Beginners'; },
       finish: 'All 79 lessons of D’Ooge’s Latin for Beginners, with a step-by-step guide for each.' },
+    { key: 'greek', icon: '🏛️', need: ['extra'], def: {},
+      title: function () { return 'Learn Koine Greek basics: New Testament Greek'; },
+      finish: 'All 33 lessons of Machen’s New Testament Greek for Beginners, paired with the site’s Greek alphabet trainer, flashcards and Gospel reader.' },
     { key: 'trla', icon: '🏺', need: ['tr'], def: { w: 'aeneid', mo: 0 },
       title: function (g) { return trTitle(g.w, 'aeneid'); },
       finish: 'Translate a Latin classic from the old Harvard entrance list, a passage each session, with word help and a public-domain translation to check against: the whole Aeneid, Books I–VI, Caesar’s Gallic War I, or Cicero’s first speech against Catiline.' },
@@ -127,9 +130,10 @@
       case 'active': return 190 * weeks;
       case 'walk': return (+g.n || 300) * MPM;
       case 'chores': return 240 * weeks;
-      case 'memory': return (+g.n || 12) * 60;
+      case 'memory': return (Array.isArray(g.lists) && !(g.n && !g.lists.length) ? g.lists.length : (+g.n || 12)) * 60;
       case 'lepanto': return 600;
       case 'latin': return 79 * 35;
+      case 'greek': return 33 * 35;
       case 'asl': return 60 * 30;
       case 'trla': case 'trgr': var tg = (env.trGoals || []).filter(function (x) { return x.k === g.w; })[0]; return tg ? tg.days * tg.mins : 30 * N;
       case 'custom': return Math.max(1, +g.amount || 1) * Math.max(1, +g.mpu || 60);
@@ -182,7 +186,7 @@
     var everyDay = { k: 'days', d: days };
     GOALS.forEach(function (G) {
       var g = opts(dr, G.key); if (!(dr.goals || {})[G.key] || !dr.goals[G.key].on) return;
-      var made = [], pace = '', items = 0, unit = '';
+      var made = [], pace = '', items = 0, unit = '', empty = false;
       // a goal whose data didn't load, or that fails, gets a rough estimate instead of stopping the whole build
       try { (function () {
       switch (G.key) {
@@ -262,9 +266,18 @@
           break;
         case 'memory':
           var ML = D.extra && D.extra.memory; if (!ML) return;
-          var nm = Math.max(1, Math.min(ML.length, +g.n || 12)), M3 = Math.min(N, nm * 4);
-          made.push(mk(G, { kind: 'lessons', name: 'Memory challenge', icon: '🧠', mins: Math.max(5, Math.round(60 * nm / M3)), unit: 60, f: dated(M3), opt: { list: 'memory', per: nm / M3, n: nm, many: 'lists' } }));
-          pace = 'A list about every ' + rate(weeks / nm, 'week', 'weeks') + ', in short sessions of about ' + fm(60 * nm / M3);
+          if (Array.isArray(g.lists) && !(g.n && !g.lists.length)) {
+            var by = {}; ML.forEach(function (q) { var s = q[3] || (q[1] || '').replace(/^.*\/([^/]+)\/?$/, '$1'); by[s] = q; });
+            var picked = g.lists.filter(function (s, idx, arr) { return by[s] && arr.indexOf(s) === idx; });
+            if (!picked.length) { empty = true; pace = 'Pick one or more lists above to add them to your plan.'; return; }
+            var nm = picked.length, M3 = Math.min(N, nm * 4);
+            made.push(mk(G, { kind: 'lessons', name: 'Memory challenge', icon: '🧠', mins: Math.max(5, Math.round(60 * nm / M3)), unit: 60, f: dated(M3), opt: { list: 'memory', pick: picked, per: nm / M3, n: nm, many: nm === 1 ? 'list' : 'lists' } }));
+            pace = nm === 1 ? '1 list, in ' + M3 + ' short sessions of about ' + fm(60 / M3) : nm + ' lists (one about every ' + rate(weeks / nm, 'week', 'weeks') + '), in short sessions of about ' + fm(60 * nm / M3);
+            break;
+          }
+          var nm0 = Math.max(1, Math.min(ML.length, +g.n || 12)), M30 = Math.min(N, nm0 * 4);
+          made.push(mk(G, { kind: 'lessons', name: 'Memory challenge', icon: '🧠', mins: Math.max(5, Math.round(60 * nm0 / M30)), unit: 60, f: dated(M30), opt: { list: 'memory', per: nm0 / M30, n: nm0, many: 'lists' } }));
+          pace = 'A list about every ' + rate(weeks / nm0, 'week', 'weeks') + ', in short sessions of about ' + fm(60 * nm0 / M30);
           break;
         case 'lepanto':
           // the poem's chunks (D.extra.lepanto: [label, url, minutes, lines]) spread over the weeks that `n` lines a week needs
@@ -277,11 +290,12 @@
           made.push(mk(G, { kind: 'lessons', name: 'Memorize Lepanto', icon: G.icon, mins: Math.max(5, Math.round(cm * LP.length / M6)), unit: cm, f: { k: 'dates', dates: x6.map(iso) }, opt: { list: 'lepanto', per: LP.length / M6, n: LP.length, many: 'chunks' } }));
           pace = 'About ' + rate(lines / wk, 'line', 'lines') + ' a week, all ' + lines + ' in about ' + rate(wk, 'week', 'weeks') + '; about ' + fm(cm * LP.length / M6) + ' a session, plus the quick reviews the trainer brings back';
           break;
-        case 'latin': case 'asl':
+        case 'latin': case 'greek': case 'asl':
           var XL = D.extra && D.extra[G.key]; if (!XL) return;
           var tot = 0; XL.forEach(function (q) { tot += +q[2] || 30; });
           var M4 = Math.min(N, XL.length * 2), per4 = XL.length / M4;
-          made.push(mk(G, { kind: 'lessons', name: G.key === 'latin' ? 'Latin for Beginners' : 'Lifeprint ASL', icon: G.icon, mins: Math.max(5, Math.round(tot / M4)), unit: Math.round(tot / XL.length), f: dated(M4), opt: { list: G.key, per: per4, word: 'Lesson', many: 'lessons' } }));
+          var xname = G.key === 'latin' ? 'Latin for Beginners' : G.key === 'greek' ? 'New Testament Greek for Beginners' : 'Lifeprint ASL';
+          made.push(mk(G, { kind: 'lessons', name: xname, icon: G.icon, mins: Math.max(5, Math.round(tot / M4)), unit: Math.round(tot / XL.length), f: dated(M4), opt: { list: G.key, per: per4, word: 'Lesson', many: 'lessons' } }));
           pace = rate(XL.length / weeks, 'lesson', 'lessons') + ' a week, about ' + fm(tot / M4) + ' a session';
           break;
         case 'trla': case 'trgr':
@@ -303,6 +317,10 @@
       }
       })(); } catch (e) { made = []; if (env.log) env.log('Life Planner: the “' + G.key + '” goal couldn’t be worked out:', e); }
       var title = ''; try { title = G.title(g, env); } catch (e) { title = G.card || G.key; }
+      if (empty) {
+        out.push({ key: G.key, icon: G.icon, title: title, pace: pace, ids: [], yr: 0 });
+        return;
+      }
       if (!made.length) {
         var yr = rough(G.key, g, env, N, weeks);
         if (env.log) env.log('Life Planner: no data for the “' + G.key + '” goal; showing a rough estimate.');

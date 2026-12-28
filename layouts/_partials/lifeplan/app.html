@@ -122,19 +122,36 @@
     {{- $hol = merge $hol (dict $h $ds) -}}
   {{- end -}}{{- end -}}{{- end -}}
 {{- end -}}
-{{- /* ---- the resolution builder's lists (extra.json): D'Ooge's Latin for Beginners, Lifeprint's ASL lessons (links out),
-   and the Memory Challenges. Only the ones whose pages are in the build. ---- */ -}}
-{{- $extra := dict -}}
+{{- /* ---- the resolution builder's lists (extra.json): D'Ooge's Latin for Beginners, Machen's New Testament Greek for
+   Beginners, Lifeprint's ASL lessons (links out), and the Memory Challenges. Only the ones whose pages are in the build. ---- */ -}}
+{{- $extra := dict -}}{{- $memLists := slice -}}
 {{- if site.GetPage "/homeschool/latin/latin-for-beginners" -}}{{- with site.Data.hs_dooge -}}
   {{- $ls := slice -}}{{- range $i, $l := .lessons }}{{ $ls = $ls | append (dict "a" $l.title "b" (printf "/homeschool/latin/latin-for-beginners/lesson-%d/" (add $i 1)) "c" ($l.mins | default 35)) }}{{ end -}}
   {{- $extra = merge $extra (dict "latin" $ls) -}}
+{{- end -}}{{- end -}}
+{{- if site.GetPage "/homeschool/greek" -}}{{- with site.Data.hs_machen -}}
+  {{- $ls := slice -}}{{- range $l := .lessons }}{{ $ls = $ls | append (dict "a" $l.title "b" ($l.url | default "/homeschool/greek/") "c" ($l.mins | default 35)) }}{{ end -}}
+  {{- $extra = merge $extra (dict "greek" $ls) -}}
 {{- end -}}{{- end -}}
 {{- if site.GetPage "/asl" -}}{{- with site.Data.hs_lifeprint -}}
   {{- $ls := slice -}}{{- range .lessons }}{{ $ls = $ls | append (dict "a" (printf "%s: %s" .course .title) "b" .url "c" 30) }}{{ end -}}
   {{- $extra = merge $extra (dict "asl" $ls) -}}
 {{- end -}}{{- end -}}
 {{- with site.Data.memory.lists -}}
-  {{- $ls := slice -}}{{- range $slug, $l := . }}{{ if site.GetPage (printf "/memory/challenges/%s" $slug) }}{{ $ls = $ls | append (dict "a" $l.title "b" (printf "/memory/challenges/%s/" $slug) "c" 60) }}{{ end }}{{ end -}}
+  {{- $mOrder := slice "science" "history" "civics" "geography" "math" "language" "scripture" "everyday" -}}
+  {{- $mNames := dict "science" "Science" "history" "History" "civics" "Civics" "geography" "Geography" "math" "Math" "language" "Language" "scripture" "Scripture" "everyday" "Everyday" -}}
+  {{- $ls := slice -}}{{- $seen := dict -}}
+  {{- range $g := $mOrder -}}
+    {{- $in := slice -}}{{- range $slug, $l := site.Data.memory.lists }}{{ if and (eq $l.group $g) (site.GetPage (printf "/memory/challenges/%s" $slug)) }}{{ $in = $in | append (dict "s" $slug "t" $l.title) }}{{ $seen = merge $seen (dict $slug 1) }}{{ end }}{{ end -}}
+    {{- range sort $in "t" -}}
+      {{- $ls = $ls | append (dict "a" .t "b" (printf "/memory/challenges/%s/" .s) "c" 60 "d" .s) -}}
+      {{- $memLists = $memLists | append (dict "s" .s "t" .t "g" (index $mNames $g)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $slug, $l := . -}}{{ if and (not (index $seen $slug)) (site.GetPage (printf "/memory/challenges/%s" $slug)) }}
+    {{- $ls = $ls | append (dict "a" $l.title "b" (printf "/memory/challenges/%s/" $slug) "c" 60 "d" $slug) -}}
+    {{- $memLists = $memLists | append (dict "s" $slug "t" $l.title "g" "Other") -}}
+  {{- end }}{{- end -}}
   {{- $extra = merge $extra (dict "memory" $ls) -}}
 {{- end -}}
 {{- /* Memorize Lepanto: its chunks (label, link to the chunk on the trainer, minutes to learn it, its lines) */ -}}
@@ -157,7 +174,7 @@
 {{- end -}}
 {{- $hols := slice -}}
 {{- range $h := slice "thanksgiving" "christmas" "easter" "cookout" "hanukkah" "lunar-new-year" -}}{{- if site.GetPage (printf "/meal-prep/%s" $h) }}{{ $hols = $hols | append $h }}{{ end -}}{{- end -}}
-{{- $cfg := dict "base" $base "lib" (dict "chores" $lib.chores "exercise" $lib.exercise "meals" $lib.meals "learn" $lib.learn) "courses" $courses "trades" $tradeList "hols" $hols "holTables" $hol
+{{- $cfg := dict "base" $base "lib" (dict "chores" $lib.chores "exercise" $lib.exercise "meals" $lib.meals "learn" $lib.learn) "courses" $courses "trades" $tradeList "memLists" $memLists "hols" $hols "holTables" $hol
    "urls" (dict "bible" $bibleURL "gb" $gbURL "hc" $hcURL "lad" $ladURLs "trades" $tradesURL "meals" $mealsURL "extra" $extraURL "tr" $trURL) "trGoals" $trGoals "res" $.res "planURL" ("life-planner/" | relURL) "resURL" ("life-planner/resolution/" | relURL) -}}
 <div class="hs lp" id="lp">
   <nav class="hs-crumbs hs-noprint" aria-label="Breadcrumb"><a href="{{ "being-an-adult/" | relURL }}">Being an Adult 101</a> › {{ if $.res }}<a href="{{ "life-planner/" | relURL }}">Life Planner</a> › New Year’s resolution{{ else }}Life Planner{{ end }}</nav>
