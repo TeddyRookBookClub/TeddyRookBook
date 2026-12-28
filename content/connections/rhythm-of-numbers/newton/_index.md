@@ -12,14 +12,14 @@ more:
 # Plain-words summary of Chapter 19 of the paper (docs/papers/rhythm-of-numbers/paper/ch19_newton.tex). Keep every claim
 # as the paper states it: none of the physics is ours, and nothing here is a new theory of gravity.
 added: "2026-11-11b"
-lede: "The last chapter followed Kepler, who found the shapes of the orbits. This one follows Newton, who found the cause. It asks the same question of his law of gravity that the Rhythm of Numbers asks of pi: where does a continued fraction decide what happens? None of the physics here is ours, and none of it is a new theory of gravity. What is new is the way of reading it, one small exact rule, and an experiment on a model solar system."
+lede: "The last chapter followed Kepler, who found the shapes of the orbits. This one follows Newton, who found the cause. It asks the same question of his law of gravity that the Rhythm of Numbers asks of pi: where does a continued fraction decide what happens? None of the physics here is mine, and none of it is a new theory of gravity. What is new is the way of reading it, one small exact rule, and an experiment on a model solar system."
 short:
   - "**One law closes the orbit.** Make gravity weaken a little faster or slower than the square of the distance and no orbit closes. Each lap, the closest point steps round the Sun, and the path draws a flower whose petals come from a continued fraction."
   - "**The step weighs the law.** Mercury's orbit turns a tiny bit more than Newton's law predicts. In 1894 an astronomer tried changing the power in the law from 2 to 2.00000016. It failed on the Moon. Einstein explained the turn in 1915."
   - "**Calendars are continued fractions.** 19 years are almost exactly 235 months, and eclipses repeat after 223 months. Both are rungs of a continued fraction. The leap-year rule we use is not."
   - "**The tide is a chord.** The Moon's tide and the Sun's tide have slightly different periods, so they beat, like two notes almost in tune. The beat is the spring and neap tides."
   - "**Mercury keeps perfect time.** It spins three times for every two trips round the Sun, the cleanest lock in the solar system by the paper's own test."
-  - "**The planets push each other in long, slow swings.** We ran a model solar system for 200,000 years and found them without being told where to look. The biggest are the ones a continued fraction predicts."
+  - "**The planets push each other in long, slow swings.** I ran a model solar system for 200,000 years and found them without being told where to look. The biggest are the ones a continued fraction predicts."
   - "**One correction** to the Kepler chapter came out of this, about a period of 883 years."
 try:
   - { url: "connections/rhythm-of-numbers/newtons-rosette/", icon: "🌸", title: "Newton’s Rosette", text: "Change the law of gravity and watch the orbit stop closing and start drawing a flower." }
@@ -79,9 +79,9 @@ sections:
     paras:
       - "Newton solved the motion of two bodies. With more, the planets tug on each other, and most of the tugs cancel out. The ones that do not cancel are the ones that keep time: when five trips of Jupiter take almost exactly as long as two of Saturn, each meets the other's pull at the same places again and again, and a small push adds up for centuries."
       - "**A small exact rule (new here).** Take the ratio of two planets' periods and its continued fraction. The slow swing that belongs to one rung lasts between q and q + q′ trips of the outer planet, where q is the bottom number of the **next** rung and q′ the bottom number of this one. For Jupiter and Saturn the rung is 5/2 and the next bottom number is 29, so the swing lasts between 29 and 31 of Saturn's years: 854 to 913 years."
-      - "**The experiment.** We set the Sun and eight planets going under Newton's law alone and followed them for 200,000 years. Then we looked for slow swings, without telling the search what to expect."
+      - "**The experiment.** I set the Sun and eight planets going under Newton's law alone and followed them for 200,000 years. Then I looked for slow swings, without telling the search what to expect."
       - "It found Jupiter and Saturn's great swing: Jupiter pushed about 1,060 seconds of arc ahead and behind, Saturn about 2,600. The real planets do about 1,200 and 2,900, so a model tuned only to the average orbits comes close. It found a still larger and slower swing of Uranus and Neptune, whose periods are almost exactly 1 to 2. And it found a swing of Mars, about 65 seconds of arc over some 1,800 years, that needs **three** planets to explain: Mars, the Earth and Jupiter. Astronomers know that one. The search was not told about it."
-      - "**A correction to the Kepler chapter.** That chapter said the triangle of Jupiter's and Saturn's meetings turns once in 883 years, and that this is exactly the period of their great swing. The triangle does turn in 883 years. The swing runs a little slower, about 940 years in our model, because the orbits themselves are slowly turning. Laplace, who explained the swing in 1785, got 929. They are still one beat seen two ways, but not at exactly the same tempo."
+      - "**A correction to the Kepler chapter.** That chapter said the triangle of Jupiter's and Saturn's meetings turns once in 883 years, and that this is exactly the period of their great swing. The triangle does turn in 883 years. The swing runs a little slower, about 940 years in my model, because the orbits themselves are slowly turning. Laplace, who explained the swing in 1785, got 929. They are still one beat seen two ways, but not at exactly the same tempo."
   - id: "exam"
     h: "The exam a theory of gravity must pass"
     paras:
@@ -122,5 +122,5 @@ credits:
   - { name: "JPL Solar System Dynamics", url: "https://ssd.jpl.nasa.gov/planets/approx_pos.html", what: "E. M. Standish and J. G. Williams, “Approximate positions of the planets”: the average orbits and periods" }
   - { name: "G. M. Clemence", what: "“The relativity effect in planetary motions”, Reviews of Modern Physics 19 (1947): Mercury's 574, 532 and 43 seconds of arc" }
   - { name: "Curtis Wilson", what: "“The great inequality of Jupiter and Saturn: from Kepler to Laplace”, Archive for History of Exact Sciences 33 (1985)" }
-  - { name: "Our own code", what: "the model solar system, the search for its slow swings, and the three instruments" }
+  - { name: "My own code", what: "the model solar system, the search for its slow swings, and the three instruments" }
 ---

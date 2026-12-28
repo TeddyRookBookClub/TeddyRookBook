@@ -15,7 +15,7 @@ how:
   - "**Switch to ellipses** to see the meetings with Kepler’s own laws in place of steady circles. Sound is off until you turn it on."
 other: { url: "connections/rhythm-of-numbers/butterfly/", label: "Butterfly of a Number" }
 notes:
-  - "The instrument and its text are Teddy Rook’s. It goes with Section 18.5 of [the paper](/connections/rhythm-of-numbers/paper/), where Proposition 18.6 states the rule and gives its proof."
+  - "I wrote the instrument and its text. It goes with Section 18.5 of [the paper](/connections/rhythm-of-numbers/paper/), where Proposition 18.6 states the rule and gives its proof."
   - "Periods of the planets are long-term mean values from JPL (Standish and Williams, valid 3000 BC to 3000 AD). Pluto and the moons are from NASA’s planetary fact sheets, and TRAPPIST-1 from Agol and others (2021)."
   - "Years shown are for meetings seen from the Sun, from mean orbits, and are approximate. Real orbits are not circles, so real meetings wander a few degrees about these places."
   - "Everything is drawn and played in your browser. Nothing you do here is sent anywhere."

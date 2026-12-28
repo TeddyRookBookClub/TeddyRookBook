@@ -44,13 +44,13 @@
     <div><dt>Before</dt><dd>{{ $it.was }}</dd></div>
     <div><dt>What the proof means for it</dt><dd><span class="rh-st rh-st-{{ $g.id }}">{{ $g.status }}</span> {{ $it.now }}</dd></div>
     <div><dt>Open work to be done</dt><dd>{{ $it.left }}</dd></div>
-    <div><dt>Difficulty of that work</dt><dd><span class="rh-d rh-d{{ $it.d }}">{{ $it.d }} · {{ $lv.name }}</span> {{ $lv.text }} <span class="rn-muted">(Our own rough estimate.)</span></dd></div>
+    <div><dt>Difficulty of that work</dt><dd><span class="rh-d rh-d{{ $it.d }}">{{ $it.d }} · {{ $lv.name }}</span> {{ $lv.text }} <span class="rn-muted">(My own rough estimate.)</span></dd></div>
   </dl>
 </section>
 
 {{- with $pg.ours }}
 <section class="np-sec rh-ours" id="ours" aria-labelledby="rh-ours-h">
-  <h2 id="rh-ours-h">{{ if eq $it.needs "wider" }}What we tried{{ else if eq $it.needs "fields" }}What we found{{ else }}What we did{{ end }}</h2>
+  <h2 id="rh-ours-h">{{ if eq $it.needs "wider" }}What I tried{{ else if eq $it.needs "fields" }}What I found{{ else }}What I did{{ end }}</h2>
   <div class="np-prose">{{ range . }}<p>{{ . | markdownify }}</p>{{ end }}</div>
 </section>
 {{- end }}

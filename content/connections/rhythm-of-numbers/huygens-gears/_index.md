@@ -26,5 +26,5 @@ credits:
   - { name: "Christiaan Huygens", what: "Descriptio automati planetarii (published 1703): continued fractions for the wheels of a planetarium" }
   - { name: "Tony Freeth and others", what: "“Decoding the ancient Greek astronomical calculator known as the Antikythera Mechanism”, Nature 444 (2006): the wheel counts of the mechanism" }
   - { name: "JPL Solar System Dynamics", url: "https://ssd.jpl.nasa.gov/planets/approx_pos.html", what: "the periods of the planets" }
-  - { name: "Our own code", what: "the instrument" }
+  - { name: "My own code", what: "the instrument" }
 ---

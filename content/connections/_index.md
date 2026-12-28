@@ -15,7 +15,7 @@ cascade:
   - build: { render: never, list: local, publishResources: false }
     target: { kind: page }
 sources:
-  - { name: "Our own pictures and sounds", what: "every diagram, animation and sound on this page is drawn or made in your browser by code written for this page" }
+  - { name: "My own pictures and sounds", what: "every diagram, animation and sound on this page is drawn or made in your browser by code written for this page" }
 ---
 Music, patterns, math, chemistry and physics look like five separate subjects. Look closer and they keep running into each other. A guitar string and an electron in an atom follow the same rules of standing waves. The colors in a cathedral window come from metal atoms in the glass. A planet and an electron obey the same law of orbits. A drum, a snowflake and the periodic table all follow patterns that math can describe.
 

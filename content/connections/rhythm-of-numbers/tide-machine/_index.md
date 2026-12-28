@@ -26,5 +26,5 @@ credits:
   - { name: "Isaac Newton", what: "Philosophiae Naturalis Principia Mathematica (1687): the tides as a difference of pulls" }
   - { name: "William Thomson (Lord Kelvin)", what: "“The tide gauge, tidal harmonic analyser, and tide predicter”, Minutes of Proceedings of the Institution of Civil Engineers 65 (1881): the harmonic method and the machine" }
   - { name: "Tide (Grokipedia)", url: "https://grokipedia.com/page/Tide", what: "the tidal waves (constituents) and their periods" }
-  - { name: "Our own code", what: "the instrument and its sound" }
+  - { name: "My own code", what: "the instrument and its sound" }
 ---

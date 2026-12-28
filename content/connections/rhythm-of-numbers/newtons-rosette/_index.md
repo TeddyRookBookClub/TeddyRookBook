@@ -25,5 +25,5 @@ credits:
   - { name: "Isaac Newton", what: "Philosophiae Naturalis Principia Mathematica (1687), Book I, Proposition 45: the rule for nearly round orbits" }
   - { name: "Joseph Bertrand", what: "“Théorème relatif au mouvement d’un point attiré vers un centre fixe”, Comptes Rendus 77 (1873): only two laws close every orbit" }
   - { name: "Asaph Hall", what: "“A suggestion in the theory of Mercury”, Astronomical Journal 14 (1894): the exponent 2.00000016" }
-  - { name: "Our own code", what: "the instrument and its orbit calculations" }
+  - { name: "My own code", what: "the instrument and its orbit calculations" }
 ---

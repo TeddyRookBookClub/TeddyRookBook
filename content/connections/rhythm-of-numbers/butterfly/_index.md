@@ -15,7 +15,7 @@ how:
   - "**Press Play** to hear the bands from low energy to high. Each band is a note and each gap is a rest."
 other: { url: "connections/rhythm-of-numbers/keplers-figures/", label: "Kepler’s Figures" }
 notes:
-  - "The instrument and its text are Teddy Rook’s. It goes with Section 18.4 of [the paper](/connections/rhythm-of-numbers/paper/)."
+  - "I wrote the instrument and its text. It goes with Section 18.4 of [the paper](/connections/rhythm-of-numbers/paper/)."
   - "The spectrum is Douglas Hofstadter’s (1976). That the bands split by the continued fraction, and that each gap carries a whole number which sets the measured Hall conductance, is established physics (Thouless, Kohmoto, Nightingale and den Nijs, 1982). The butterfly was seen in graphene superlattices in 2013 (Dean and others)."
   - "Reading the levels as the bars, phrases and sections of a number’s rhythm is this project’s addition."
   - "Everything is drawn and played in your browser. Nothing you do here is sent anywhere."

@@ -18,12 +18,12 @@
 <header class="rn-hero rn-s" id="frHero" data-mod="fr1" data-tags="cf self">
   <p class="rn-eyebrow">The Rhythm of Numbers · Chapter VII</p>
   <h1>Fractals: the same rule at <em>every scale</em></h1>
-  <p class="rn-lede">Teddy Rook’s way of picturing it: pi is a number, then a smaller number after it, then a smaller one after that, and so on forever. Do fractals fit that picture? They do, and this chapter shows how.</p>
+  <p class="rn-lede">My way of picturing it: pi is a number, then a smaller number after it, then a smaller one after that, and so on forever. Do fractals fit that picture? They do, and this chapter shows how.</p>
   <div class="rn-prose rn-tex">
     <p><b>The precise version.</b> Write a number as its whole part plus a leftover, and turn the leftover upside down: $x = a_0 + \frac{1}{x_1}$. Then do the same to $x_1$: $x_1 = a_1 + \frac{1}{x_2}$, and again, forever. For pi that gives</p>
     <p class="rn-formula">$$\pi = 3 + \cfrac{1}{7 + \cfrac{1}{15 + \cfrac{1}{1 + \cfrac{1}{292 + \cdots}}}}$$</p>
     <p>Here is the fractal idea. The part after the first “1 over” is itself a continued fraction, built by the same rule. So is the part after the next one. Zoom into the “smaller number after it” and you find the same kind of object again. Seeing the same thing at every scale is called <b>self-similarity</b>, and it is what makes a fractal a fractal.</p>
-    <p>Each step also gets smaller, as Teddy Rook guessed. Stopping after each level gives a fraction $p/q$ (a <b>convergent</b>: 3, 22/7, 333/106, 355/113, …), and each one misses by less than $1/q^2$. For 22/7 that is less than 1/49; it misses by 0.00126. For 355/113 it is less than 1/12,769; it misses by 0.000000267.</p>
+    <p>Each step also gets smaller, as I guessed. Stopping after each level gives a fraction $p/q$ (a <b>convergent</b>: 3, 22/7, 333/106, 355/113, …), and each one misses by less than $1/q^2$. For 22/7 that is less than 1/49; it misses by 0.00126. For 355/113 it is less than 1/12,769; it misses by 0.000000267.</p>
   </div>
   <div class="rn-inst" data-fs>
     <canvas id="zoomCan" height="380" role="img" aria-label="Zooming into the number: each row is the gap between two convergents, stretched to full width, with the next row's gap marked inside it"></canvas>
@@ -47,7 +47,7 @@
       <li>This is Chapter VII of <a href="{{ $hub }}">The Rhythm of Numbers</a>. The first six chapters are on that page.</li>
     </ul>
   </aside>
-  <a class="rn-papercard" href="{{ "connections/rhythm-of-numbers/paper/" | relURL }}"><span class="rn-papercard-i" aria-hidden="true">📄</span><b>Read the paper</b><span>Every picture on this page, with its proofs and sources, is a chapter of “The Rhythm of Numbers,” a free 86-page paper by Teddy Rook.</span></a>
+  <a class="rn-papercard" href="{{ "connections/rhythm-of-numbers/paper/" | relURL }}"><span class="rn-papercard-i" aria-hidden="true">📄</span><b>Read the paper</b><span>Every picture on this page, with its proofs and sources, is a chapter of “The Rhythm of Numbers,” my free 229-page paper.</span></a>
   <nav aria-label="Sections in this chapter"><ul class="rn-toc">
     <li><a href="#patterns"><span>24</span><b>Pi’s patterned fractions</b></a></li>
     <li><a href="#ford"><span>25</span><b>Ford circles</b></a></li>
@@ -66,7 +66,7 @@
 <section class="rn-s" id="patterns" data-mod="fr1" data-tags="cf self" aria-labelledby="patterns-h">
   <div class="rn-head"><p class="rn-eyebrow">24 · A twist</p><h2 id="patterns-h">Pi <em>does</em> have a pattern, if the tops can change</h2><div class="rn-tags"></div></div>
   <div class="rn-prose rn-tex">
-    <p>In an ordinary continued fraction every top number is 1. Let the tops be other numbers and you get a <b>generalized continued fraction</b>, and then pi has beautiful patterns. Teddy Rook’s “never-ending string of continued fractions” is exactly right here, with a clean rule all the way down.</p>
+    <p>In an ordinary continued fraction every top number is 1. Let the tops be other numbers and you get a <b>generalized continued fraction</b>, and then pi has beautiful patterns. My “never-ending string of continued fractions” is exactly right here, with a clean rule all the way down.</p>
     <p><b>Brouncker’s fraction</b>, found by William Brouncker about AD 1655 and published by John Wallis in 1656:</p>
     <p class="rn-formula">$$\frac{4}{\pi} = 1 + \cfrac{1^2}{2 + \cfrac{3^2}{2 + \cfrac{5^2}{2 + \cfrac{7^2}{2 + \cdots}}}}$$</p>
     <p><b>Lange’s fraction</b> (L. J. Lange, 1999), with the same odd squares on top and 6s below:</p>
@@ -233,7 +233,7 @@
 <section class="rn-s" id="six" data-mod="fr4" data-tags="cf self" aria-labelledby="six-h">
   {{- $suite := "music/continued-fraction-suite/" | relURL }}{{ $vid := site.Data.music.suite.video }}
   <div class="rn-head"><p class="rn-eyebrow">33 · Six numbers, six fractals</p><h2 id="six-h">The Suite’s six numbers, drawn as <em>six fractals</em></h2><div class="rn-tags"></div></div>
-  <div class="rn-prose"><p>Teddy Rook’s <a href="{{ $suite }}">Continued-Fraction Suite</a> has six movements for piano, each built from one number. Here each number’s continued fraction is drawn by the same rule, so you can set them side by side. Pick a drawing style, then a number. A repeating continued fraction gives a picture that is exactly the same at every zoom; a changing one keeps the rule and changes the shape.</p></div>
+  <div class="rn-prose"><p>My <a href="{{ $suite }}">Continued-Fraction Suite</a> has six movements for piano, each built from one number. Here each number’s continued fraction is drawn by the same rule, so you can set them side by side. Pick a drawing style, then a number. A repeating continued fraction gives a picture that is exactly the same at every zoom; a changing one keeps the rule and changes the shape.</p></div>
   <div class="rn-inst rn-sf" data-fs>
     <div class="rn-controls" role="group" aria-label="Drawing style">
       <button id="sfS-squares" type="button" class="rn-ghost" aria-pressed="true">Squares</button>

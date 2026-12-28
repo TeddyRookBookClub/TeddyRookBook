@@ -46,7 +46,7 @@
 
 <section class="np-sec" id="list" aria-labelledby="rh-list-h">
   <h2 id="rh-list-h">The {{ $n }} results</h2>
-  <div class="np-prose"><p>Each result has a page of its own, with a picture or something to try wherever we could make one. The whole list is also one table that you can sort and filter.</p></div>
+  <div class="np-prose"><p>Each result has a page of its own, with a picture or something to try wherever I could make one. The whole list is also one table that you can sort and filter.</p></div>
   <p class="np-next"><a class="rh-big" href="{{ "connections/rhythm-of-numbers/riemann-hypothesis/list/" | relURL }}">Open the table of all {{ $n }} →</a></p>
   {{- $P := site.Data.rhythm.rh_pages }}
   {{- range $D.groups }}{{ $g := . }}
@@ -58,7 +58,7 @@
       <a class="rh-card" href="{{ printf "connections/rhythm-of-numbers/riemann-hypothesis/%s/" .slug | relURL }}">
         <b>{{ .t }}</b>
         <span class="rh-one">{{ $pg.one }}</span>
-        <span class="rh-tags"><span class="rh-st rh-st-{{ $g.id }}">{{ $g.status }}</span><span class="rh-d rh-d{{ .d }}">Left: {{ .d }} · {{ $lv.name }}</span>{{ with $pg.viz }}{{ if ne .id "none" }}<span class="rh-area">▣ picture</span>{{ end }}{{ end }}{{ if $pg.ours }}<span class="rh-area rh-ours-tag">✎ our notes</span>{{ end }}</span>
+        <span class="rh-tags"><span class="rh-st rh-st-{{ $g.id }}">{{ $g.status }}</span><span class="rh-d rh-d{{ .d }}">Left: {{ .d }} · {{ $lv.name }}</span>{{ with $pg.viz }}{{ if ne .id "none" }}<span class="rh-area">▣ picture</span>{{ end }}{{ end }}{{ if $pg.ours }}<span class="rh-area rh-ours-tag">✎ my notes</span>{{ end }}</span>
       </a>
       {{- end }}
     </div>
