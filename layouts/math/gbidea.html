@@ -21,12 +21,13 @@
 {{- /* stance index (1-based) for the color classes */ -}}
 {{- $sx := dict -}}{{- range $i, $s := $P.stances | default slice }}{{ $sx = merge $sx (dict $s.key (add $i 1)) }}{{ end -}}
 {{- /* the timeline range, with nice ticks */ -}}
-{{- $ys := slice }}{{ range $P.stops }}{{ $ys = $ys | append .year }}{{ end -}}
-{{- $y0 := index (sort $ys) 0 }}{{ $y1 := index (sort $ys "value" "desc") 0 -}}
+{{- $y0 := (index $P.stops 0).year }}{{ $y1 := $y0 -}}
+{{- range $P.stops }}{{ if lt .year $y0 }}{{ $y0 = .year }}{{ end }}{{ if gt .year $y1 }}{{ $y1 = .year }}{{ end }}{{ end -}}
 {{- $span := sub $y1 $y0 -}}
 {{- $step := 50 }}{{ if gt $span 1600 }}{{ $step = 500 }}{{ else if gt $span 700 }}{{ $step = 200 }}{{ else if gt $span 280 }}{{ $step = 100 }}{{ else if lt $span 90 }}{{ $step = 25 }}{{ end -}}
-{{- $lo := mul (math.Floor (div (float $y0) $step)) $step | int -}}
-{{- $hi := mul (math.Ceil (div (float $y1) $step)) $step | int -}}
+{{- $lo := mul (math.Floor (div (float $y0) (float $step))) $step | int -}}
+{{- $hi := mul (math.Ceil (div (float $y1) (float $step))) $step | int -}}
+{{- if le $hi $lo }}{{ $hi = add $lo $step }}{{ end -}}
 {{- $w := float (sub $hi $lo) -}}
 <div class="mlp gbh gbi" id="gbi-{{ $k }}">
   <nav class="mlp-crumbs" aria-label="Breadcrumbs"><a href="{{ $L.url }}">{{ $L.short }}</a> <span aria-hidden="true">›</span> <a href="{{ $base }}">Great Ideas</a> <span aria-hidden="true">›</span> <span>{{ $I.name }}</span></nav>
