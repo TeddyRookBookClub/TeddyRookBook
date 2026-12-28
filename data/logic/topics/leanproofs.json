@@ -1,0 +1,63 @@
+{
+  "course": "leanproofs",
+  "units": [
+    {
+      "key": "foundations",
+      "title": "Propositions as Types",
+      "blurb": "Why a computer can verify a mathematical proof with 100% certainty."
+    },
+    {
+      "key": "tactics",
+      "title": "Writing & Reading Lean 4 Proofs",
+      "blurb": "Core tactics, induction, axioms, and real machine-checked theorems."
+    }
+  ],
+  "topics": [
+    {
+      "id": "leanproofs.what-is-formal-proof",
+      "slug": "what-is-formal-proof",
+      "unit": "foundations",
+      "title": "What Is a Machine-Checked Proof?",
+      "short": "A small trusted kernel checks every single logical step\u2014leaving no room for hand-waving.",
+      "prereqs": [],
+      "xp": 1,
+      "trouble": ""
+    },
+    {
+      "id": "leanproofs.curry-howard",
+      "slug": "curry-howard",
+      "unit": "foundations",
+      "title": "Propositions as Types (Curry\u2013Howard)",
+      "short": "How a theorem is a type and a proof is a program that produces a value of that type.",
+      "prereqs": [
+        "leanproofs.what-is-formal-proof"
+      ],
+      "xp": 1,
+      "trouble": ""
+    },
+    {
+      "id": "leanproofs.core-tactics",
+      "slug": "core-tactics",
+      "unit": "tactics",
+      "title": "Core Lean 4 Tactics: intro, rw, ring, omega",
+      "short": "How mathematicians build proof terms step by step in tactic mode.",
+      "prereqs": [
+        "leanproofs.curry-howard"
+      ],
+      "xp": 1,
+      "trouble": ""
+    },
+    {
+      "id": "leanproofs.induction-and-axioms",
+      "slug": "induction-and-axioms",
+      "unit": "tactics",
+      "title": "Induction, Zero Sorry & Axiom Audits",
+      "short": "Proving statements for infinitely many numbers and auditing what a theorem really assumes.",
+      "prereqs": [
+        "leanproofs.core-tactics"
+      ],
+      "xp": 1,
+      "trouble": ""
+    }
+  ]
+}

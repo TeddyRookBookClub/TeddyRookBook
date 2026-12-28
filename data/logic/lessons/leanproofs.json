@@ -1,0 +1,66 @@
+{
+  "leanproofs.what-is-formal-proof": {
+    "blocks": [
+      {
+        "t": "p",
+        "html": "In everyday math papers, authors write 'it is easy to check' or skip routine algebra\u2014and subtle edge cases can slip through. A proof assistant like Lean 4 checks every step down to foundational axioms."
+      },
+      {
+        "t": "key",
+        "html": "If Lean compiles a theorem with zero 'sorry' placeholders and only standard axioms, the proof is guaranteed logically valid relative to those axioms."
+      },
+      {
+        "t": "p",
+        "html": "Formal verification does not replace human intuition\u2014it sharpens it. In fact, formalizing my own draft proof about e's numerators in Lean caught a mod-18 edge case that prose missed."
+      }
+    ]
+  },
+  "leanproofs.curry-howard": {
+    "blocks": [
+      {
+        "t": "p",
+        "html": "Lean is built on Dependent Type Theory, where logic and programming are two faces of the same coin."
+      },
+      {
+        "t": "key",
+        "html": "An implication P \u2192 Q is literally a function taking a proof of P and returning a proof of Q; a conjunction P \u2227 Q is a pair of proofs; a universal statement \u2200 n, P n is a function over every n."
+      },
+      {
+        "t": "p",
+        "html": "That unity means checking a proof is the exact same operation as type-checking a program."
+      }
+    ]
+  },
+  "leanproofs.core-tactics": {
+    "blocks": [
+      {
+        "t": "p",
+        "html": "Writing raw proof terms by hand gets verbose fast. Lean's tactic mode lets you work backward from the goal the way you would on a blackboard."
+      },
+      {
+        "t": "key",
+        "html": "Key starter tactics: intro (assume a hypothesis), exact (supply a matching proof), rw (rewrite with an equality), ring (prove polynomial identities automatically), and omega (solve linear integer/natural arithmetic)."
+      },
+      {
+        "t": "p",
+        "html": "When a tactic closes all subgoals and the Infoview says 'No goals', the kernel verifies the resulting proof term automatically."
+      }
+    ]
+  },
+  "leanproofs.induction-and-axioms": {
+    "blocks": [
+      {
+        "t": "p",
+        "html": "To prove a property holds for every natural number n, induction checks the base case (n = 0) and the inductive step (n \u2192 n + 1)."
+      },
+      {
+        "t": "key",
+        "html": "Running #print axioms my_theorem reveals every foundational axiom used\u2014confirming no hidden 'sorryAx' slipped into the proof."
+      },
+      {
+        "t": "p",
+        "html": "You can browse 495 real machine-checked Lean 4 theorems from my own papers on the <a href=\"/connections/lean-proofs/\">Machine-Checked Lean 4 Proofs</a> page."
+      }
+    ]
+  }
+}
