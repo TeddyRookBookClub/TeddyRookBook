@@ -4,7 +4,8 @@
      Knowledge Bowl: +1 right, 0 wrong, 15 seconds to answer.
      Quiz bowl:      +10 right, -5 for a wrong answer that interrupts the question, 0 once it has been read, 8 seconds.
    Team mode is for a reader with two or three teams: the question and answer are shown to the reader, who gives the points.
-   Nothing is stored or sent. Exposes window.KBowl = { check(question, answer) } for tests. */
+   Missed questions are saved only in this browser (localStorage) for "Drill my misses"; nothing is sent anywhere.
+   Exposes window.KBowl = { check(question, answer), norm } for tests. */
 (function () {
   'use strict';
   var host = document.getElementById('kb-app'), raw = document.getElementById('kb-data');
@@ -16,7 +17,7 @@
   var NUMS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
   function norm(s) {
     s = String(s == null ? '' : s).toLowerCase();
-    try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) { }
+    try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { }
     s = s.replace(/&/g, ' and ').replace(/[’'`]/g, '').replace(/²/g, '^2').replace(/[^a-z0-9.^?π ]+/g, ' ').replace(/\.(?!\d)/g, ' ');
     s = ' ' + s.replace(/\s+/g, ' ').trim() + ' ';
     s = s.replace(/^ (the|a|an) /, ' ');
@@ -45,6 +46,34 @@
   }
   window.KBowl = { check: check, norm: norm };
   if (!host) return;
+
+  /* ---------- local missed-question tracking ---------- */
+  var MISS_KEY = 'trb-kb-misses-v1';
+  function qKey(q) { return q.c + '|' + q.l + '|' + norm(q.a); }
+  function loadMisses() {
+    var m = {};
+    try {
+      var arr = JSON.parse(localStorage.getItem(MISS_KEY) || '[]');
+      if (Array.isArray(arr)) arr.forEach(function (k) { m[k] = true; });
+    } catch (e) { }
+    return m;
+  }
+  function saveMisses(m) {
+    try { localStorage.setItem(MISS_KEY, JSON.stringify(Object.keys(m))); } catch (e) { }
+  }
+  function recordResult(q, isRight) {
+    var m = loadMisses(), k = qKey(q);
+    if (isRight) delete m[k];
+    else m[k] = true;
+    saveMisses(m);
+  }
+  function missedQuestions() {
+    var m = loadMisses();
+    return DATA.questions.filter(function (q) { return !!m[qKey(q)]; });
+  }
+  function clearMisses() {
+    try { localStorage.removeItem(MISS_KEY); } catch (e) { }
+  }
 
   /* ---------- small helpers ---------- */
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -82,6 +111,21 @@
     f.addEventListener('change', read); read();
     all.addEventListener('click', function () { [].forEach.call(f.querySelectorAll('input[name="kb-sub"]'), function (c) { c.checked = true; }); read(); });
     go.addEventListener('click', function () { read(); var qs = shuffle(pool()).slice(0, S.count); if (S.who === 'team') team(qs); else solo(qs); });
+
+    var savedMisses = missedQuestions();
+    if (savedMisses.length) {
+      var mbox = el('div', 'kb-missbox');
+      var mbar = el('div', 'kb-bar');
+      var drill = el('button', 'kb-btn drill', '🎯 Drill my misses (' + savedMisses.length + ')');
+      var clr = el('button', 'kb-btn', 'Clear misses');
+      drill.type = clr.type = 'button';
+      mbar.appendChild(drill); mbar.appendChild(clr);
+      mbox.appendChild(mbar);
+      mbox.appendChild(el('p', 'kb-hint', 'Missed questions are saved only in this browser and clear automatically once you answer them right.'));
+      host.appendChild(mbox);
+      drill.addEventListener('click', function () { read(); var qs = shuffle(missedQuestions()); if (qs.length) { if (S.who === 'team') team(qs); else solo(qs); } });
+      clr.addEventListener('click', function () { clearMisses(); setup(); });
+    }
   }
   function pool() { return DATA.questions.filter(function (q) { return S.subs[q.c] && (S.level === 'both' || q.l === S.level); }); }
 
@@ -116,6 +160,7 @@
         if (over) return; over = true; timers.forEach(clearTimeout); timers = [];
         var early = buzzed && !done, pts = res === 'right' ? per : (S.mode === 'qb' && early && res !== 'time' ? -5 : (S.mode === 'qb' && early && res === 'time' ? -5 : 0));
         score += pts; log.push({ q: q, res: res, pts: pts }); i++;
+        recordResult(q, res === 'right');
         body.innerHTML = esc(text.slice(0, shown).join(' ')) + (shown < text.length ? ' <span class="kb-rest">' + esc(text.slice(shown).join(' ')) + '</span>' : '');
         act.innerHTML = '';
         var box = el('div', 'kb-res ' + (res === 'right' ? 'good' : 'bad'), (res === 'right' ? '<b>Right.</b> ' : res === 'time' ? '<b>Time.</b> ' : '<b>Not this time.</b> ') + (pts ? (pts > 0 ? '+' + pts : '−' + (-pts)) + (Math.abs(pts) === 1 ? ' point. ' : ' points. ') : '') + (given && res !== 'right' ? 'You said “' + esc(given) + '”. ' : '') + 'The answer: ' + ansLine(q));
@@ -136,9 +181,16 @@
       host.appendChild(el('p', 'kb-intro', right + ' of ' + log.length + ' right.' + (S.mode === 'qb' ? ' Early misses cost 5 points each: ' + log.filter(function (x) { return x.pts < 0; }).length + '.' : '')));
       host.appendChild(el('table', 'kb-sum', '<thead><tr><th>Subject</th><th>Right</th></tr></thead><tbody>' + Object.keys(by).map(function (k) { return '<tr><td>' + esc(SUB[k].name) + '</td><td>' + by[k][0] + ' of ' + by[k][1] + '</td></tr>'; }).join('') + '</tbody>'));
       var miss = log.filter(function (x) { return x.res !== 'right'; });
-      if (miss.length) { host.appendChild(el('h3', '', 'To look up')); host.appendChild(el('ul', 'kb-list', miss.map(function (x) { var st = SUB[x.q.c].study[0]; return '<li><b>' + esc(x.q.a) + '</b> (' + esc(SUB[x.q.c].name) + '): <a href="' + st[0] + '">' + esc(st[1]) + '</a></li>'; }).join(''))); }
+      if (miss.length) { host.appendChild(el('h3', '', 'To look up')); host.appendChild(el('ul', 'kb-list', miss.map(function (x) { var st = SUB[x.q.c].study[0]; return '<li><b>' + esc(x.q.a) + '</b> (' + esc(SUB[x.q.c].name) + '): <a href="' + st[0] + '">' + esc(st[1]) + '</a> · <a href="/knowledge-bowl/what-to-know/?subject=' + encodeURIComponent(x.q.c) + '">What to Know</a></li>'; }).join(''))); }
       var bar = el('div', 'kb-bar'), again = el('button', 'kb-btn main', 'Play again'), ch = el('button', 'kb-btn', 'Change the settings'); again.type = ch.type = 'button';
-      bar.appendChild(again); bar.appendChild(ch); host.appendChild(bar);
+      bar.appendChild(again);
+      if (miss.length) {
+        var dm = el('button', 'kb-btn drill', '🎯 Drill the ' + miss.length + ' I missed');
+        dm.type = 'button';
+        bar.appendChild(dm);
+        dm.addEventListener('click', function () { solo(shuffle(miss.map(function (x) { return x.q; }))); });
+      }
+      bar.appendChild(ch); host.appendChild(bar);
       again.addEventListener('click', function () { solo(shuffle(pool()).slice(0, S.count)); }); ch.addEventListener('click', setup);
     }
     next();

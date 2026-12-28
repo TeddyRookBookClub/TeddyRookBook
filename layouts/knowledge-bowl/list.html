@@ -3,15 +3,26 @@
 {{ define "main" }}
 <link rel="stylesheet" href="{{ "homeschool/hs.css" | relURL }}?v={{ (partialCached "fv.html" "static/homeschool/hs.css" "static/homeschool/hs.css") }}">
 <link rel="stylesheet" href="{{ "bowl/bowl.css" | relURL }}?v={{ (partialCached "fv.html" "static/bowl/bowl.css" "static/bowl/bowl.css") }}">
-{{ $M := site.Data.bowl.meta }}{{ $Q := site.Data.bowl.questions }}
+{{ $M := site.Data.bowl.meta }}{{ $Q := site.Data.bowl.questions }}{{ $C := site.Data.bowl.canon }}
 <div class="hs kb">
   <nav class="hs-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › Knowledge Bowl and quiz bowl</nav>
   <header class="hs-hero">
     <p class="hs-eyebrow">Teddy Rook Book · Free, middle school and high school</p>
     <h1>Knowledge Bowl and Quiz Bowl</h1>
-    <p>Two team competitions where the fastest right answer wins, on everything a school teaches. This guide explains how each one works, shows where on this site to study each subject, and gives you a buzzer to practice with: {{ len $Q }} questions in {{ len $M.subjects }} subjects, for one player or a whole team.</p>
-    <div class="hs-actions"><a class="hs-btn big" href="{{ "knowledge-bowl/practice/" | relURL }}">🔔 Start buzzer practice</a><a class="hs-btn big ghost" href="#formats">📋 How they work</a><a class="hs-btn big ghost" href="#study">📚 Study plan</a></div>
+    <p>Two team competitions where the fastest right answer wins, on everything a school teaches. This guide explains how each one works, gives you a searchable {{ len $C }}-term Cultural Literacy reference, shows where on this site to study each subject, and includes a buzzer to practice with: {{ len $Q }} questions in {{ len $M.subjects }} subjects, for one player or a whole team.</p>
+    <div class="hs-actions"><a class="hs-btn big" href="{{ "knowledge-bowl/practice/" | relURL }}">🔔 Start buzzer practice</a><a class="hs-btn big ghost" href="{{ "knowledge-bowl/what-to-know/" | relURL }}">📖 What to Know ({{ len $C }} terms)</a><a class="hs-btn big ghost" href="#formats">📋 How they work</a><a class="hs-btn big ghost" href="#study">📚 Study plan</a></div>
   </header>
+
+  <section class="hs-sec" id="canon">
+    <h2>What to Know (Cultural Literacy &amp; Canon)</h2>
+    <div class="kb-canon-callout">
+      <div>
+        <h3>{{ len $C }} high-frequency concepts, explained</h3>
+        <p>Inspired by E. D. Hirsch Jr.'s <em>Cultural Literacy</em>—which lists core names and ideas without defining them—I put together a searchable reference covering all {{ len $M.subjects }} subjects with original explanations, tournament buzz-in cues, and a self-quiz mode.</p>
+      </div>
+      <a class="hs-btn big" href="{{ "knowledge-bowl/what-to-know/" | relURL }}">Open What to Know →</a>
+    </div>
+  </section>
 
   <section class="hs-sec" id="formats">
     <h2>How the two competitions work</h2>
@@ -30,14 +41,17 @@
 
   <section class="hs-sec" id="study">
     <h2>A study plan by subject</h2>
-    <p class="kb-intro">Both competitions draw on the whole school curriculum. Each subject below has lessons on this site, and a set of practice questions at two levels.</p>
+    <p class="kb-intro">Both competitions draw on the whole school curriculum. Each subject below has lessons on this site, a {{ len $C }}-term Cultural Literacy reference, and practice questions at two levels.</p>
     <div class="hs-cards kb-subjects">
       {{ range $M.subjects }}{{ $id := .id }}
       <div class="hs-card kb-subject">
         <span class="big" aria-hidden="true">{{ .icon }}</span>
         <h3>{{ .name }}</h3>
         <p>Study: {{ range $i, $s := .study }}{{ if $i }}, {{ end }}<a href="{{ index $s 0 | relURL }}">{{ index $s 1 }}</a>{{ end }}.</p>
-        <p><a class="kb-go" href="{{ "knowledge-bowl/practice/" | relURL }}?subject={{ $id }}">Practice {{ len (where $Q "c" $id) }} questions →</a></p>
+        <p class="kb-subject-links">
+          <a class="kb-go" href="{{ "knowledge-bowl/practice/" | relURL }}?subject={{ $id }}">Practice {{ len (where $Q "c" $id) }} questions →</a>
+          <a class="kb-go" href="{{ "knowledge-bowl/what-to-know/" | relURL }}?subject={{ $id }}">What to Know ({{ len (where $C "c" $id) }}) →</a>
+        </p>
       </div>
       {{ end }}
     </div>

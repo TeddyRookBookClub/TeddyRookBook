@@ -1,0 +1,68 @@
+{{- /* /knowledge-bowl/what-to-know/: searchable Cultural Literacy & Quiz Bowl reference (data/bowl/canon.yaml, static/bowl/canon.js).
+   Renders all cards statically for zero-JS readability and enhances with instant search, subject pills (?subject=<id>), and self-quiz mode. */ -}}
+{{ define "main" }}
+<link rel="stylesheet" href="{{ "homeschool/hs.css" | relURL }}?v={{ (partialCached "fv.html" "static/homeschool/hs.css" "static/homeschool/hs.css") }}">
+<link rel="stylesheet" href="{{ "bowl/bowl.css" | relURL }}?v={{ (partialCached "fv.html" "static/bowl/bowl.css" "static/bowl/bowl.css") }}">
+{{ $M := site.Data.bowl.meta }}{{ $C := site.Data.bowl.canon }}
+{{ $subMap := dict }}
+{{ range $M.subjects }}{{ $subMap = merge $subMap (dict .id .) }}{{ end }}
+<div class="hs kb kb-canon-page">
+  <nav class="hs-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "knowledge-bowl/" | relURL }}">Knowledge Bowl and quiz bowl</a> › What to Know</nav>
+  <header class="hs-hero">
+    <p class="hs-eyebrow">Teddy Rook Book · {{ len $C }} high-frequency concepts across {{ len $M.subjects }} subjects</p>
+    <h1>What to Know</h1>
+    <p>E. D. Hirsch Jr.'s <em>Cultural Literacy</em> ends with a long appendix of names, dates, and ideas that literate readers encounter everywhere—but it only lists the terms without explaining them. Inspired by that idea, I wrote this original reference of {{ len $C }} high-frequency concepts that show up constantly in Knowledge Bowl, quiz bowl, and everyday reading, complete with plain-English explanations, common buzz-in cues, and links to study deeper on this site.</p>
+    <div class="hs-actions">
+      <a class="hs-btn big" href="{{ "knowledge-bowl/practice/" | relURL }}">🔔 Buzzer practice</a>
+      <a class="hs-btn big ghost" href="{{ "knowledge-bowl/" | relURL }}">← Back to guide</a>
+    </div>
+  </header>
+
+  <section class="hs-sec" aria-label="Search and filter">
+    <div class="kb-canon-controls">
+      <label class="kb-canon-searchwrap">
+        <span class="sr-only">Search terms, explanations, or buzz-in cues</span>
+        <input id="kb-canon-search" type="search" placeholder="Search terms, explanations, or buzz-in cues…" autocomplete="off">
+      </label>
+      <button id="kb-canon-quiz" type="button" class="kb-btn" aria-pressed="false">🧠 Self-quiz (hide explanations)</button>
+      <button id="kb-canon-revealall" type="button" class="kb-btn" hidden>Reveal all</button>
+    </div>
+
+    <div class="kb-canon-pills" role="group" aria-label="Filter by subject">
+      <button type="button" class="kb-pill active" data-sub="all" aria-pressed="true">All <span class="kb-pill-n">{{ len $C }}</span></button>
+      {{ range $M.subjects }}{{ $id := .id }}{{ $n := len (where $C "c" $id) }}
+      <button type="button" class="kb-pill" data-sub="{{ $id }}" aria-pressed="false">{{ .icon }} {{ .name }} <span class="kb-pill-n">{{ $n }}</span></button>
+      {{ end }}
+    </div>
+
+    <p id="kb-canon-status" class="kb-hint" aria-live="polite">Showing {{ len $C }} of {{ len $C }} entries.</p>
+  </section>
+
+  <section class="hs-sec" aria-label="Reference entries">
+    <div id="kb-canon-grid" class="kb-canon-grid">
+      {{ range $C }}{{ $s := index $subMap .c }}
+      <article class="kb-canon-card" data-sub="{{ .c }}" data-text="{{ printf "%s %s %s %s" .t .d (.clue | default "") $s.name | lower }}">
+        <div class="kb-canon-head">
+          <span class="kb-canon-tag">{{ $s.icon }} {{ $s.name }}</span>
+        </div>
+        <h3>{{ .t }}</h3>
+        <div class="kb-canon-body">
+          <p class="kb-canon-desc">{{ .d }}</p>
+          {{ with .clue }}<p class="kb-canon-clue"><b>Buzz-in cues:</b> {{ . }}</p>{{ end }}
+          <div class="kb-canon-links">
+            {{ with .url }}<a href="{{ . | relURL }}">Study deeper →</a>{{ end }}
+            <a href="{{ "knowledge-bowl/practice/" | relURL }}?subject={{ .c }}">Practice {{ $s.name | lower }} →</a>
+          </div>
+        </div>
+        <p class="kb-canon-prompt" aria-hidden="true">Click or tap to reveal explanation</p>
+      </article>
+      {{ end }}
+    </div>
+    <div id="kb-canon-empty" class="kb-canon-empty" hidden>
+      <p>No entries match that search.</p>
+      <button id="kb-canon-reset" type="button" class="kb-btn">Show all {{ len $C }} entries</button>
+    </div>
+  </section>
+</div>
+<script src="{{ "bowl/canon.js" | relURL }}?v={{ (partialCached "fv.html" "static/bowl/canon.js" "static/bowl/canon.js") }}" defer></script>
+{{ end }}
