@@ -5,6 +5,9 @@
   'use strict';
   var ML = W.MathLadder, E = ML.engine, ui = ML.ui;
   var d = ui.data('ml-data'); if (!d) return;
+  if (d.graph && !d.graph.courses) {
+    try { d.graph.courses = (ML.cfg && ML.cfg.courses) || JSON.parse((D.getElementById('ml-cfg') || {}).textContent || '{}').courses || []; } catch (e) { d.graph.courses = []; }
+  }
   E.setGraph(d.graph);
   var pill = D.getElementById('mlp-status'), host = D.getElementById('mlp-runner'), lesson = D.getElementById('lesson');
   var head = D.querySelector('.mlp-practice-head'), mini = ui.el('div', 'mlp-mini'); if (head) head.appendChild(mini);

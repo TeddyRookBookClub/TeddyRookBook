@@ -77,65 +77,21 @@
             </div>
             {{- end }}
         </div>
-        {{- $currentPage := . }}
+        {{- $navScript := partialCached "inline/trb-nav-panels.html" .Lang .Lang }}
         <ul id="menu" class="menu">
-            {{- $page_url := $currentPage.Permalink | absLangURL }}
             {{- range $gi, $g := site.Params.menugroups }}
             {{- $items := slice }}{{ range site.Menus.main }}{{ if eq .Params.group $g }}{{ $items = $items | append . }}{{ end }}{{ end }}
             {{- if and (eq (len $items) 1) (eq (index $items 0).Name $g) }}
-            {{- with index $items 0 }}{{ $u := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL)) | absLangURL }}
-            <li><a href="{{ .URL | absLangURL }}" title="{{ .Name }}"><span {{- if hasPrefix $page_url $u }} class="active" {{- end }}>{{ .Name }}</span></a></li>
+            {{- with index $items 0 }}
+            <li><a href="{{ .URL | absLangURL }}" title="{{ .Name }}"><span>{{ .Name }}</span></a></li>
             {{- end }}
             {{- else if $items }}
-            {{- $in := false }}{{ range $items }}{{ $u := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL)) | absLangURL }}{{ if hasPrefix $page_url $u }}{{ $in = true }}{{ end }}{{ end }}
-            {{- /* A group listed in data/menu_sections.yaml (Education) opens as a wide panel: every entry, grouped under small
-               headings, in two columns (one stacked list on phones). Its entries in no section fall into "More". */}}
             {{- $secs := index (site.Data.menu_sections | default dict) $g }}
             <li class="trb-more{{ if lt $gi 2 }} l{{ end }}{{ if $secs }} trb-wide{{ end }}">
                 {{- $gu := index (site.Params.menugroupurls | default dict) (lower $g) }}
-                {{- if $gu }}{{ if hasPrefix $page_url ($gu | absLangURL) }}{{ $in = true }}{{ end }}{{ end }}
-                {{- /* The group name links to the group page and sits beside the arrow, not inside it: a link inside <summary> is a
-                   control inside a control, which keyboards and screen readers handle badly. The arrow (summary) opens the list. */}}
-                {{- if $gu }}<a class="trb-gl" href="{{ $gu | absLangURL }}"><span{{ if $in }} class="active"{{ end }}>{{ $g }}</span></a>{{ end }}
-                <details>
-                    <summary{{ if $gu }} aria-label="More in {{ $g }}" title="More in {{ $g }}"{{ end }}>{{ if not $gu }}<span{{ if $in }} class="active"{{ end }}>{{ $g }}</span>{{ end }}<svg aria-hidden="true" viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary>
-                    {{- if $secs }}
-                    <div class="trb-panel"><div class="trb-pcols">
-                        {{- $used := slice }}
-                        {{- range $si, $s := $secs }}
-                        {{- $its := slice }}{{ range $s.urls }}{{ $su := . }}{{ range $items }}{{ if eq .URL $su }}{{ $its = $its | append . }}{{ end }}{{ end }}{{ end }}
-                        {{- range $s.urls }}{{ $used = $used | append . }}{{ end }}
-                        {{- with $its }}
-                        <div class="trb-ps" role="group" aria-labelledby="trb-ps-{{ $gi }}-{{ $si }}">
-                            <p class="trb-ph" id="trb-ps-{{ $gi }}-{{ $si }}">{{ $s.name }}</p>
-                            <ul>
-                                {{- range . }}{{ partial "inline/trb-mi.html" (dict "m" . "p" $page_url) }}{{ end }}
-                            </ul>
-                        </div>
-                        {{- end }}
-                        {{- end }}
-                        {{- $rest := slice }}{{ range $items }}{{ if not (in $used .URL) }}{{ $rest = $rest | append . }}{{ end }}{{ end }}
-                        {{- with $rest }}
-                        <div class="trb-ps" role="group" aria-labelledby="trb-ps-{{ $gi }}-more">
-                            <p class="trb-ph" id="trb-ps-{{ $gi }}-more">More</p>
-                            <ul>
-                                {{- range . }}{{ partial "inline/trb-mi.html" (dict "m" . "p" $page_url) }}{{ end }}
-                            </ul>
-                        </div>
-                        {{- end }}
-                        </div>
-                        {{- with $gu }}<p class="trb-pall"><a href="{{ . | absLangURL }}"><b>All of {{ $g }} →</b></a></p>{{ end }}
-                    </div>
-                    {{- else }}
-                    {{- /* Every entry is listed (no cut-off), so nothing is reachable only through the group page. */}}
-                    <ul>
-                        {{- range $items }}
-                        {{- $u := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL)) | absLangURL }}
-                        <li><a href="{{ .URL | relLangURL }}"{{ if hasPrefix $page_url $u }} aria-current="page"{{ end }}><b>{{ .Name }}</b></a></li>
-                        {{- end }}
-                        {{- with $gu }}<li class="trb-all"><a href="{{ . | absLangURL }}"><b>All of {{ $g }} →</b></a></li>{{ end }}
-                    </ul>
-                    {{- end }}
+                {{- if $gu }}<a class="trb-gl" href="{{ $gu | absLangURL }}"><span>{{ $g }}</span></a>{{ end }}
+                <details data-trb-g="{{ $gi }}">
+                    <summary{{ if $gu }} aria-label="More in {{ $g }}" title="More in {{ $g }}"{{ end }}>{{ if not $gu }}<span>{{ $g }}</span>{{ end }}<svg aria-hidden="true" viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary>
                 </details>
             </li>
             {{- end }}
@@ -143,10 +99,41 @@
         </ul>
     </nav>
 </header>
-{{- /* The script that keeps the switch's aria-checked in step with the theme is now part 1 of assets/js/site-shell.js. */}}
-{{- /* One entry of the wide menu panel: icon, name and short note (m = menu entry, p = this page's URL). */}}
-{{- define "_partials/inline/trb-mi.html" }}
-{{- with .m }}{{ $u := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL)) | absLangURL }}
-<li><a href="{{ .URL | relLangURL }}"{{ if hasPrefix $.p $u }} aria-current="page"{{ end }}>{{ with .Params.icon }}<span class="trb-mi" aria-hidden="true">{{ . }}</span>{{ end }}<b>{{ .Name }}</b></a></li>
+<script src="{{ $navScript }}" defer></script>
+{{- /* Shared fingerprinted nav dropdown panels: built once per build instead of repeating all 87 menu links inside every HTML page. */ -}}
+{{- define "_partials/inline/trb-nav-panels.html" }}
+{{- $panels := dict }}
+{{- range $gi, $g := site.Params.menugroups }}
+{{- $items := slice }}{{ range site.Menus.main }}{{ if eq .Params.group $g }}{{ $items = $items | append . }}{{ end }}{{ end }}
+{{- if and $items (not (and (eq (len $items) 1) (eq (index $items 0).Name $g))) }}
+{{- $secs := index (site.Data.menu_sections | default dict) $g }}
+{{- $gu := index (site.Params.menugroupurls | default dict) (lower $g) }}
+{{- $html := partial "inline/trb-nav-panel-html.html" (dict "gi" $gi "g" $g "items" $items "secs" $secs "gu" $gu) }}
+{{- $panels = merge $panels (dict (printf "%d" $gi) $html) }}
 {{- end }}
+{{- end }}
+{{- $js := printf "(function(){var P=%s,p=location.pathname;if(p.slice(-1)!=='/')p+='/';function norm(u){try{var a=new URL(u,location.origin).pathname;return a.slice(-1)==='/'?a:a+'/'}catch(e){return u}}document.querySelectorAll('#menu details[data-trb-g]').forEach(function(d){var h=P[d.getAttribute('data-trb-g')];if(!h)return;d.insertAdjacentHTML('beforeend',h);var li=d.parentNode,hit=false;var gl=li.querySelector(':scope > a.trb-gl');if(gl&&p.indexOf(norm(gl.getAttribute('href')))===0)hit=true;d.querySelectorAll('a[href]').forEach(function(a){var u=norm(a.getAttribute('href'));if(u!=='/'&&p.indexOf(u)===0){a.setAttribute('aria-current','page');hit=true}});if(hit){var sp=li.querySelector(':scope > a.trb-gl span, :scope > details > summary span');if(sp)sp.classList.add('active')}});document.querySelectorAll('#menu > li > a[href]').forEach(function(a){var u=norm(a.getAttribute('href'));if((u==='/'&&p==='/')||(u!=='/'&&p.indexOf(u)===0)){var sp=a.querySelector('span');if(sp)sp.classList.add('active')}});})();" ($panels | jsonify) }}
+{{- $res := resources.FromString "js/trb-nav-panels.js" $js | resources.Minify | fingerprint "md5" }}
+{{- return $res.RelPermalink }}
+{{- end }}
+{{- define "_partials/inline/trb-nav-panel-html.html" }}
+{{- $gi := .gi }}{{ $g := .g }}{{ $items := .items }}{{ $secs := .secs }}{{ $gu := .gu }}
+{{- if $secs -}}
+<div class="trb-panel"><div class="trb-pcols">
+{{- $used := slice -}}
+{{- range $si, $s := $secs -}}
+{{- $its := slice }}{{ range $s.urls }}{{ $su := . }}{{ range $items }}{{ if eq .URL $su }}{{ $its = $its | append . }}{{ end }}{{ end }}{{ end -}}
+{{- range $s.urls }}{{ $used = $used | append . }}{{ end -}}
+{{- with $its -}}
+<div class="trb-ps" role="group" aria-labelledby="trb-ps-{{ $gi }}-{{ $si }}"><p class="trb-ph" id="trb-ps-{{ $gi }}-{{ $si }}">{{ $s.name }}</p><ul>{{- range . }}<li><a href="{{ .URL | relLangURL }}">{{ with .Params.icon }}<span class="trb-mi" aria-hidden="true">{{ . }}</span>{{ end }}<b>{{ .Name }}</b></a></li>{{- end }}</ul></div>
+{{- end -}}
+{{- end -}}
+{{- $rest := slice }}{{ range $items }}{{ if not (in $used .URL) }}{{ $rest = $rest | append . }}{{ end }}{{ end -}}
+{{- with $rest -}}
+<div class="trb-ps" role="group" aria-labelledby="trb-ps-{{ $gi }}-more"><p class="trb-ph" id="trb-ps-{{ $gi }}-more">More</p><ul>{{- range . }}<li><a href="{{ .URL | relLangURL }}">{{ with .Params.icon }}<span class="trb-mi" aria-hidden="true">{{ . }}</span>{{ end }}<b>{{ .Name }}</b></a></li>{{- end }}</ul></div>
+{{- end -}}
+</div>{{- with $gu }}<p class="trb-pall"><a href="{{ . | absLangURL }}"><b>All of {{ $g }} →</b></a></p>{{ end }}</div>
+{{- else -}}
+<ul>{{- range $items }}<li><a href="{{ .URL | relLangURL }}"><b>{{ .Name }}</b></a></li>{{- end }}{{- with $gu }}<li class="trb-all"><a href="{{ . | absLangURL }}"><b>All of {{ $g }} →</b></a></li>{{- end }}</ul>
+{{- end -}}
 {{- end }}

@@ -21,7 +21,7 @@
 {{- else }}
 <body id="top">
 {{- end }}
-    {{ partialCached "header.html" . .Page -}}
+    {{ partialCached "header.html" . .Lang -}}
     <main class="main" id="main-content">
         {{- block "main" . }}{{ end }}
         {{- partial "credits-block.html" . }}

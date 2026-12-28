@@ -156,9 +156,8 @@
   {{- range $pre }}{{ $G = $G | append (dict "id" .id "course" .course "unit" .unit "title" .title "url" .url "prereqs" .prereqs "xp" .xp) }}{{ end }}
   {{- range $leads }}{{ $G = $G | append (dict "id" .id "course" .course "unit" .unit "title" .title "url" .url "prereqs" .prereqs "xp" .xp) }}{{ end }}
   {{- range first 8 $leadsX }}{{ $G = $G | append (dict "id" .id "course" .course "unit" .unit "title" .title "url" .url "prereqs" .prereqs "xp" .xp) }}{{ end }}
-  {{- $allC := slice }}{{ range $g.courses }}{{ $co := dict "key" .key "after" (.after | default slice) }}{{ with .ladder }}{{ $co = merge $co (dict "ladder" .) }}{{ end }}{{ $allC = $allC | append $co }}{{ end }}
   {{- $nx := dict }}{{ with $nextT }}{{ $nx = dict "id" .id "title" .title "url" (printf "%s/%s/%s/" $L.slug $c.slug .slug | relURL) }}{{ end }}
-  <script type="application/json" id="ml-data">{{ dict "id" $id "course" $key "courseTitle" $c.title "title" $t.title "xp" ($t.xp | default 2) "hasGen" $hasGen "hasLesson" (ne $L0 false) "next" $nx "courseUrl" (printf "%s/%s/" $L.slug $c.slug | relURL) "graph" (dict "partial" true "courses" $allC "topics" $G) | jsonify | safeJS }}</script>
+  <script type="application/json" id="ml-data">{{ dict "id" $id "course" $key "courseTitle" $c.title "title" $t.title "xp" ($t.xp | default 2) "hasGen" $hasGen "hasLesson" (ne $L0 false) "next" $nx "courseUrl" (printf "%s/%s/" $L.slug $c.slug | relURL) "graph" (dict "partial" true "topics" $G) | jsonify | safeJS }}</script>
 </div>
 {{ partial "inline/ml-cfg.html" (dict "page" "topic" "ladder" $lk) }}
 {{ partial "inline/ml-js.html" "homeschool/calc/cas.js" }}
