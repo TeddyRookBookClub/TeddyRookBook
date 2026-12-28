@@ -1,0 +1,190 @@
+/* Roman History 52-Card PAO Deck: prefix rc- (extends engine.css). Light, dark, and optional 90s Quest Mode (.rc-retro). */
+.rc-wrap { --rc-red: #b52626; --rc-blk: #1b2822; --rc-paper: #fcfaf4; --rc-p: #265947; --rc-a: #9b5c14; --rc-o: #5b3e96; }
+[data-theme="dark"] .rc-wrap { --rc-red: #ff857a; --rc-blk: #e5efe9; --rc-paper: #16241d; --rc-p: #7ad3a4; --rc-a: #f0be67; --rc-o: #c3aef2; }
+
+.rc-head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+.rc-head-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.rc-quest-btn[aria-pressed="true"] { background: #2c1e4a; border-color: #f4c430; color: #ffe787; font-weight: 700; }
+
+/* 4 Suit-Era Strip */
+.rc-suit-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin: .8rem 0 1rem; }
+@media (max-width: 780px) { .rc-suit-strip { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 440px) { .rc-suit-strip { grid-template-columns: 1fr; } }
+.rc-era-card { font: inherit; text-align: left; display: flex; flex-direction: column; gap: .18rem; padding: .65rem .75rem; border-radius: 10px; border: 1.5px solid var(--mc-bd); background: var(--mc-card); color: var(--mc-tx); cursor: pointer; transition: border-color .15s, transform .15s; }
+.rc-era-card:hover { border-color: var(--mc-g); transform: translateY(-1px); }
+.rc-era-top { display: flex; align-items: center; gap: .35rem; font-size: .95rem; }
+.rc-era-sym { font-size: 1.25rem; line-height: 1; }
+.rc-suit-red .rc-era-sym { color: var(--rc-red); }
+.rc-suit-black .rc-era-sym { color: var(--rc-blk); }
+.rc-era-name { font-weight: 700; font-size: .9rem; }
+.rc-era-dates { font-size: .78rem; color: var(--mc-dim); }
+.rc-era-arc { font-size: .78rem; color: var(--mc-g); margin-top: .1rem; }
+
+/* Toolbar & Explorer */
+.rc-toolbar { display: flex; flex-direction: column; gap: .55rem; margin-bottom: .75rem; }
+.rc-pills { display: flex; flex-wrap: wrap; gap: .35rem; }
+.rc-search-row { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.rc-count { margin: 0 0 .65rem; }
+
+.rc-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: .75rem; }
+.rc-pcard { font: inherit; text-align: left; position: relative; border-radius: 12px; border: 1.5px solid var(--mc-bd); background: var(--rc-paper); color: var(--mc-tx); padding: .75rem .8rem; cursor: pointer; display: flex; flex-direction: column; gap: .35rem; min-height: 11.2rem; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.rc-pcard:hover { border-color: var(--mc-g); box-shadow: 0 4px 12px rgba(0, 0, 0, .07); transform: translateY(-1px); }
+.rc-pcard:focus-visible { outline: 3px solid var(--mc-gold); outline-offset: 2px; }
+.rc-pcard.is-red { border-top: 4px solid var(--rc-red); }
+.rc-pcard.is-black { border-top: 4px solid var(--rc-blk); }
+.rc-pcard.is-flipped { background: var(--mc-duebg); border-color: var(--mc-gold); }
+
+.rc-pcard-top { display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+.rc-pip { font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; line-height: 1; }
+.rc-pcard.is-red .rc-pip { color: var(--rc-red); }
+.rc-pcard.is-black .rc-pip { color: var(--rc-blk); }
+.rc-ico { font-size: 1.35rem; line-height: 1; }
+.rc-person { font-weight: 700; font-size: 1.03rem; line-height: 1.25; }
+.rc-dates { font-size: .78rem; color: var(--mc-dim); }
+.rc-pao-mini { margin-top: auto; padding-top: .4rem; border-top: 1px dashed var(--mc-bd); font-size: .84rem; line-height: 1.4; display: flex; flex-direction: column; gap: .18rem; }
+.rc-tag { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: .05rem .32rem; border-radius: 4px; color: #fff; margin-right: .25rem; vertical-align: 1px; }
+.rc-tag-p { background: var(--rc-p); }
+.rc-tag-a { background: var(--rc-a); }
+.rc-tag-o { background: var(--rc-o); }
+[data-theme="dark"] .rc-tag { color: #0c1712; }
+
+.rc-pcard-back { display: none; font-size: .86rem; line-height: 1.45; flex-direction: column; gap: .32rem; }
+.rc-pcard.is-flipped .rc-pcard-front { display: none; }
+.rc-pcard.is-flipped .rc-pcard-back { display: flex; }
+.rc-hook { font-size: .82rem; color: var(--mc-dim); background: var(--mc-card); border-radius: 6px; padding: .4rem .5rem; border-left: 3px solid var(--mc-gold); margin-top: .15rem; }
+.rc-flip-hint { font-size: .72rem; color: var(--mc-dim); margin-top: auto; text-align: right; }
+
+/* Quiz mode hides PAO on unflipped cards */
+.rc-quiz-mode .rc-pcard:not(.is-flipped) .rc-person,
+.rc-quiz-mode .rc-pcard:not(.is-flipped) .rc-dates,
+.rc-quiz-mode .rc-pcard:not(.is-flipped) .rc-pao-mini,
+.rc-quiz-mode .rc-pcard:not(.is-flipped) .rc-ico { visibility: hidden; }
+.rc-quiz-mode .rc-pcard:not(.is-flipped)::after { content: "Click to reveal Roman PAO"; position: absolute; left: .8rem; right: .8rem; top: 52%; text-align: center; font-size: .84rem; color: var(--mc-dim); font-style: italic; }
+
+/* Shared Panel Box */
+.rc-box { background: var(--mc-card); border: 1.5px solid var(--mc-bd); border-radius: 12px; padding: 1rem 1.1rem; }
+.rc-box h2 { margin: 0 0 .25rem; font-size: 1.22rem; }
+.rc-box-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .6rem; margin-bottom: .75rem; }
+
+/* 3-Card PAO Lab & Walkthrough Cards */
+.rc-lab-pickers { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-bottom: .9rem; }
+@media (max-width: 680px) { .rc-lab-pickers { grid-template-columns: 1fr; } }
+.rc-lab-pickers label { display: flex; flex-direction: column; gap: .25rem; font-size: .84rem; font-weight: 600; color: var(--mc-dim); }
+
+.rc-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: .7rem 0; }
+.rc-trio.is-solo { grid-template-columns: minmax(0, 22rem); justify-content: center; }
+@media (max-width: 680px) { .rc-trio { grid-template-columns: 1fr; } }
+.rc-slot { border-radius: 12px; border: 1.5px solid var(--mc-bd); background: var(--rc-paper); padding: .8rem; display: flex; flex-direction: column; gap: .35rem; }
+.rc-slot.is-red { border-top: 4px solid var(--rc-red); }
+.rc-slot.is-black { border-top: 4px solid var(--rc-blk); }
+.rc-slot-role { font-size: .74rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.rc-slot-p .rc-slot-role { color: var(--rc-p); }
+.rc-slot-a .rc-slot-role { color: var(--rc-a); }
+.rc-slot-o .rc-slot-role { color: var(--rc-o); }
+.rc-slot-val { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+.rc-slot-sub { font-size: .82rem; color: var(--mc-dim); }
+.rc-slot.is-hidden .rc-slot-cardhead { filter: blur(6px); user-select: none; }
+.rc-slot.is-hidden .rc-slot-sub { visibility: hidden; }
+
+/* Dialogue / Scene Box */
+.rc-dialogue { background: var(--mc-duebg); border: 2px solid var(--mc-gold); border-radius: 12px; padding: .9rem 1rem; margin-top: .75rem; font-size: 1.04rem; line-height: 1.55; }
+.rc-dialogue-kicker { font-size: .76rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--mc-due); margin-bottom: .25rem; }
+.rc-hl-p { color: var(--rc-p); font-weight: 700; }
+.rc-hl-a { color: var(--rc-a); font-weight: 700; }
+.rc-hl-o { color: var(--rc-o); font-weight: 700; }
+
+/* Walkthrough */
+.rc-walk-controls, .rc-drill-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .8rem; }
+.rc-inline-lab { font-size: .88rem; color: var(--mc-dim); display: inline-flex; align-items: center; gap: .35rem; }
+.rc-check-lab { font-size: .9rem; display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
+.rc-walk-nav { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .6rem; }
+.rc-walk-pos { font-weight: 700; color: var(--mc-g); font-size: 1rem; }
+.rc-stop-dots { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .85rem; }
+.rc-dot { font: inherit; font-size: .78rem; font-weight: 700; min-width: 2rem; height: 2rem; border-radius: 8px; border: 1.5px solid var(--mc-bd); background: var(--mc-card); color: var(--mc-tx); cursor: pointer; }
+.rc-dot.is-cur { background: var(--mc-g); border-color: var(--mc-g); color: #fff; }
+[data-theme="dark"] .rc-dot.is-cur { color: #0b1a13; }
+.rc-stop-banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .4rem; padding: .55rem .8rem; border-radius: 10px; background: var(--mc-okbg); border-left: 4px solid var(--mc-g); margin-bottom: .6rem; }
+.rc-stop-banner h3 { margin: 0; font-size: 1.08rem; color: var(--mc-g); }
+.rc-stop-banner span { font-size: .85rem; color: var(--mc-dim); }
+.rc-all-stop { border-top: 1px solid var(--mc-bd); padding: .85rem 0; }
+.rc-all-stop:first-child { border-top: 0; padding-top: 0; }
+.rc-mini-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .35rem 0; }
+.rc-chip { display: inline-flex; align-items: center; gap: .25rem; font-size: .84rem; font-weight: 700; padding: .15rem .5rem; border-radius: 6px; border: 1px solid var(--mc-bd); background: var(--rc-paper); }
+.rc-chip.is-red { color: var(--rc-red); }
+.rc-chip.is-black { color: var(--rc-blk); }
+
+/* Flashcard Drill */
+.rc-drill-bar-wrap { margin-bottom: .75rem; }
+.rc-drill-stats { font-size: .88rem; color: var(--mc-dim); margin-bottom: .3rem; }
+.rc-progress { height: 8px; border-radius: 999px; background: var(--mc-bd); overflow: hidden; }
+.rc-progress i { display: block; height: 100%; width: 0; background: var(--mc-g); transition: width .2s; }
+.rc-drill-card { border-radius: 14px; border: 2px solid var(--mc-bd); background: var(--rc-paper); padding: 1.25rem; text-align: center; max-width: 34rem; margin: .4rem auto; }
+.rc-drill-big { font-size: 2.6rem; font-weight: 800; line-height: 1.1; margin: .25rem 0; }
+.rc-drill-big.is-red { color: var(--rc-red); }
+.rc-drill-big.is-black { color: var(--rc-blk); }
+.rc-drill-ans { text-align: left; margin-top: .9rem; padding-top: .8rem; border-top: 1px dashed var(--mc-bd); display: flex; flex-direction: column; gap: .35rem; }
+.rc-drill-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; margin-top: .95rem; }
+
+/* Shuffled Deck Recall Trainer */
+.rc-bests { font-size: .84rem; color: var(--mc-g); font-weight: 600; }
+.rc-picker-grid { display: grid; gap: .35rem; margin: .7rem 0; }
+.rc-picker-row { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: .22rem; }
+@media (max-width: 680px) { .rc-picker-row { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.rc-pick-btn { font: inherit; font-size: .8rem; font-weight: 700; padding: .35rem .1rem; border-radius: 6px; border: 1.5px solid var(--mc-bd); background: var(--rc-paper); cursor: pointer; text-align: center; }
+.rc-pick-btn.is-red { color: var(--rc-red); }
+.rc-pick-btn.is-black { color: var(--rc-blk); }
+.rc-pick-btn:hover:not(:disabled) { border-color: var(--mc-g); transform: translateY(-1px); }
+.rc-pick-btn.is-used { opacity: .32; }
+.rc-pick-btn.is-selected { background: var(--mc-g); color: #fff; border-color: var(--mc-g); }
+.rc-recall-slots { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
+.rc-rslot { min-width: 7.2rem; padding: .45rem .65rem; border-radius: 8px; border: 2px dashed var(--mc-bd); background: var(--mc-card); font-weight: 700; cursor: pointer; text-align: center; }
+.rc-rslot.is-active { border-color: var(--mc-gold); background: var(--mc-duebg); }
+.rc-rslot.is-filled { border-style: solid; border-color: var(--mc-g); }
+.rc-score-list { list-style: none; padding: 0; margin: .75rem 0; display: grid; gap: .4rem; }
+.rc-score-list li { padding: .45rem .65rem; border-radius: 8px; border: 1px solid var(--mc-bd); font-size: .9rem; }
+.rc-score-list li.is-ok { background: var(--mc-okbg); border-color: var(--mc-ok); }
+.rc-score-list li.is-no { background: var(--mc-nobg); border-color: var(--mc-no); }
+
+/* Guide */
+.rc-steps { padding-left: 1.2rem; display: grid; gap: .8rem; line-height: 1.6; }
+.rc-steps h3 { margin: 0 0 .25rem; font-size: 1.05rem; color: var(--mc-g); }
+.rc-steps p { margin: 0; }
+
+/* =========================================================
+   🕹️ 90s QUEST MODE (.rc-retro)
+   Optional nostalgic 16-bit SNES/RPG visual theme toggle!
+   ========================================================= */
+.rc-retro { --rc-paper: #fdf6dc; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+[data-theme="dark"] .rc-retro { --rc-paper: #17152e; --mc-card: #1d1a38; --mc-bd: #564d8c; --mc-duebg: #26204d; --mc-okbg: #17362e; --mc-gold: #f7c948; --mc-g: #6ef2b4; }
+.rc-retro .rc-box,
+.rc-retro .rc-pcard,
+.rc-retro .rc-era-card,
+.rc-retro .rc-slot,
+.rc-retro .rc-drill-card { border-radius: 2px; border-width: 3px; box-shadow: 4px 4px 0 rgba(20, 14, 48, .28); }
+.rc-retro .rc-dialogue { border-radius: 2px; border: 3px solid #f7c948; background: #1c1942; color: #f6f4ff; box-shadow: inset 0 0 0 2px #7b6dd6, 4px 4px 0 rgba(0, 0, 0, .35); }
+.rc-retro .rc-dialogue-kicker { color: #f7c948; }
+.rc-retro .rc-dialogue-kicker::before { content: "▶ "; }
+.rc-retro .rc-hl-p { color: #7ef7b8; }
+.rc-retro .rc-hl-a { color: #ffd166; }
+.rc-retro .rc-hl-o { color: #caa8ff; }
+.rc-retro .rc-tabs button,
+.rc-retro .mc-btn,
+.rc-retro .rc-dot { border-radius: 2px; border-width: 2px; }
+.rc-retro .rc-progress { border-radius: 0; border: 2px solid var(--mc-bd); height: 12px; }
+.rc-retro .rc-progress i { background: repeating-linear-gradient(90deg, #43d98c 0 8px, #29b36b 8px 12px); }
+
+/* Printable 1-Page Cheat Sheet */
+.rc-print-sheet { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  .header, footer, .trb-cr, .mc-crumbs, .rc-head, .rc-suit-strip, .rc-tabs, .rc-panel, .mc-sources { display: none !important; }
+  .rc-print-sheet, .rc-print-sheet * { visibility: visible; }
+  .rc-print-sheet { display: block !important; position: absolute; left: 0; top: 0; width: 100%; color: #000; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .rc-print-sheet h2 { font-size: 12pt; margin: 0 0 2pt; }
+  .rc-print-sub { font-size: 7.5pt; color: #333; margin: 0 0 6pt; }
+  .rc-print-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 10pt; }
+  .rc-print-suit h3 { font-size: 8.5pt; margin: 0 0 2pt; border-bottom: 1pt solid #000; padding-bottom: 1pt; }
+  .rc-print-suit table { width: 100%; border-collapse: collapse; font-size: 7pt; line-height: 1.22; }
+  .rc-print-suit th, .rc-print-suit td { padding: 1.5pt 2.5pt; border-bottom: .35pt solid #ccc; text-align: left; vertical-align: top; }
+  .rc-print-suit th { font-size: 6.5pt; text-transform: uppercase; color: #444; }
+}

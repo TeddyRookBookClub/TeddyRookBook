@@ -1,0 +1,264 @@
+{{ define "main" }}
+{{- $D := site.Data.memory.roman_cards -}}
+{{- $sys := "memory/memory-systems/" -}}
+{{- with site.Data.memory.courses }}{{ range . }}{{ if eq .key "memsys" }}{{ $sys = printf "memory/%s/" .slug }}{{ end }}{{ end }}{{ end -}}
+<link rel="stylesheet" href="{{ "memory/challenges/engine.css" | relURL }}?v={{ (partialCached "fv.html" "static/memory/challenges/engine.css" "static/memory/challenges/engine.css") }}">
+<link rel="stylesheet" href="{{ "memory/challenges/roman-cards.css" | relURL }}?v={{ (partialCached "fv.html" "static/memory/challenges/roman-cards.css" "static/memory/challenges/roman-cards.css") }}">
+
+<article class="mc rc-wrap" id="rc-app">
+  <nav class="mc-crumbs" aria-label="Breadcrumb">
+    <a href="{{ "memory/" | relURL }}">Memory</a> ›
+    <a href="{{ "memory/challenges/" | relURL }}">Challenges</a> ›
+    <span>Roman History 52-Card PAO Deck</span>
+  </nav>
+
+  <header class="mc-head rc-head">
+    <div class="rc-head-row">
+      <div>
+        <h1>{{ .Title }}</h1>
+        <p class="mc-meta">52 playing cards · 2,206 years of Roman history (753 BC – AD 1453) · 18-stop Memory Palace</p>
+      </div>
+      <div class="rc-head-actions">
+        <button type="button" class="mc-btn rc-quest-btn" id="rc-retro-toggle" aria-pressed="false" title="Toggle retro 90s RPG visual theme">🕹️ 90s Quest Mode</button>
+        <button type="button" class="mc-btn" id="rc-print-btn" title="Print a clean 1-page cheat sheet of all 52 cards">🖨️ Print Cheat Sheet</button>
+      </div>
+    </div>
+    <p class="mc-intro">Memorizing a shuffled deck of cards usually starts with the driest step: inventing 52 arbitrary images. Here I mapped all 52 cards onto the <a href="{{ "infographics/roman-story-1-kingdom-and-republic/" | relURL }}">three-part Roman Story infographic</a>—each suit is one act of Rome, every rank runs chronologically Ace through King, and every Person, Action, and Object is unique and pulled from history. Learn the deck once and you walk away with two skills: a working <strong>Person–Action–Object (PAO)</strong> system for any shuffled deck, and the entire spine of Roman history.</p>
+  </header>
+
+  <div class="rc-suit-strip" role="region" aria-label="Four suits as four acts of Rome">
+    {{- range $D.suits }}
+    <button type="button" class="rc-era-card rc-suit-{{ .color }}" data-era-jump="{{ .id }}">
+      <span class="rc-era-top"><span class="rc-era-sym" aria-hidden="true">{{ .sym }}</span> <b>{{ .name }}</b></span>
+      <span class="rc-era-name">{{ .era }}</span>
+      <span class="rc-era-dates">{{ .dates }}</span>
+      <span class="rc-era-arc">{{ .arc }}</span>
+    </button>
+    {{- end }}
+  </div>
+
+  <nav class="mc-tabs rc-tabs" role="tablist" aria-label="Roman PAO Deck tools">
+    <button type="button" role="tab" id="tab-explorer" aria-selected="true" aria-controls="panel-explorer" data-tab="explorer">🃏 52-Card Deck</button>
+    <button type="button" role="tab" id="tab-lab" aria-selected="false" aria-controls="panel-lab" data-tab="lab">🎬 3-Card PAO Lab</button>
+    <button type="button" role="tab" id="tab-walk" aria-selected="false" aria-controls="panel-walk" data-tab="walk">🏛️ Full 52-Card Walkthrough</button>
+    <button type="button" role="tab" id="tab-drill" aria-selected="false" aria-controls="panel-drill" data-tab="drill">⚡ Flashcard Drill</button>
+    <button type="button" role="tab" id="tab-train" aria-selected="false" aria-controls="panel-train" data-tab="train">🏆 Shuffled Deck Trainer</button>
+    <button type="button" role="tab" id="tab-guide" aria-selected="false" aria-controls="panel-guide" data-tab="guide">📖 How to Memorize</button>
+  </nav>
+
+  <!-- TAB 1: 52-CARD EXPLORER -->
+  <section id="panel-explorer" class="rc-panel" role="tabpanel" aria-labelledby="tab-explorer">
+    <div class="rc-toolbar">
+      <div class="rc-pills" role="group" aria-label="Filter by suit">
+        <button type="button" class="mc-btn is-on" data-suit-filter="all">All 52</button>
+        <button type="button" class="mc-btn" data-suit-filter="clubs">♣ Clubs (13)</button>
+        <button type="button" class="mc-btn" data-suit-filter="diamonds">♦ Diamonds (13)</button>
+        <button type="button" class="mc-btn" data-suit-filter="spades">♠ Spades (13)</button>
+        <button type="button" class="mc-btn" data-suit-filter="hearts">♥ Hearts (13)</button>
+      </div>
+      <div class="rc-search-row">
+        <input type="search" id="rc-search" class="mc-in" placeholder="Search card, ruler, action, object (e.g. Caesar, cabbage, 7♥)…" aria-label="Search 52 Roman cards">
+        <button type="button" class="mc-btn" id="rc-flip-all">Flip all</button>
+        <button type="button" class="mc-btn" id="rc-quiz-toggle" aria-pressed="false">Hide PAO (Self-quiz)</button>
+      </div>
+    </div>
+    <p class="mc-small rc-count" id="rc-count">Showing all 52 cards. Click any card to flip between its playing-card face and full PAO breakdown.</p>
+    <div class="rc-card-grid" id="rc-card-grid"></div>
+  </section>
+
+  <!-- TAB 2: 3-CARD PAO SCENE LAB -->
+  <section id="panel-lab" class="rc-panel" role="tabpanel" aria-labelledby="tab-lab" hidden>
+    <div class="rc-box">
+      <div class="rc-box-head">
+        <div>
+          <h2>3-Card PAO Scene Lab</h2>
+          <p class="mc-tip">Every 3 cards collapse into one unforgettable picture: <strong>Card 1 = Person</strong>, <strong>Card 2 = Action</strong>, <strong>Card 3 = Object</strong>.</p>
+        </div>
+        <div class="mc-row">
+          <button type="button" class="mc-btn mc-primary" id="rc-lab-deal">🎲 Deal 3 random cards</button>
+          <button type="button" class="mc-btn" id="rc-lab-hide" aria-pressed="false">🙈 Hide cards (decode quiz)</button>
+        </div>
+      </div>
+
+      <div class="rc-lab-pickers">
+        <label><span>Card 1 (Person)</span><select id="rc-lab-p" class="mc-sel"></select></label>
+        <label><span>Card 2 (Action)</span><select id="rc-lab-a" class="mc-sel"></select></label>
+        <label><span>Card 3 (Object)</span><select id="rc-lab-o" class="mc-sel"></select></label>
+      </div>
+
+      <div class="rc-lab-stage" id="rc-lab-stage"></div>
+      <div class="rc-dialogue" id="rc-lab-scene" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: FULL 52-CARD SHUFFLED DECK WALKTHROUGH -->
+  <section id="panel-walk" class="rc-panel" role="tabpanel" aria-labelledby="tab-walk" hidden>
+    <div class="rc-box">
+      <div class="rc-box-head">
+        <div>
+          <h2>Full 52-Card Shuffled Deck Walkthrough</h2>
+          <p class="mc-tip">Walk through an entire shuffled deck placed across <strong>18 Memory Palace stops</strong> (17 three-card PAO scenes + 1 final card #52). Follow the curated guided deck—or shuffle a brand-new 52-card deck anytime.</p>
+        </div>
+        <div class="mc-row">
+          <button type="button" class="mc-btn is-on" id="rc-walk-curated">✨ Guided Example Deck</button>
+          <button type="button" class="mc-btn mc-primary" id="rc-walk-shuffle">🔀 Shuffle New 52-Card Deck</button>
+        </div>
+      </div>
+
+      <div class="rc-walk-controls">
+        <label class="rc-inline-lab">Palace route:
+          <select id="rc-walk-palace" class="mc-sel">
+            <option value="home">Home Journey (18 familiar rooms)</option>
+            <option value="rome">Ancient Rome &amp; Constantinople (18 landmarks)</option>
+          </select>
+        </label>
+        <button type="button" class="mc-btn" id="rc-walk-view-toggle" aria-pressed="false">📋 Show all 18 stops at once</button>
+        <button type="button" class="mc-btn" id="rc-walk-quiz" aria-pressed="false">🙈 Hide cards (recall test)</button>
+      </div>
+
+      <div id="rc-walk-step-ui">
+        <div class="rc-walk-nav">
+          <button type="button" class="mc-btn" id="rc-walk-prev">← Prev stop</button>
+          <span class="rc-walk-pos" id="rc-walk-pos">Stop 1 of 18</span>
+          <button type="button" class="mc-btn mc-primary" id="rc-walk-next">Next stop →</button>
+        </div>
+        <div class="rc-stop-dots" id="rc-walk-dots" aria-label="Jump to palace stop"></div>
+        <div id="rc-walk-stage"></div>
+      </div>
+
+      <div id="rc-walk-all-ui" hidden></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SUIT-BY-SUIT FLASHCARD DRILL -->
+  <section id="panel-drill" class="rc-panel" role="tabpanel" aria-labelledby="tab-drill" hidden>
+    <div class="rc-box">
+      <div class="rc-box-head">
+        <div>
+          <h2>Suit-by-Suit Flashcard Drill</h2>
+          <p class="mc-tip">Master 1 suit per day (13 cards takes ~15 minutes). Missed cards are remembered in your browser so you can drill only what you missed.</p>
+        </div>
+      </div>
+      <div class="rc-drill-controls">
+        <label class="rc-inline-lab">Deck:
+          <select id="rc-drill-scope" class="mc-sel">
+            <option value="clubs">♣ Clubs — Kingdom &amp; Republic (13)</option>
+            <option value="diamonds">♦ Diamonds — High Empire (13)</option>
+            <option value="spades">♠ Spades — Crisis &amp; Fall (13)</option>
+            <option value="hearts">♥ Hearts — Eastern Empire (13)</option>
+            <option value="all">All 52 cards</option>
+            <option value="missed">Missed cards only (<span id="rc-missed-opt">0</span>)</option>
+          </select>
+        </label>
+        <label class="rc-inline-lab">Direction:
+          <select id="rc-drill-dir" class="mc-sel">
+            <option value="card2pao">Playing Card → Person / Action / Object</option>
+            <option value="pao2card">Person / Object / Hook → Playing Card</option>
+          </select>
+        </label>
+        <label class="rc-inline-lab">Order:
+          <select id="rc-drill-order" class="mc-sel">
+            <option value="chrono">Chronological (Ace → King)</option>
+            <option value="random">Shuffled</option>
+          </select>
+        </label>
+        <button type="button" class="mc-btn mc-primary" id="rc-drill-start">Start / Restart Drill</button>
+        <button type="button" class="mc-btn mc-quiet" id="rc-drill-clear-misses">Clear misses</button>
+      </div>
+      <div class="rc-drill-bar-wrap">
+        <div class="rc-drill-stats" id="rc-drill-stats">Ready to drill.</div>
+        <div class="rc-progress" aria-hidden="true"><i id="rc-drill-prog"></i></div>
+      </div>
+      <div id="rc-drill-stage" aria-live="polite"></div>
+      <p class="mc-small">Keyboard shortcuts while drilling: <kbd>Space</kbd> reveal/flip · <kbd>1</kbd> Got it · <kbd>2</kbd> Missed.</p>
+    </div>
+  </section>
+
+  <!-- TAB 5: 18-STOP SHUFFLED DECK RECALL TRAINER -->
+  <section id="panel-train" class="rc-panel" role="tabpanel" aria-labelledby="tab-train" hidden>
+    <div class="rc-box">
+      <div class="rc-box-head">
+        <div>
+          <h2>18-Stop Shuffled Deck Recall Trainer</h2>
+          <p class="mc-tip">Start small with 12 cards (just 4 palace stops), then step up to 24 or a full 52-card deck. Encode 3 cards per stop, then rebuild the exact order from memory.</p>
+        </div>
+        <div class="rc-bests" id="rc-train-bests"></div>
+      </div>
+      <div id="rc-train-setup" class="rc-train-setup">
+        <div class="rc-drill-controls">
+          <label class="rc-inline-lab">Cards:
+            <select id="rc-train-n" class="mc-sel">
+              <option value="12">12 cards (4 stops — warm-up)</option>
+              <option value="24">24 cards (8 stops — half-ish)</option>
+              <option value="52">Full 52 cards (18 stops)</option>
+            </select>
+          </label>
+          <label class="rc-inline-lab">Palace:
+            <select id="rc-train-palace" class="mc-sel">
+              <option value="home">Home Journey</option>
+              <option value="rome">Ancient Rome Walk</option>
+            </select>
+          </label>
+          <label class="rc-check-lab"><input type="checkbox" id="rc-train-hints" checked> Show Roman PAO cues while encoding</label>
+          <button type="button" class="mc-btn mc-primary" id="rc-train-begin">▶ Deal &amp; Start Timer</button>
+        </div>
+      </div>
+      <div id="rc-train-stage" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: HOW TO MEMORIZE -->
+  <section id="panel-guide" class="rc-panel" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="rc-box rc-guide">
+      <h2>How to Memorize All 52 Cards (and Roman History)</h2>
+      <ol class="rc-steps">
+        <li>
+          <h3>Step 1: Lock in the 4 Suit-Eras (2 minutes)</h3>
+          <p>Don't look at all 52 cards at once. Just remember the four acts: <strong>♣ Clubs</strong> = Roots (Kingdom &amp; Republic), <strong>♦ Diamonds</strong> = Marble &amp; Splendor (High Empire), <strong>♠ Spades</strong> = Iron Spearhead (Crisis, Cross &amp; Fall of the West), and <strong>♥ Hearts</strong> = Constantinople's Thousand-Year Heart (Eastern Empire). Because every suit runs <strong>Ace → King chronologically</strong>, you always know roughly where a ruler lives from their era.</p>
+        </li>
+        <li>
+          <h3>Step 2: Learn 1 Suit Per Day as a 13-Stop Story (4 days)</h3>
+          <p>Instead of memorizing isolated cards, open the <strong>Flashcard Drill</strong> in chronological order for one suit a day (13 cards takes about 15 minutes). Read Ace → King so the historical cause-and-effect sticks, picture each Person loudly doing their Action with their Object for 3–5 seconds, and drill until you can run all 13 without peeking.</p>
+        </li>
+        <li>
+          <h3>Step 3: Combine 3 Cards into 1 Absurd Scene (PAO)</h3>
+          <p>Every 3 cards in a shuffled deck become a single image: <strong>Card 1</strong> gives the Person, <strong>Card 2</strong> gives the Action, and <strong>Card 3</strong> gives the Object. For example, <strong>K♣ – 7♥ – 10♠</strong> becomes <em>Julius Caesar spraying liquid Greek fire onto Honorius's pet chicken "Roma."</em> To decode a scene back into cards, ask: Who is it? What are they doing? What are they doing it to?</p>
+        </li>
+        <li>
+          <h3>Step 4: Place 18 Scenes in a Memory Palace</h3>
+          <p>52 cards divide neatly into <strong>17 three-card scenes (51 cards) + 1 final solo card (#52) = 18 stops</strong> along a route you know by heart—like walking from your front porch through your house to the backyard gate. Start with the 12-card (4-stop) warm-up in the <strong>Shuffled Deck Trainer</strong>; once 4 stops feel easy, 18 stops is just a longer walk.</p>
+        </li>
+      </ol>
+      <p class="mc-small">Companion resources on this site: <a href="{{ "infographics/roman-story-1-kingdom-and-republic/" | relURL }}">The Roman Story Infographic (all three parts)</a> · <a href="{{ "memory/challenges/deck-of-cards/" | relURL }}">Standard Deck of Cards Trainer</a> · <a href="{{ printf "%spao/" $sys | relURL }}">PAO Lesson in the Memory Ladder</a>.</p>
+    </div>
+  </section>
+
+  <!-- PRINTABLE 1-PAGE CHEAT SHEET (visible in @media print) -->
+  <section class="rc-print-sheet" aria-label="Printable 1-page cheat sheet">
+    <h2>Roman History 52-Card PAO Deck — 1-Page Cheat Sheet (753 BC – AD 1453)</h2>
+    <p class="rc-print-sub">Card 1 = Person · Card 2 = Action · Card 3 = Object · 17 three-card stops + 1 solo card = 18 Memory Palace stops · {{ .Permalink }}</p>
+    <div class="rc-print-cols">
+      {{- range $s := $D.suits }}
+      <div class="rc-print-suit">
+        <h3>{{ $s.sym }} {{ $s.name }} — {{ $s.era }} ({{ $s.dates }})</h3>
+        <table>
+          <thead><tr><th>Card</th><th>Person</th><th>Action</th><th>Object</th></tr></thead>
+          <tbody>
+            {{- range $D.cards }}{{- if eq .suit $s.id }}
+            <tr><td><strong>{{ .label }}</strong></td><td>{{ .person }}</td><td>{{ .action }}</td><td>{{ .object }}</td></tr>
+            {{- end }}{{- end }}
+          </tbody>
+        </table>
+      </div>
+      {{- end }}
+    </div>
+  </section>
+
+  <footer class="mc-sources">
+    <p class="mc-small">Grounded in <a href="{{ "infographics/roman-story-1-kingdom-and-republic/" | relURL }}">The Roman Story</a> infographic and the <a href="{{ "memory/" | relURL }}">Memory Ladder</a>. More: <a href="{{ "memory/challenges/" | relURL }}">all memory challenges</a> · <a href="{{ "memory/challenges/deck-of-cards/" | relURL }}">standard deck trainer</a>.</p>
+  </footer>
+</article>
+
+<script id="rc-data" type="application/json">{{ $D | jsonify | safeJS }}</script>
+<script src="{{ "memory/challenges/roman-cards.js" | relURL }}?v={{ (partialCached "fv.html" "static/memory/challenges/roman-cards.js" "static/memory/challenges/roman-cards.js") }}"></script>
+{{ end }}
