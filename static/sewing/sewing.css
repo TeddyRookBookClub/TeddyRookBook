@@ -71,3 +71,21 @@ html[data-theme="dark"] .sd .ndl{stroke:#b9c0c6}
 .sd text.lab{fill:var(--ink)}
 .sd .pin{fill:var(--sd-th2)}
 .sd .paper{fill:var(--sd-bg);stroke:var(--sd-edge);stroke-width:1.5}
+
+/* interactive animated stitch trainer */
+.sw-anim{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:.75rem;margin-bottom:.6rem}
+.sw-anim-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.45rem}
+.sw-anim-badge{font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--g)}
+.sw-anim-tog{display:flex;gap:.3rem}
+.sw-anim-tog button,.sw-anim-ctrl button{font:inherit;font-size:.82rem;padding:.24rem .62rem;border-radius:999px;border:1.5px solid var(--line);background:var(--bg,var(--card));color:var(--ink);cursor:pointer}
+.sw-anim-tog button[aria-pressed="true"],.sw-anim-ctrl button[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#fff}
+html[data-theme="dark"] .sw-anim-tog button[aria-pressed="true"],html[data-theme="dark"] .sw-anim-ctrl button[aria-pressed="true"]{color:#0f1a14}
+.sw-anim-cv{display:block;width:100%;max-width:520px;height:auto;border-radius:8px;border:1px solid var(--line)}
+.sw-anim-legend{display:flex;flex-wrap:wrap;gap:.65rem;margin:.45rem 0 .35rem;font-size:.8rem;color:var(--muted)}
+.sw-anim-legend span{display:inline-flex;align-items:center;gap:.3rem}
+.sw-anim-legend i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.sw-anim-cap{margin:.35rem 0 .55rem;font-size:.9rem;line-height:1.45;min-height:2.8em}
+.sw-anim-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.sw-anim-steps{display:flex;gap:.25rem;margin-left:auto}
+.sw-anim-static{margin-top:.45rem;font-size:.84rem;color:var(--muted)}
+.sw-anim-static summary{cursor:pointer;color:var(--g);font-weight:600}

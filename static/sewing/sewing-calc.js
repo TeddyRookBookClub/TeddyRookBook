@@ -118,12 +118,48 @@
     return o;
   }
 
+  function chainmailHoodie(i) {
+    var g = i.gauge / 4;
+    var innerChest = i.chest + i.ease;
+    var outerChest = innerChest + 2.0; // extra 2 in ease so outer wool drapes smoothly over rings
+    var innerK = even(innerChest * g);
+    var outerK = even(outerChest * g);
+    // Surface area in sq inches: torso front+back + 2 sleeves + hood (~140 sq in)
+    var bodyArea = innerChest * i.length;
+    var sleeveArea = 2 * ((innerChest * 0.36) * i.arm);
+    var hoodArea = 140;
+    var totalArea = bodyArea + sleeveArea + hoodArea;
+    // European 4-in-1 ring density (~14.5 rings/sq in for 16 AWG 5/16" ID)
+    var ringsBodySleeves = Math.round((bodyArea + sleeveArea) * 14.5 / 100) * 100;
+    var ringsWithHood = Math.round(totalArea * 14.5 / 100) * 100;
+    // Weight: 16 AWG 5/16" aluminum ~0.24 g/ring; stainless steel ~0.72 g/ring
+    var aluLb = (ringsBodySleeves * 0.24 / 453.592).toFixed(1);
+    var aluKg = (ringsBodySleeves * 0.24 / 1000).toFixed(1);
+    var stlLb = (ringsBodySleeves * 0.72 / 453.592).toFixed(1);
+    var stlKg = (ringsBodySleeves * 0.72 / 1000).toFixed(1);
+    // Yarn yardage estimate (worsted ~200 yd per 100g; double-layered hoodie needs ~2x normal)
+    var innerYd = Math.round(totalArea * 0.78 / 50) * 50;
+    var outerYd = Math.round((totalArea * 1.12) * 0.92 / 50) * 50;
+    var tacks = Math.round(totalArea / 12); // ~1 tack every 3.5 x 3.5 in grid
+    return {
+      rows: [
+        ['Inner merino liner (body)', innerK + ' stitches around', 'finished chest ' + Math.round(innerChest * 10) / 10 + ' in (smooth stockinette next to skin)'],
+        ['Outer wool shell (body)', outerK + ' stitches around', '+2 in extra ease so outer wool hides ring bumps cleanly'],
+        ['4-in-1 rings (body + sleeves)', ringsBodySleeves.toLocaleString() + ' rings', '16 AWG 5/16" ID European 4-in-1 (add ~' + (ringsWithHood - ringsBodySleeves).toLocaleString() + ' if lining the hood too)'],
+        ['Estimated maille weight (Aluminum)', aluLb + ' lb (' + aluKg + ' kg)', 'anodized or bright aluminum — wearable everyday weight'],
+        ['Estimated maille weight (Steel)', stlLb + ' lb (' + stlKg + ' kg)', 'mild or stainless steel — heavy historical feel; reinforce yoke well'],
+        ['Wool yarn needed', '~' + innerYd.toLocaleString() + ' yd inner + ~' + outerYd.toLocaleString() + ' yd outer', 'soft merino inside; worsted/aran textured wool outside (+150 yd for yoke & tacking)'],
+        ['Quilt-tack anchor points', '~' + tacks + ' tacks', 'spaced every 3–4 in (8–10 cm) through ring centers so maille never sags']
+      ]
+    };
+  }
   var KINDS = {
     beanie: { f: beanie, fields: ['head', 'gauge'] },
     drop: { f: function (i) { return drop(i, false); }, fields: ['chest', 'ease', 'gauge', 'rows', 'cbw'], ease: 5 },
     tee: { f: function (i) { return drop(i, true); }, fields: ['chest', 'ease', 'gauge', 'rows'], ease: 2 },
     raglan: { f: function (i) { return raglan(i, false); }, fields: ['chest', 'ease', 'gauge', 'rows', 'arm'], ease: 3 },
     hoodie: { f: function (i) { return raglan(i, true); }, fields: ['chest', 'ease', 'gauge', 'rows', 'arm'], ease: 5 },
+    chainmailHoodie: { f: chainmailHoodie, fields: ['chest', 'ease', 'length', 'arm', 'gauge'], ease: 5 },
     yoke: { f: yoke, fields: ['chest', 'ease', 'gauge', 'rows', 'arm'], ease: 3 }
   };
   var FIELDS = {
