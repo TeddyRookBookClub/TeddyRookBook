@@ -15,6 +15,19 @@
 
 {{ partial "connections/rhythm-bar.html" . }}
 
+<nav class="rn-jumpbar" aria-label="Quick section jump" style="position:sticky;top:0;z-index:18;display:flex;flex-wrap:nowrap;gap:.4rem;overflow-x:auto;padding:.45rem .6rem;margin:.25rem 0 1rem;background:var(--theme, #fff);border-bottom:1px solid var(--border, #d8d5cc);font-size:.82rem;white-space:nowrap;-webkit-overflow-scrolling:touch">
+  <a href="#ch1">I · Machine</a>
+  <a href="#ch2">II · Sound</a>
+  <a href="#ch3">III · Primes</a>
+  <a href="#ch4">IV · Matter</a>
+  <a href="#ch5">V · Prime Hunt</a>
+  <a href="#ch6">VI · Compose</a>
+  <a href="#open-questions">Open Questions</a>
+  <a href="#sieve">Rhythm Sieve</a>
+  <a href="{{ "connections/lean-proofs/" | relURL }}">Lean Proofs</a>
+  <a href="#map">Map</a>
+</nav>
+
 <header class="rn-hero rn-s" id="hero" data-mod="ch1">
   <p class="rn-eyebrow">Deep dive · Music ∩ Math · Pi and the primes, by ear and by eye</p>
   <h1>{{ .Title }}</h1>
