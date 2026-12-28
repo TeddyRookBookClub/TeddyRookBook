@@ -202,7 +202,8 @@
     }).join('') + '</div>' +
     '<div class="lp-view" id="lp-view" role="tabpanel" tabindex="-1"></div>' +
     '<div class="lp-export" aria-label="Save and share">' +
-    '<button type="button" class="hs-btn pri" id="lp-print">🖨 Print or save as PDF</button>' +
+    '<button type="button" class="hs-btn pri" id="lp-print" data-has-img="1">🖨 Print or save as PDF</button>' +
+    '<button type="button" class="hs-btn" id="lp-img">🖼️ Save as image</button>' +
     '<button type="button" class="hs-btn" id="lp-ics">📅 Add to calendar</button>' +
     '<button type="button" class="hs-btn" id="lp-save">💾 Save plan file</button>' +
     '<label class="hs-btn">📂 Open plan file<input type="file" id="lp-open" accept=".json,application/json" class="lp-file"></label>' +
@@ -219,6 +220,7 @@
     '</section>' +
     '<dialog class="lp-dlg" id="lp-dlg" aria-labelledby="lp-dlg-h"><form method="dialog" class="lp-dlgin" id="lp-dlgform" novalidate></form></dialog>' +
     '';
+  var LPWRAP = D.getElementById('lp'); if (LPWRAP) LPWRAP.appendChild($('#lp-dlg'));
   var PRINTBOX = D.createElement('div'); PRINTBOX.className = 'lp-printout'; PRINTBOX.id = 'lp-printout'; PRINTBOX.setAttribute('aria-hidden', 'true'); D.body.appendChild(PRINTBOX);
 
   var msgT = 0;
@@ -798,6 +800,72 @@
     });
   });
 
+  // image export (PNG via lp-img.js)
+  function openImg(state) {
+    if (!W.LPImg) { msg('Image export isn’t ready yet.'); return; }
+    var target = state || st;
+    var sc = state ? computeFor(state).S : S, res = target.res || null, months = W.LPImg.monthsIn(sc);
+    if (!months.length) return;
+    var curYmd = C.ymd(Math.max(sc.from, Math.min(sc.to, view.cur)));
+    var defKey = curYmd.y + '-' + (curYmd.m < 10 ? '0' : '') + curYmd.m;
+    if (!months.some(function (x) { return x.key === defKey; })) defKey = months[0].key;
+    var opts = months.map(function (x) { return '<option value="' + x.key + '"' + (x.key === defKey ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('');
+    var body = '<fieldset><legend>What to save</legend>' +
+      (res ? '<label class="lp-chk"><input type="radio" name="imode" value="cover"> Resolution cover card</label>' : '') +
+      '<label class="lp-chk"><input type="radio" name="imode" value="month" checked> One month: <select name="imon">' + opts + '</select></label>' +
+      '<label class="lp-chk"><input type="radio" name="imode" value="all"> All ' + months.length + ' month' + (months.length === 1 ? '' : 's') + (res ? ' + cover card' : '') + ' (downloads separate PNGs)</label>' +
+      '</fieldset>' +
+      '<div class="lp-imgbox"><img id="lp-imgprev" class="lp-imgprev" alt="Preview of your planner image"></div>' +
+      '<p class="hs-small">Saved as a crisp PNG you can keep on your phone, share, or print. On a phone or tablet, you can also press and hold the preview to save it to Photos.</p>' +
+      '<div class="lp-dlgbtns"><button type="submit" class="hs-btn pri">🖼️ Download PNG</button><button type="button" class="hs-btn ghost" id="lp-imgcancel">Close</button></div>';
+    openDlg('Save as image (PNG)', body, function (fo) {
+      var prevImg = $('#lp-imgprev', fo);
+      function buildCanvas(mode, key) {
+        if (mode === 'cover' && res) return W.LPImg.coverCanvas(sc, res);
+        var mo = months.filter(function (x) { return x.key === key; })[0] || months[0];
+        return W.LPImg.monthCanvas(sc, mo.y, mo.m, { title: res ? res.title : '' });
+      }
+      function updatePreview() {
+        var mode = fo.imode.value;
+        var pMode = mode === 'all' ? (res ? 'cover' : 'month') : mode;
+        var cv = buildCanvas(pMode, fo.imon.value);
+        try { prevImg.src = cv.toDataURL('image/png'); } catch (e) { }
+      }
+      updatePreview();
+      fo.addEventListener('change', function (e) {
+        if (e.target.name === 'imon') { var r = fo.querySelector('input[name="imode"][value="month"]'); if (r) r.checked = true; }
+        updatePreview();
+      });
+      $('#lp-imgcancel', fo).addEventListener('click', closeDlg);
+      fo.onsubmit = function (e) {
+        e.preventDefault();
+        var mode = fo.imode.value;
+        if (mode === 'cover' && res) {
+          W.LPImg.downloadCanvas(buildCanvas('cover'), 'resolution-cover-' + C.ymd(sc.from).y + '.png');
+          msg('Cover image saved.');
+        } else if (mode === 'month') {
+          var key = fo.imon.value;
+          W.LPImg.downloadCanvas(buildCanvas('month', key), 'life-plan-' + key + '.png');
+          msg('Month image saved.');
+        } else {
+          var queue = [];
+          if (res) queue.push({ cv: buildCanvas('cover'), name: 'resolution-cover-' + C.ymd(sc.from).y + '.png' });
+          months.forEach(function (mo) { queue.push({ cv: buildCanvas('month', mo.key), name: 'life-plan-' + mo.key + '.png' }); });
+          var idx = 0;
+          function next() {
+            if (idx >= queue.length) { msg('Saved ' + queue.length + ' PNG images.'); return; }
+            var item = queue[idx++];
+            W.LPImg.downloadCanvas(item.cv, item.name);
+            setTimeout(next, 260);
+          }
+          next();
+        }
+        closeDlg();
+      };
+    });
+  }
+  $('#lp-img').addEventListener('click', function () { openImg(); });
+
   // calendar (.ics, RFC 5545)
   function icsText(a, b, o) {
     var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
@@ -908,7 +976,7 @@
     load: function (keys, cb) { var miss = keys.filter(function (k) { return !have(k); }); if (!miss.length) cb(); else Promise.all(miss.map(fetchData)).then(cb); },
     // print or export a state that isn't saved (or the saved one): swap it in, build the output, swap back
     withState: function (s, fn) { var o = [st, S, PV, RANGE]; st = s; compute(); try { return fn(S); } finally { st = o[0]; S = o[1]; PV = o[2]; RANGE = o[3]; } },
-    printHTML: function (a, b, lay) { return printHTML(a, b, lay); }, doPrint: function (a, b, lay) { doPrint(a, b, lay); },
+    printHTML: function (a, b, lay) { return printHTML(a, b, lay); }, doPrint: function (a, b, lay) { doPrint(a, b, lay); }, openImg: openImg,
     icsText: function (a, b, o) { return icsText(a, b, o); }, download: download, msg: msg, fm: fm, hrs: hrs, esc: esc, fd: fd, planRange: planRange, addMonths: addMonths,
     sumHTML: function (a, b, pr) { return sumHTML(a, b, pr); }, summary: function (a, b) { return T.summary(S, S.tracks, DATA, P, a, b); }, refresh: function () { all(); }
   };

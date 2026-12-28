@@ -142,13 +142,23 @@
         if (!B) return null;
         if (o.per) {
           var f0 = Math.max(1, +o.from || 1), tot = B.length - f0 + 1;
+          var joinSpan = function (arr) { return arr.length <= 2 ? arr.join('; ') : arr[0] + ' … ' + arr[arr.length - 1]; };
           return {
             item: function (k) {
               var x = pace(k, +o.per, tot); if (!x) return null;
               var m = 0, names = [];
               for (var i = x.i0; i <= x.i1; i++) { m += x.ov[i - x.i0] * B[f0 + i - 1][1]; if (x.fin.indexOf(i) >= 0) names.push('Day ' + (f0 + i)); }
-              var d1 = f0 + x.i0, d2 = f0 + x.i1;
-              return { label: (d1 === d2 ? 'Day ' + d1 : 'Days ' + d1 + '–' + d2) + ': ' + B[d1 - 1][0].split(' · ')[0] + (d2 > d1 ? ' … ' + B[d2 - 1][0].split(' · ')[0] : ''),
+              var d1 = f0 + x.i0, d2 = f0 + x.i1, reading = B[d1 - 1][0];
+              if (d2 > d1) {
+                var main = [], ps = [];
+                for (var n = d1; n <= d2; n++) {
+                  var sp = B[n - 1][0].split(' · ');
+                  if (sp[0] && main.indexOf(sp[0]) < 0) main.push(sp[0]);
+                  if (sp[1] && ps.indexOf(sp[1]) < 0) ps.push(sp[1]);
+                }
+                reading = [joinSpan(main), joinSpan(ps)].filter(Boolean).join(' · ');
+              }
+              return { label: (d1 === d2 ? 'Day ' + d1 : 'Days ' + d1 + '–' + d2) + ': ' + reading,
                 mins: Math.max(5, Math.round(m)), url: ctx.base + 'bible-in-a-year/#day-' + d1 + '-' + ver, ref: x.fin.map(function (i) { return f0 + i; }), r0: d1, r1: x.fin.length ? f0 + x.fin[x.fin.length - 1] : d1 - 1,
                 sub: x.fin.length ? '' : 'part of a day' };
             },

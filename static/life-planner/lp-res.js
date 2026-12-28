@@ -214,8 +214,8 @@
     var cur = A.get(), hasPlan = cur && cur.tracks && cur.tracks.length && !cur.starter;
     h += '<div class="lp-rsave"><h4>Make it your plan</h4>' + (hasPlan ? '<p class="hs-small">You already have a Life Planner plan. Replace it with this one, or add these goals to it? (Adding keeps your tracks and time settings, and sets the plan’s dates to this year.)</p>' : '') +
       '<div class="hs-actions"><button type="button" class="hs-btn pri" id="lp-rsave" data-mode="replace">' + (hasPlan ? 'Replace my plan with this' : 'Save as my Life Planner plan') + '</button>' + (hasPlan ? '<button type="button" class="hs-btn" id="lp-rmerge" data-mode="merge">Add these goals to my plan</button>' : '') + '</div>' +
-      '<div class="hs-actions"><button type="button" class="hs-btn" id="lp-rprint">🖨 Print or save as PDF</button><button type="button" class="hs-btn" id="lp-rics">📅 Calendar file</button><label class="lp-inl">Events <select id="lp-rics-mode"><option value="each">one for each session</option><option value="daily">one a day</option></select></label></div>' +
-      '<p class="hs-small">The PDF starts with a cover page for your resolution, then a calendar page for each month.</p></div>';
+      '<div class="hs-actions"><button type="button" class="hs-btn" id="lp-rprint" data-has-img="1">🖨 Print or save as PDF</button><button type="button" class="hs-btn" id="lp-rimg">🖼️ Save as image</button><button type="button" class="hs-btn" id="lp-rics">📅 Calendar file</button><label class="lp-inl">Events <select id="lp-rics-mode"><option value="each">one for each session</option><option value="daily">one a day</option></select></label></div>' +
+      '<p class="hs-small">The PDF starts with a cover page for your resolution, then a calendar page for each month. Or save the cover card and any month as a PNG image.</p></div>';
     h += '<div class="lp-rnav"><button type="button" class="hs-btn ghost" data-go="2">← Your days</button><button type="button" class="hs-btn ghost" data-go="1">← Goals</button></div>';
     return h;
   }
@@ -280,6 +280,7 @@
     if (b.id === 'lp-runcheck') { dr.check = false; save(); render(); return; }
     if (b.id === 'lp-rsave' || b.id === 'lp-rmerge') { commit(b.dataset.mode); return; }
     if (b.id === 'lp-rprint') { var st = built.state; A.withState(st, function (S) { A.doPrint(S.from, S.to, 'month'); }); return; }
+    if (b.id === 'lp-rimg') { A.openImg(built.state); return; }
     if (b.id === 'lp-rics') {
       var txt = A.withState(built.state, function (S) { return A.icsText(S.from, S.to, { mode: $('#lp-rics-mode').value, rrule: true }); });
       A.download('resolution-' + C.ymd(built.range[0]).y + '.ics', 'text/calendar', txt); A.msg('Calendar file saved.');

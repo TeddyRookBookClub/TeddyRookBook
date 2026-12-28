@@ -78,6 +78,146 @@
     printBtn.addEventListener("click", function () { window.print(); });
   }
 
+  /* Bespoke 1-page 52-Card Roman PAO Cheat Sheet PNG exporter */
+  function buildCheatSheetCanvas() {
+    var W = 2400, H = 1720, PAD = 56;
+    var SERIF = 'Georgia, "Times New Roman", serif';
+    var SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    var GREEN = "#004225", GOLD = "#b8963e", INK = "#1a231e", MUTED = "#5a665f", LINE = "#cdd6d0";
+    var cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = GREEN;
+    ctx.fillRect(0, 0, W, 12);
+
+    // Header
+    ctx.fillStyle = GREEN;
+    ctx.font = "700 44px " + SERIF;
+    ctx.fillText("Roman History 52-Card PAO Deck — 1-Page Cheat Sheet", PAD, 68);
+    ctx.fillStyle = MUTED;
+    ctx.font = "500 20px " + SANS;
+    ctx.fillText("753 BC – AD 1453 · Card 1 = Person · Card 2 = Action · Card 3 = Object · 17 three-card scenes + 1 solo card = 18 Memory Palace stops", PAD, 100);
+    ctx.textAlign = "right";
+    ctx.fillText("Teddy Rook Book", W - PAD, 66);
+    ctx.textAlign = "left";
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(PAD, 114, W - PAD * 2, 4);
+
+    // 2x2 grid for the 4 suits (13 cards each)
+    var gapX = 36, gapY = 28;
+    var boxW = (W - PAD * 2 - gapX) / 2;
+    var topY = 136;
+    var boxH = (H - topY - 52 - gapY) / 2;
+    var cols = [
+      { label: "Card", w: 72 },
+      { label: "Person", w: 280 },
+      { label: "Action", w: 380 },
+      { label: "Object", w: boxW - 72 - 280 - 380 }
+    ];
+
+    function fitText(text, maxW) {
+      var s = String(text || "");
+      if (ctx.measureText(s).width <= maxW) return s;
+      while (s.length > 3 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+      return s + "…";
+    }
+
+    SUITS.forEach(function (suit, si) {
+      var colIdx = si % 2, rowIdx = Math.floor(si / 2);
+      var bx = PAD + colIdx * (boxW + gapX);
+      var by = topY + rowIdx * (boxH + gapY);
+      var isRed = suit.color === "red";
+      var headBg = isRed ? "#7a1c1c" : GREEN;
+
+      // Suit header bar
+      ctx.fillStyle = headBg;
+      ctx.fillRect(bx, by, boxW, 40);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 21px " + SERIF;
+      ctx.fillText(suit.sym + " " + suit.name + " — " + suit.era + " (" + suit.dates + ")", bx + 14, by + 27);
+
+      // Column headers
+      var cy = by + 40;
+      ctx.fillStyle = isRed ? "#fdf3f3" : "#eef4f0";
+      ctx.fillRect(bx, cy, boxW, 30);
+      ctx.strokeStyle = LINE;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(bx, cy, boxW, 30);
+      ctx.fillStyle = isRed ? "#7a1c1c" : GREEN;
+      ctx.font = "700 16px " + SANS;
+      var cx = bx;
+      cols.forEach(function (col) {
+        ctx.fillText(col.label, cx + 8, cy + 20);
+        cx += col.w;
+      });
+
+      // 13 card rows
+      var suitCards = CARDS.filter(function (c) { return c.suit === suit.id; });
+      var rowH = (boxH - 70) / 13;
+      suitCards.forEach(function (c, ri) {
+        var ry = cy + 30 + ri * rowH;
+        ctx.fillStyle = ri % 2 === 1 ? "#f7f9f8" : "#ffffff";
+        ctx.fillRect(bx, ry, boxW, rowH);
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, ry, boxW, rowH);
+
+        var tx = bx, ty = ry + Math.round(rowH * 0.68);
+        // Card pip
+        ctx.fillStyle = isRed ? "#b3261e" : "#111111";
+        ctx.font = "700 17px " + SANS;
+        ctx.fillText(c.label, tx + 8, ty);
+        tx += cols[0].w;
+
+        // Person
+        ctx.fillStyle = INK;
+        ctx.font = "700 16px " + SANS;
+        ctx.fillText(fitText(c.person, cols[1].w - 14), tx + 8, ty);
+        tx += cols[1].w;
+
+        // Action
+        ctx.fillStyle = "#2b352f";
+        ctx.font = "400 15.5px " + SANS;
+        ctx.fillText(fitText(c.action, cols[2].w - 14), tx + 8, ty);
+        tx += cols[2].w;
+
+        // Object
+        ctx.fillStyle = "#2b352f";
+        ctx.font = "400 15.5px " + SANS;
+        ctx.fillText(fitText(c.object, cols[3].w - 14), tx + 8, ty);
+      });
+    });
+
+    // Footer
+    ctx.fillStyle = MUTED;
+    ctx.font = "400 17px " + SANS;
+    ctx.fillText(window.location.host + window.location.pathname, PAD, H - 18);
+    ctx.textAlign = "right";
+    ctx.fillText("Learn 1 suit per day (13 cards) · Combine 3 cards per Memory Palace stop", W - PAD, H - 18);
+    ctx.textAlign = "left";
+    return cv;
+  }
+
+  var imgBtn = document.getElementById("rc-img-btn");
+  if (imgBtn) {
+    imgBtn.addEventListener("click", function () {
+      var cv = buildCheatSheetCanvas();
+      if (window.TRBSaveImg && window.TRBSaveImg.openPreview) {
+        window.TRBSaveImg.openPreview([cv], "roman-history-52-card-pao-cheat-sheet.png");
+      } else {
+        var a = document.createElement("a");
+        a.href = cv.toDataURL("image/png");
+        a.download = "roman-history-52-card-pao-cheat-sheet.png";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { a.remove(); }, 500);
+      }
+    });
+  }
+
   /* ================= TABS ================= */
   var tabBtns = app.querySelectorAll('[role="tab"]');
   var panels = app.querySelectorAll('[role="tabpanel"]');
