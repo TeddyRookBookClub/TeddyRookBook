@@ -21,7 +21,7 @@
   // which goals the site can offer (their data is in this build)
   function available(G) {
     var u = CFG.urls;
-    if (G.key === 'bible') return !!u.bible; if (G.key === 'gb') return !!u.gb; if (G.key === 'ladder') return CFG.courses.length > 0;
+    if (G.key === 'bible') return !!u.bible; if (G.key === 'gb') return !!u.gb; if (G.key === 'hc') return !!u.hc; if (G.key === 'ladder') return CFG.courses.length > 0;
     if (G.key === 'trade') return CFG.trades.length > 0 && !!u.trades; if (G.key === 'cook') return !!u.meals;
     if (G.key === 'memory' || G.key === 'latin' || G.key === 'asl' || G.key === 'lepanto') return !!u.extra;
     if (G.key === 'trla' || G.key === 'trgr') return !!u.tr;
@@ -85,6 +85,8 @@
           '<p class="hs-small lp-wide">Follows <a href="' + esc(CFG.base) + 'bible-in-a-year/">Bible in a Year</a>; ticks there and here are shared.</p>';
       case 'gb': return '<label>Goal <select data-g="gb" data-f="mode"><option value="rungs"' + (o.mode !== 'mins' ? ' selected' : '') + '>a number of rungs</option><option value="mins"' + (o.mode === 'mins' ? ' selected' : '') + '>minutes a session</option></select></label>' +
         (o.mode === 'mins' ? '<label>Minutes <input type="number" min="5" max="120" step="5" data-g="gb" data-f="mins" value="' + o.mins + '"></label>' : '<label>Rungs <input type="number" min="1" max="191" data-g="gb" data-f="n" value="' + o.n + '"></label>');
+      case 'hc':
+        return '<p class="hs-small lp-wide">Follows <a href="' + esc(CFG.base) + 'harvard-classics/">Harvard Classics Daily</a>: Dr. Eliot’s 1930 Reading Guide, matched to each calendar day.</p>';
       case 'ladder':
         var groups = {}; CFG.courses.forEach(function (c) { (groups[c.lt] = groups[c.lt] || []).push(c); });
         return '<label class="lp-wide">Course <select data-g="ladder" data-f="c">' + Object.keys(groups).map(function (gn) { return '<optgroup label="' + esc(gn) + '">' + groups[gn].map(function (c) { var v = c.l + '|' + c.k; return '<option value="' + esc(v) + '"' + (o.c === v ? ' selected' : '') + '>' + esc(c.t) + ' (' + c.n + ' lessons)</option>'; }).join('') + '</optgroup>'; }).join('') + '</select></label>' +

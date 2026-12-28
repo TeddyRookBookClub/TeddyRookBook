@@ -65,6 +65,9 @@
     { key: 'gb', icon: '📚', need: ['gb'], def: { mode: 'rungs', n: 52, mins: 15 },
       title: function (g) { return g.mode === 'mins' ? 'Great Books, ' + g.mins + ' minutes a session' : 'Climb ' + g.n + ' rungs of the Great Books Ladder'; },
       finish: 'Rung by rung through Great Books in a Year: 52 rungs is about one a week; all 191 is the whole plan.' },
+    { key: 'hc', icon: '📜', need: ['hc'], def: {},
+      title: function () { return 'Harvard Classics, 15 minutes a day'; },
+      finish: 'Dr. Eliot’s 1930 Reading Guide from the Five Foot Shelf: a 15-minute reading matched to each calendar day, all year long.' },
     { key: 'books', icon: '📕', need: [], def: { mode: 'books', n: 12, ppb: 300, pages: 3600, pph: 40, titles: '' },
       title: function (g) { var r = readPlan(g, 1, 1); return !r ? 'Read books' : g.mode === 'pages' ? 'Read ' + r.total.toLocaleString('en-US') + ' pages' : 'Read ' + r.n + (r.n === 1 ? ' book' : ' books'); },
       finish: 'Say how many books (and about how long they are) or how many pages, and the plan shares out the pages and the time.' },
@@ -117,6 +120,7 @@
       case 'bible': return g.ver === '66' ? 5160 : 5940;
       case 'books': var rp = readPlan(g, N, weeks); return rp ? rp.hours * 60 : 0;
       case 'gb': return g.mode === 'mins' ? (+g.mins || 15) * N : (+g.n || 52) * 18;
+      case 'hc': return 15 * N;
       case 'ladder': var c = course(env, g.c) || (env.courses || [])[0]; return c ? (+g.n || c.n) * c.m : 3000;
       case 'trade': var t = (env.trades || []).filter(function (x) { return x.k === g.tr; })[0] || (env.trades || [])[0]; return (t ? t.n : 13) * 21;
       case 'cook': return (+g.n || 26) * 60;
@@ -202,6 +206,12 @@
             made.push(mk(G, { kind: 'gb', name: 'Great Books', icon: '📚', mins: m2, f: everyDay, opt: { from: 0, stop: true } }));
             pace = 'About ' + fm(m2) + ' a session; a rung about every ' + rate(N / x.rungs, 'session', 'sessions') + ', ending with ' + x.title;
           }
+          break;
+        case 'hc':
+          if (!D.hc) return;
+          var hcm = 0; ss.forEach(function (dn) { var hx = D.hc[C.isoOf(dn).slice(5)]; hcm += hx ? (+hx[1] || 15) : 15; });
+          made.push(mk(G, { kind: 'hc', name: 'Harvard Classics', icon: '📜', mins: Math.max(5, Math.round(hcm / N) || 15), f: everyDay, lib: 'read:hc' }));
+          pace = 'About ' + fm(hcm / N) + ' a session (' + N + ' readings from the Five Foot Shelf, about ' + Math.round(hcm / 60) + ' hours in the year)';
           break;
         case 'books':
           var rp = readPlan(g, N, weeks); if (!rp) return;
