@@ -85,10 +85,11 @@
     return cv;
   }
 
-  // Render a single month calendar as a crisp 2400px-wide landscape PNG canvas
+  // Render a single month calendar as a crisp PNG canvas (landscape 2400px wide or portrait 1650px wide)
   function monthCanvas(S, y, m, opts) {
     opts = opts || {};
-    var W = 2400, PAD = 64, HDR = 128, DOWH = 48, FTR = 54;
+    var port = opts.orient === 'portrait';
+    var W = port ? 1650 : 2400, PAD = port ? 48 : 64, HDR = port ? 116 : 128, DOWH = port ? 44 : 48, FTR = 54;
     var first = Math.max(S.from, C.dnYMD(y, m, 1));
     var last = Math.min(S.to, C.dnYMD(y, m, C.monthLen(y, m)));
     var g0 = C.weekStart(first);
@@ -97,19 +98,19 @@
 
     var gridW = W - PAD * 2;
     var colW = gridW / 7;
-    var cellPadX = 12, cellPadY = 10;
-    var taskTextW = colW - cellPadX * 2 - 28; // leave space for color bar + checkbox
+    var cellPadX = port ? 9 : 12, cellPadY = port ? 9 : 10;
+    var taskTextW = colW - cellPadX * 2 - (port ? 24 : 28); // leave space for color bar + checkbox
 
     // Measure layout on a scratch context first so no cell ever clips
     var mcv = makeCanvas(16, 16);
     var mctx = mcv.getContext('2d');
-    var MAIN_FONT = '500 18px ' + SANS;
-    var META_FONT = '400 15px ' + SANS;
-    var LINE_H = 22, META_H = 19, TASK_GAP = 8, DAY_NUM_H = 30;
+    var MAIN_FONT = (port ? '500 15.5px ' : '500 18px ') + SANS;
+    var META_FONT = (port ? '400 13px ' : '400 15px ') + SANS;
+    var LINE_H = port ? 19 : 22, META_H = port ? 17 : 19, TASK_GAP = port ? 7 : 8, DAY_NUM_H = port ? 28 : 30;
 
     var gridData = []; // per week -> per day -> { dn, inM, d, entries: [{ lines, meta, color }] }
     var rowHeights = [];
-    var minRowH = weeks.length <= 5 ? 250 : 215;
+    var minRowH = port ? (weeks.length <= 5 ? 360 : 300) : (weeks.length <= 5 ? 250 : 215);
 
     for (var wi = 0; wi < weeks.length; wi++) {
       var wStart = weeks[wi], row = [], maxH = minRowH;
@@ -138,7 +139,7 @@
     }
 
     var totalGridH = DOWH + rowHeights.reduce(function (a, b) { return a + b; }, 0);
-    var H = Math.max(1650, PAD + HDR + totalGridH + FTR + PAD / 2);
+    var H = Math.max(port ? 2250 : 1650, PAD + HDR + totalGridH + FTR + PAD / 2);
 
     var cv = makeCanvas(W, H);
     var ctx = cv.getContext('2d');
@@ -439,6 +440,25 @@
     canvasToBlob(canvas, function (blob) { downloadBlob(blob, filename, cb); });
   }
 
+  function canShareFiles() {
+    try {
+      if (!navigator.share || !navigator.canShare || typeof File === 'undefined') return false;
+      return navigator.canShare({ files: [new File([new Uint8Array([0])], 't.png', { type: 'image/png' })] });
+    } catch (e) { return false; }
+  }
+
+  // Share a PNG directly via native share sheet (iOS Save Image -> Photos, Android -> Gallery/Photos)
+  function shareDataUrl(dataUrl, filename, title, onFail) {
+    try {
+      var blob = dataUrlToBlob(dataUrl);
+      var file = new File([blob], filename, { type: 'image/png' });
+      navigator.share({ files: [file], title: title || filename }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        if (onFail) onFail(blob);
+      });
+    } catch (e) { if (onFail) onFail(); }
+  }
+
   // Pure-JS uncompressed ZIP (STORE method — PNGs are already compressed) so multi-month exports are 1 clean download
   var CRC_TAB = (function () {
     var t = new Uint32Array(256);
@@ -508,6 +528,8 @@
     coverCanvas: coverCanvas,
     downloadCanvas: downloadCanvas,
     downloadZip: downloadZip,
+    canShareFiles: canShareFiles,
+    shareDataUrl: shareDataUrl,
     makeZip: makeZip,
     makeZipBytes: makeZipBytes
   };

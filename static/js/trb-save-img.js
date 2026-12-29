@@ -313,6 +313,19 @@
     } else go(canvas.toDataURL('image/png'), false);
   }
 
+  function dataUrlToBlob(url) {
+    var bin = atob(url.split(',')[1]), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: 'image/png' });
+  }
+
+  function canShareFiles() {
+    try {
+      if (!navigator.share || !navigator.canShare || typeof File === 'undefined') return false;
+      return navigator.canShare({ files: [new File([new Uint8Array([0])], 't.png', { type: 'image/png' })] });
+    } catch (e) { return false; }
+  }
+
   function openPreview(canvases, baseName) {
     var dlg = D.getElementById('trb-img-dlg');
     if (!dlg) {
@@ -322,9 +335,10 @@
       dlg.style.cssText = 'border:1px solid #c8d2cc;border-radius:14px;padding:0;max-width:min(760px,calc(100vw - 24px));width:100%;background:#fff;color:#1a231e;max-height:calc(100vh - 32px);box-shadow:0 16px 48px rgba(0,0,0,.28);font-family:' + SANS;
       D.body.appendChild(dlg);
     }
-    var cur = 0;
+    var cur = 0, curUrl = '';
     var stem = baseName.replace(/\.png$/i, '');
     var n = canvases.length;
+    var shareOk = canShareFiles();
     dlg.innerHTML =
       '<div style="padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.65rem">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">' +
@@ -333,9 +347,10 @@
       '</div>' +
       (n > 1 ? '<div style="display:flex;align-items:center;gap:.5rem;font-size:.9rem"><button type="button" id="trb-img-prev" style="border:1px solid #c8d2cc;background:#fff;border-radius:8px;padding:.25rem .6rem;cursor:pointer">‹ Prev</button><span id="trb-img-pg">Page 1 of ' + n + '</span><button type="button" id="trb-img-next" style="border:1px solid #c8d2cc;background:#fff;border-radius:8px;padding:.25rem .6rem;cursor:pointer">Next ›</button></div>' : '') +
       '<div style="border:1px solid #c8d2cc;border-radius:10px;background:#f3f5f4;padding:.5rem;max-height:58vh;overflow:auto;text-align:center"><img id="trb-img-previmg" alt="Image preview" style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12)"></div>' +
-      '<p style="margin:0;font-size:.84rem;color:' + MUTED + '">Crisp PNG ready to save, share, or print. On a phone or tablet, you can also press and hold the preview image to save it to Photos.</p>' +
+      '<p style="margin:0;font-size:.84rem;color:' + MUTED + '">On a phone or tablet, tap “Save to Photos” (then choose “Save Image”) or press and hold the preview image to save straight to Photos.</p>' +
       '<div style="display:flex;flex-wrap:wrap;gap:.5rem">' +
-      '<button type="button" id="trb-img-dl" style="background:' + GREEN + ';color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;font-weight:600;cursor:pointer;font-size:.95rem">🖼️ Download PNG' + (n > 1 ? ' (this page)' : '') + '</button>' +
+      (shareOk ? '<button type="button" id="trb-img-share" style="background:' + GREEN + ';color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;font-weight:600;cursor:pointer;font-size:.95rem">📱 Save to Photos / Share</button>' : '') +
+      '<button type="button" id="trb-img-dl" style="background:' + (shareOk ? '#eef4f0' : GREEN) + ';color:' + (shareOk ? GREEN : '#fff') + ';border:' + (shareOk ? '1px solid #004225' : 'none') + ';border-radius:8px;padding:.5rem 1rem;font-weight:600;cursor:pointer;font-size:.95rem">🖼️ Download PNG' + (n > 1 ? ' (this page)' : '') + '</button>' +
       (n > 1 ? '<button type="button" id="trb-img-dlall" style="background:#eef4f0;color:' + GREEN + ';border:1px solid #004225;border-radius:8px;padding:.5rem 1rem;font-weight:600;cursor:pointer;font-size:.95rem">🖼️ Download all ' + n + ' pages</button>' : '') +
       '</div></div>';
 
@@ -343,12 +358,26 @@
     var pgEl = dlg.querySelector('#trb-img-pg');
     function show(i) {
       cur = Math.max(0, Math.min(n - 1, i));
-      try { img.src = canvases[cur].toDataURL('image/png'); } catch (e) { }
+      try { curUrl = canvases[cur].toDataURL('image/png'); img.src = curUrl; } catch (e) { }
       if (pgEl) pgEl.textContent = 'Page ' + (cur + 1) + ' of ' + n;
     }
     show(0);
 
     dlg.querySelector('#trb-img-x').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+    var shBtn = dlg.querySelector('#trb-img-share');
+    if (shBtn) {
+      shBtn.addEventListener('click', function () {
+        if (!curUrl) return;
+        var fn = n > 1 ? stem + '-p' + (cur + 1) + '.png' : baseName;
+        try {
+          var file = new File([dataUrlToBlob(curUrl)], fn, { type: 'image/png' });
+          navigator.share({ files: [file], title: fn }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            downloadCanvas(canvases[cur], fn);
+          });
+        } catch (e) { downloadCanvas(canvases[cur], fn); }
+      });
+    }
     if (n > 1) {
       dlg.querySelector('#trb-img-prev').addEventListener('click', function () { show(cur - 1); });
       dlg.querySelector('#trb-img-next').addEventListener('click', function () { show(cur + 1); });
