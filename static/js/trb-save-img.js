@@ -305,8 +305,8 @@
   function downloadCanvas(canvas, filename) {
     function go(url, rev) {
       var a = D.createElement('a'); a.href = url; a.download = filename;
-      D.body.appendChild(a); a.click();
-      setTimeout(function () { if (rev) URL.revokeObjectURL(url); a.remove(); }, 800);
+      D.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { if (rev) URL.revokeObjectURL(url); }, 60000);
     }
     if (canvas.toBlob) {
       canvas.toBlob(function (blob) { if (blob) go(URL.createObjectURL(blob), true); else go(canvas.toDataURL('image/png'), false); }, 'image/png');

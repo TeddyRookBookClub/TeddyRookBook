@@ -408,22 +408,97 @@
     return cv;
   }
 
-  function downloadCanvas(canvas, filename, cb) {
-    function trigger(url, revoke) {
-      var a = document.createElement('a');
-      a.href = url; a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { if (revoke) URL.revokeObjectURL(url); a.remove(); if (cb) cb(); }, 800);
-    }
+  function downloadBlob(blob, filename, cb) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); if (cb) cb(); }, 60000);
+  }
+
+  function dataUrlToBlob(url) {
+    var bin = atob(url.split(',')[1]), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: 'image/png' });
+  }
+
+  function canvasToBlob(canvas, cb) {
     if (canvas.toBlob) {
       canvas.toBlob(function (blob) {
-        if (blob) trigger(URL.createObjectURL(blob), true);
-        else trigger(canvas.toDataURL('image/png'), false);
+        if (blob) { cb(blob); return; }
+        cb(dataUrlToBlob(canvas.toDataURL('image/png')));
       }, 'image/png');
     } else {
-      trigger(canvas.toDataURL('image/png'), false);
+      cb(dataUrlToBlob(canvas.toDataURL('image/png')));
     }
+  }
+
+  function downloadCanvas(canvas, filename, cb) {
+    canvasToBlob(canvas, function (blob) { downloadBlob(blob, filename, cb); });
+  }
+
+  // Pure-JS uncompressed ZIP (STORE method — PNGs are already compressed) so multi-month exports are 1 clean download
+  var CRC_TAB = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    var c = 0xffffffff;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TAB[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function makeZipBytes(entries) {
+    var enc = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+    function utf8(s) {
+      if (enc) return enc.encode(s);
+      var out = []; for (var i = 0; i < s.length; i++) out.push(s.charCodeAt(i) & 0xff);
+      return new Uint8Array(out);
+    }
+    var parts = [], centrals = [], off = 0, csize = 0;
+    entries.forEach(function (e) {
+      var nb = utf8(e.name), data = e.bytes, crc = crc32(data), len = data.length;
+      var lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, len, true); lv.setUint32(22, len, true);
+      lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+      parts.push(lh, data);
+
+      var ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, len, true); cv.setUint32(24, len, true);
+      cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true); ch.set(nb, 46);
+      centrals.push(ch);
+      off += lh.length + len; csize += ch.length;
+    });
+    var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, csize, true); ev.setUint32(16, off, true);
+    return parts.concat(centrals, [eocd]);
+  }
+  function makeZip(entries) {
+    return new Blob(makeZipBytes(entries), { type: 'application/zip' });
+  }
+
+  function downloadZip(items, zipName, cb) {
+    var entries = new Array(items.length), done = 0;
+    items.forEach(function (it, idx) {
+      canvasToBlob(it.cv, function (blob) {
+        var finish = function (buf) {
+          entries[idx] = { name: it.name, bytes: new Uint8Array(buf) };
+          if (++done === items.length) downloadBlob(makeZip(entries), zipName, cb);
+        };
+        if (blob.arrayBuffer) blob.arrayBuffer().then(finish);
+        else { var fr = new FileReader(); fr.onload = function () { finish(fr.result); }; fr.readAsArrayBuffer(blob); }
+      });
+    });
   }
 
   return {
@@ -431,6 +506,9 @@
     itemParts: itemParts,
     monthCanvas: monthCanvas,
     coverCanvas: coverCanvas,
-    downloadCanvas: downloadCanvas
+    downloadCanvas: downloadCanvas,
+    downloadZip: downloadZip,
+    makeZip: makeZip,
+    makeZipBytes: makeZipBytes
   };
 });

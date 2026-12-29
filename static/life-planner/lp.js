@@ -813,11 +813,11 @@
     var body = '<fieldset><legend>What to save</legend>' +
       (res ? '<label class="lp-chk"><input type="radio" name="imode" value="cover"> Resolution cover card</label>' : '') +
       '<label class="lp-chk"><input type="radio" name="imode" value="month" checked> One month: <select name="imon">' + opts + '</select></label>' +
-      '<label class="lp-chk"><input type="radio" name="imode" value="all"> All ' + months.length + ' month' + (months.length === 1 ? '' : 's') + (res ? ' + cover card' : '') + ' (downloads separate PNGs)</label>' +
+      '<label class="lp-chk"><input type="radio" name="imode" value="all"> All ' + months.length + ' month' + (months.length === 1 ? '' : 's') + (res ? ' + cover card' : '') + ' (one ZIP file)</label>' +
       '</fieldset>' +
       '<div class="lp-imgbox"><img id="lp-imgprev" class="lp-imgprev" alt="Preview of your planner image"></div>' +
       '<p class="hs-small">Saved as a crisp PNG you can keep on your phone, share, or print. On a phone or tablet, you can also press and hold the preview to save it to Photos.</p>' +
-      '<div class="lp-dlgbtns"><button type="submit" class="hs-btn pri">🖼️ Download PNG</button><button type="button" class="hs-btn ghost" id="lp-imgcancel">Close</button></div>';
+      '<div class="lp-dlgbtns"><button type="submit" class="hs-btn pri">🖼️ Download</button><button type="button" class="hs-btn ghost" id="lp-imgcancel">Close</button></div>';
     openDlg('Save as image (PNG)', body, function (fo) {
       var prevImg = $('#lp-imgprev', fo);
       function buildCanvas(mode, key) {
@@ -849,16 +849,11 @@
           msg('Month image saved.');
         } else {
           var queue = [];
-          if (res) queue.push({ cv: buildCanvas('cover'), name: 'resolution-cover-' + C.ymd(sc.from).y + '.png' });
+          if (res) queue.push({ cv: buildCanvas('cover'), name: '00-resolution-cover-' + C.ymd(sc.from).y + '.png' });
           months.forEach(function (mo) { queue.push({ cv: buildCanvas('month', mo.key), name: 'life-plan-' + mo.key + '.png' }); });
-          var idx = 0;
-          function next() {
-            if (idx >= queue.length) { msg('Saved ' + queue.length + ' PNG images.'); return; }
-            var item = queue[idx++];
-            W.LPImg.downloadCanvas(item.cv, item.name);
-            setTimeout(next, 260);
-          }
-          next();
+          var zname = (res ? 'resolution-' : 'life-plan-') + C.ymd(sc.from).y + '-images.zip';
+          W.LPImg.downloadZip(queue, zname);
+          msg('Saved ' + queue.length + ' PNG images in ' + zname + '.');
         }
         closeDlg();
       };
