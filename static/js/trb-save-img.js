@@ -332,7 +332,7 @@
       dlg = D.createElement('dialog');
       dlg.id = 'trb-img-dlg';
       dlg.className = 'trb-img-dlg hs-noprint';
-      dlg.style.cssText = 'border:1px solid #c8d2cc;border-radius:14px;padding:0;max-width:min(760px,calc(100vw - 24px));width:100%;background:#fff;color:#1a231e;max-height:calc(100vh - 32px);box-shadow:0 16px 48px rgba(0,0,0,.28);font-family:' + SANS;
+      dlg.style.cssText = 'border:1px solid #c8d2cc;border-radius:14px;padding:0;max-width:min(760px,calc(100vw - 16px));width:100%;background:#fff;color:#1a231e;max-height:calc(100dvh - 16px);overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.28);font-family:' + SANS;
       D.body.appendChild(dlg);
     }
     var cur = 0, curUrl = '';
@@ -340,18 +340,20 @@
     var n = canvases.length;
     var shareOk = canShareFiles();
     dlg.innerHTML =
-      '<div style="padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.65rem">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">' +
-      '<h2 style="margin:0;font:700 1.2rem ' + SERIF + ';color:' + GREEN + '">Save as image (PNG)</h2>' +
+      '<div style="display:flex;flex-direction:column;max-height:calc(100dvh - 18px);overflow:hidden">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.7rem 1rem;border-bottom:1px solid #c8d2cc;flex:0 0 auto;background:#fff">' +
+      '<h2 style="margin:0;font:700 1.15rem ' + SERIF + ';color:' + GREEN + '">Save as image (PNG)</h2>' +
       '<button type="button" id="trb-img-x" aria-label="Close" style="border:1px solid #c8d2cc;background:#fff;color:#1a231e;border-radius:8px;padding:.25rem .6rem;cursor:pointer;font-size:1rem">✕</button>' +
       '</div>' +
+      '<div style="padding:.7rem 1rem;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:.55rem">' +
       (n > 1 ? '<div style="display:flex;align-items:center;gap:.5rem;font-size:.9rem"><button type="button" id="trb-img-prev" style="border:1px solid #c8d2cc;background:#fff;border-radius:8px;padding:.25rem .6rem;cursor:pointer">‹ Prev</button><span id="trb-img-pg">Page 1 of ' + n + '</span><button type="button" id="trb-img-next" style="border:1px solid #c8d2cc;background:#fff;border-radius:8px;padding:.25rem .6rem;cursor:pointer">Next ›</button></div>' : '') +
-      '<div style="border:1px solid #c8d2cc;border-radius:10px;background:#f3f5f4;padding:.5rem;max-height:58vh;overflow:auto;text-align:center"><img id="trb-img-previmg" alt="Image preview" style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12)"></div>' +
-      '<p style="margin:0;font-size:.84rem;color:' + MUTED + '">On a phone or tablet, tap “Save to Photos” (then choose “Save Image”) or press and hold the preview image to save straight to Photos.</p>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:.5rem">' +
-      (shareOk ? '<button type="button" id="trb-img-share" style="background:' + GREEN + ';color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;font-weight:600;cursor:pointer;font-size:.95rem">📱 Save to Photos / Share</button>' : '') +
-      '<button type="button" id="trb-img-dl" style="background:' + (shareOk ? '#eef4f0' : GREEN) + ';color:' + (shareOk ? GREEN : '#fff') + ';border:' + (shareOk ? '1px solid #004225' : 'none') + ';border-radius:8px;padding:.5rem 1rem;font-weight:600;cursor:pointer;font-size:.95rem">🖼️ Download PNG' + (n > 1 ? ' (this page)' : '') + '</button>' +
-      (n > 1 ? '<button type="button" id="trb-img-dlall" style="background:#eef4f0;color:' + GREEN + ';border:1px solid #004225;border-radius:8px;padding:.5rem 1rem;font-weight:600;cursor:pointer;font-size:.95rem">🖼️ Download all ' + n + ' pages</button>' : '') +
+      '<div style="border:1px solid #c8d2cc;border-radius:10px;background:#f3f5f4;padding:.45rem;max-height:46dvh;overflow:auto;text-align:center"><img id="trb-img-previmg" alt="Image preview" style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12);-webkit-touch-callout:default"></div>' +
+      '<p style="margin:0;font-size:.82rem;color:' + MUTED + '">On iPhone (Brave or Safari): tap “Share / Save Image” or press and hold the preview image above → “Save to Photos”.</p>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:.5rem;padding:.65rem 1rem;border-top:1px solid #c8d2cc;flex:0 0 auto;background:#fff">' +
+      (shareOk ? '<button type="button" id="trb-img-share" style="background:' + GREEN + ';color:#fff;border:none;border-radius:8px;padding:.5rem .95rem;font-weight:600;cursor:pointer;font-size:.92rem">📱 Share / Save Image' + (n > 1 ? 's' : '') + '</button>' : '') +
+      '<button type="button" id="trb-img-dl" style="background:' + (shareOk ? '#eef4f0' : GREEN) + ';color:' + (shareOk ? GREEN : '#fff') + ';border:' + (shareOk ? '1px solid #004225' : 'none') + ';border-radius:8px;padding:.5rem .95rem;font-weight:600;cursor:pointer;font-size:.92rem">🖼️ Download PNG' + (n > 1 ? ' (this page)' : '') + '</button>' +
+      (n > 1 ? '<button type="button" id="trb-img-dlall" style="background:#eef4f0;color:' + GREEN + ';border:1px solid #004225;border-radius:8px;padding:.5rem .95rem;font-weight:600;cursor:pointer;font-size:.92rem">🖼️ Download all ' + n + ' pages</button>' : '') +
       '</div></div>';
 
     var img = dlg.querySelector('#trb-img-previmg');
@@ -367,15 +369,16 @@
     var shBtn = dlg.querySelector('#trb-img-share');
     if (shBtn) {
       shBtn.addEventListener('click', function () {
-        if (!curUrl) return;
-        var fn = n > 1 ? stem + '-p' + (cur + 1) + '.png' : baseName;
         try {
-          var file = new File([dataUrlToBlob(curUrl)], fn, { type: 'image/png' });
-          navigator.share({ files: [file], title: fn }).catch(function (err) {
-            if (err && err.name === 'AbortError') return;
-            downloadCanvas(canvases[cur], fn);
+          var files = canvases.map(function (cv, idx) {
+            var fn = n > 1 ? stem + '-p' + (idx + 1) + '.png' : baseName;
+            return new File([dataUrlToBlob(cv.toDataURL('image/png'))], fn, { type: 'image/png' });
           });
-        } catch (e) { downloadCanvas(canvases[cur], fn); }
+          navigator.share({ files: files }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            downloadCanvas(canvases[cur], n > 1 ? stem + '-p' + (cur + 1) + '.png' : baseName);
+          });
+        } catch (e) { downloadCanvas(canvases[cur], n > 1 ? stem + '-p' + (cur + 1) + '.png' : baseName); }
       });
     }
     if (n > 1) {

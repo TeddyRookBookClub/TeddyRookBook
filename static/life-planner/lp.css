@@ -129,12 +129,14 @@ html[data-theme="dark"] .lp-tabs button[aria-selected=true]{background:#6cc79a;c
 .lp-offadd{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:flex-end}
 .lp-offadd label{display:flex;flex-direction:column;font-size:.85rem;gap:.2rem}
 /* dialogs */
-.lp-dlg{border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(720px,calc(100vw - 24px));width:100%;background:var(--card);color:var(--ink);max-height:calc(100vh - 32px)}
+.lp-dlg{border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(720px,calc(100vw - 24px));width:100%;background:var(--card);color:var(--ink);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden}
+.lp-dlg[open]{display:flex;flex-direction:column}
 .lp-dlg::backdrop{background:rgba(0,0,0,.45)}
-.lp-dlgin{padding:1rem 1.2rem}
-.lp-dlghead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.6rem;position:sticky;top:-1rem;background:var(--card);padding:.3rem 0;z-index:1}
-.lp-dlghead h2{margin:0}
-.lp-dlg fieldset{border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem;margin:.5rem 0;min-width:0}
+.lp-dlgin{padding:0;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lp-dlgin>*:not(.lp-dlghead):not(.lp-dlgbtns){margin-left:1rem;margin-right:1rem}
+.lp-dlghead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:0 0 .6rem;position:sticky;top:0;background:var(--card);padding:.75rem 1rem;border-bottom:1px solid var(--line);z-index:3;flex:0 0 auto}
+.lp-dlghead h2{margin:0;font-size:1.15rem}
+.lp-dlg fieldset{border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem;margin:.5rem 1rem;min-width:0}
 .lp-dlg legend{font-weight:700;padding:0 .3rem}
 .lp-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem .9rem}
 .lp-form>label,.lp-fsub label,.lp-dlg fieldset>label{display:flex;flex-direction:column;gap:.2rem;font-size:.9rem}
@@ -150,13 +152,13 @@ html[data-theme="dark"] .lp-tabs button[aria-selected=true]{background:#6cc79a;c
 .lp-sw:has(input:checked){box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
 .lp-sw:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:3px}
 .lp-icon{width:4rem}
-.lp-dlgbtns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.lp-dlgbtns{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 0;position:sticky;bottom:0;background:var(--card);padding:.7rem 1rem;border-top:1px solid var(--line);z-index:3;flex:0 0 auto}
 .lp-libform{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0;display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:flex-end}
 .lp-libform h3,.lp-libform p{width:100%;margin:0}
 .lp-libform label{display:flex;flex-direction:column;gap:.2rem;font-size:.9rem;min-width:0;max-width:100%}
 .lp-libform select{max-width:100%}
 .lp-custom{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem}.lp-custom label{display:flex;flex-direction:column;font-size:.85rem}
-@media (max-width:640px){.lp-form{grid-template-columns:1fr}.lp-dlgin{padding:.8rem}}
+@media (max-width:640px){.lp-form{grid-template-columns:1fr}.lp-dlg{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.lp-dlghead{padding:.6rem .8rem}.lp-dlgbtns{padding:.6rem .8rem}.lp-dlgin>*:not(.lp-dlghead):not(.lp-dlgbtns){margin-left:.75rem;margin-right:.75rem}.lp-dlg fieldset{margin:.4rem .75rem}}
 /* print */
 .lp-printout{display:none}
 @media print{
@@ -285,5 +287,5 @@ html[data-theme="dark"] .lp-rstep[aria-current=step] span{background:#6cc79a;col
 .lp-mgrp legend{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--g);padding:0;margin-bottom:.1rem}
 .lp-mgrp .lp-chk{font-size:.84rem;line-height:1.3;cursor:pointer}
 .lp-mgrp .lp-chk input{width:1rem;height:1rem;flex:none;accent-color:#2e7d4f}
-.lp-imgbox{margin:.6rem 0;border:1px solid var(--line);border-radius:10px;background:#f3f5f4;padding:.5rem;text-align:center;max-height:52vh;overflow:auto}
-.lp-imgprev{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.lp-imgbox{margin:.5rem 1rem;border:1px solid var(--line);border-radius:10px;background:#f3f5f4;padding:.45rem;text-align:center;max-height:38dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+.lp-imgprev{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12);-webkit-touch-callout:default}

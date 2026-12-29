@@ -447,16 +447,26 @@
     } catch (e) { return false; }
   }
 
-  // Share a PNG directly via native share sheet (iOS Save Image -> Photos, Android -> Gallery/Photos)
-  function shareDataUrl(dataUrl, filename, title, onFail) {
+  // Share one or more PNGs via native share sheet.
+  // Pass ONLY { files } (no title/text) so iOS Brave/Safari recognize pure images and show "Save Image(s)" -> Photos.
+  function shareDataUrls(items, onFail) {
     try {
-      var blob = dataUrlToBlob(dataUrl);
-      var file = new File([blob], filename, { type: 'image/png' });
-      navigator.share({ files: [file], title: title || filename }).catch(function (err) {
+      var files = items.map(function (it) {
+        return new File([dataUrlToBlob(it.url)], it.name, { type: 'image/png' });
+      });
+      if (navigator.canShare && !navigator.canShare({ files: files })) {
+        if (onFail) onFail();
+        return;
+      }
+      navigator.share({ files: files }).catch(function (err) {
         if (err && err.name === 'AbortError') return;
-        if (onFail) onFail(blob);
+        if (onFail) onFail();
       });
     } catch (e) { if (onFail) onFail(); }
+  }
+
+  function shareDataUrl(dataUrl, filename, _title, onFail) {
+    shareDataUrls([{ url: dataUrl, name: filename }], onFail);
   }
 
   // Pure-JS uncompressed ZIP (STORE method — PNGs are already compressed) so multi-month exports are 1 clean download
@@ -530,6 +540,7 @@
     downloadZip: downloadZip,
     canShareFiles: canShareFiles,
     shareDataUrl: shareDataUrl,
+    shareDataUrls: shareDataUrls,
     makeZip: makeZip,
     makeZipBytes: makeZipBytes
   };

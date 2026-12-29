@@ -812,10 +812,11 @@
     var opts = months.map(function (x) { return '<option value="' + x.key + '"' + (x.key === defKey ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('');
     var defPort = W.innerWidth && W.innerWidth < 700;
     var canShare = W.LPImg.canShareFiles && W.LPImg.canShareFiles();
+    var allCount = months.length + (res ? 1 : 0);
     var body = '<fieldset><legend>What to save</legend>' +
       (res ? '<label class="lp-chk"><input type="radio" name="imode" value="cover"> Resolution cover card</label>' : '') +
       '<label class="lp-chk"><input type="radio" name="imode" value="month" checked> One month: <select name="imon">' + opts + '</select></label>' +
-      '<label class="lp-chk"><input type="radio" name="imode" value="all"> All ' + months.length + ' month' + (months.length === 1 ? '' : 's') + (res ? ' + cover card' : '') + ' (one ZIP file)</label>' +
+      '<label class="lp-chk"><input type="radio" name="imode" value="all"> All ' + months.length + ' month' + (months.length === 1 ? '' : 's') + (res ? ' + cover card' : '') + ' (' + allCount + ' images)</label>' +
       '</fieldset>' +
       '<fieldset id="lp-iorient-box"><legend>Calendar layout</legend>' +
       '<div class="lp-dows">' +
@@ -823,13 +824,13 @@
       '<label><input type="radio" name="iorient" value="portrait"' + (defPort ? ' checked' : '') + '> Portrait (tall, phone-friendly)</label>' +
       '</div></fieldset>' +
       '<div class="lp-imgbox"><img id="lp-imgprev" class="lp-imgprev" alt="Preview of your planner image"></div>' +
-      '<p class="hs-small">On a phone or tablet, tap “Save to Photos” (then choose “Save Image”) or press and hold the preview image to save straight to Photos.</p>' +
+      '<p class="hs-small">On iPhone (Brave or Safari): tap “Share / Save Image” (choose “Save Image” or Messages), or press and hold the preview image above → “Save to Photos”.</p>' +
       '<div class="lp-dlgbtns">' +
-      (canShare ? '<button type="button" class="hs-btn pri" id="lp-imgshare">📱 Save to Photos / Share</button>' : '') +
-      '<button type="submit" class="hs-btn' + (canShare ? '' : ' pri') + '" id="lp-imgdl">🖼️ Download file</button>' +
+      (canShare ? '<button type="button" class="hs-btn pri" id="lp-imgshare">📱 Share / Save Image</button>' : '') +
+      '<button type="submit" class="hs-btn' + (canShare ? '' : ' pri') + '" id="lp-imgdl">🖼️ Download PNG</button>' +
       '<button type="button" class="hs-btn ghost" id="lp-imgcancel">Close</button></div>';
     openDlg('Save as image (PNG)', body, function (fo) {
-      var prevImg = $('#lp-imgprev', fo), orientBox = $('#lp-iorient-box', fo), shareBtn = $('#lp-imgshare', fo);
+      var prevImg = $('#lp-imgprev', fo), orientBox = $('#lp-iorient-box', fo), shareBtn = $('#lp-imgshare', fo), dlBtn = $('#lp-imgdl', fo);
       var lastDataUrl = '', lastName = 'life-plan.png';
       function getOrient() { return (fo.iorient && fo.iorient.value) || 'landscape'; }
       function buildCanvas(mode, key) {
@@ -840,7 +841,8 @@
       function updatePreview() {
         var mode = fo.imode.value;
         if (orientBox) orientBox.hidden = (mode === 'cover');
-        if (shareBtn) shareBtn.hidden = (mode === 'all');
+        if (shareBtn) shareBtn.textContent = mode === 'all' ? ('📱 Share / Save All ' + allCount + ' Images') : '📱 Share / Save Image';
+        if (dlBtn) dlBtn.textContent = mode === 'all' ? ('🖼️ Download ZIP (' + allCount + ' PNGs)') : '🖼️ Download PNG';
         var pMode = mode === 'all' ? (res ? 'cover' : 'month') : mode;
         var cv = buildCanvas(pMode, fo.imon.value);
         lastName = (pMode === 'cover') ? ('resolution-cover-' + C.ymd(sc.from).y + '.png') : ('life-plan-' + fo.imon.value + '.png');
@@ -853,9 +855,24 @@
       });
       if (shareBtn) {
         shareBtn.addEventListener('click', function () {
+          var mode = fo.imode.value;
+          if (mode === 'all') {
+            var items = [];
+            if (res) items.push({ url: buildCanvas('cover').toDataURL('image/png'), name: '00-resolution-cover-' + C.ymd(sc.from).y + '.png' });
+            months.forEach(function (mo) {
+              items.push({ url: buildCanvas('month', mo.key).toDataURL('image/png'), name: 'life-plan-' + mo.key + '.png' });
+            });
+            W.LPImg.shareDataUrls(items, function () {
+              var queue = [];
+              if (res) queue.push({ cv: buildCanvas('cover'), name: '00-resolution-cover-' + C.ymd(sc.from).y + '.png' });
+              months.forEach(function (mo) { queue.push({ cv: buildCanvas('month', mo.key), name: 'life-plan-' + mo.key + '.png' }); });
+              W.LPImg.downloadZip(queue, (res ? 'resolution-' : 'life-plan-') + C.ymd(sc.from).y + '-images.zip');
+            });
+            return;
+          }
           if (!lastDataUrl) return;
-          W.LPImg.shareDataUrl(lastDataUrl, lastName, 'Life Planner', function () {
-            W.LPImg.downloadCanvas(buildCanvas(fo.imode.value, fo.imon.value), lastName);
+          W.LPImg.shareDataUrl(lastDataUrl, lastName, '', function () {
+            W.LPImg.downloadCanvas(buildCanvas(mode, fo.imon.value), lastName);
           });
         });
       }
