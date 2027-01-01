@@ -1,0 +1,26 @@
+/* Frontier Physics Labs (Gravity Slingshot Engine, Vortex Cascade, Light Cones & Cosmic Censorship). */
+.fl-lab .lab-view canvas{outline:none;cursor:crosshair}
+.fl-lab .lab-view canvas:focus-visible{outline:2px solid var(--sim-acc);outline-offset:-3px;border-radius:14px}
+.fl-lab .lab-hud{max-width:calc(100% - 7.5rem)}
+.fl-lab .lab-seg button{min-height:36px}
+.fl-lab .lab-field input[type=range]{height:30px;margin:0;min-width:0}
+.fl-lab .lab-chk{min-height:34px}
+.fl-bar-wrap{display:flex;flex-direction:column;gap:.35rem;margin:.2rem 0}
+.fl-bar-row{display:grid;grid-template-columns:4.6rem 1fr 3.6rem;gap:.4rem;align-items:center;font-size:.78rem;color:var(--muted)}
+.fl-bar-track{height:10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);overflow:hidden;position:relative}
+.fl-bar-fill{height:100%;border-radius:999px;transition:width .08s linear}
+.fl-bar-row output{text-align:right;font:600 .78rem ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.fl-badge{display:inline-block;padding:.12rem .5rem;border-radius:999px;font:700 .72rem system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.fl-badge.ok{background:#e3f5ec;color:#0b5e36}
+.fl-badge.warn{background:#fff3d6;color:#7a5200}
+.fl-badge.hot{background:#ffe5e5;color:#9b1c1c}
+html[data-theme="dark"] .fl-badge.ok{background:#183a29;color:#6cc79a}
+html[data-theme="dark"] .fl-badge.warn{background:#3a2e12;color:#ffd479}
+html[data-theme="dark"] .fl-badge.hot{background:#3d1b1b;color:#ff8787}
+.fl-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.6rem;list-style:none;padding:0;margin:0}
+.fl-more a{display:block;height:100%;box-sizing:border-box;padding:.7rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;box-shadow:none;color:var(--ink)}
+.fl-more a:hover{border-color:var(--acc)}
+.fl-more b{display:block;font:700 1rem Georgia,serif;color:var(--acc)}
+.fl-more span{font-size:.85rem;color:var(--muted)}
+@media(min-width:861px){.fl-lab .lab-stage>.lab-view{position:sticky;top:.6rem}}
+@media(max-width:820px){.fl-lab .lab-hud{max-width:calc(100% - 1.2rem);top:3.2rem}}

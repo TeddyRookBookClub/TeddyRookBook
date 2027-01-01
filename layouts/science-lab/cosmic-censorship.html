@@ -1,0 +1,93 @@
+{{ define "main" }}
+{{ partial "lab-head.html" . }}
+<link rel="stylesheet" href="{{ "games/space-labs/space.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/space.css" "static/games/space-labs/space.css") }}">
+<link rel="stylesheet" href="{{ "games/frontier-labs/frontier.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/frontier-labs/frontier.css" "static/games/frontier-labs/frontier.css") }}">
+<div class="lab fl-lab" id="cc-lab">
+  <nav class="lab-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "science-lab/" | relURL }}">Science Lab</a> › Light Cones &amp; Cosmic Censorship</nav>
+  <header class="lab-hero">
+    <p class="lab-eyebrow">Science Lab · Physics · Relativity</p>
+    <h1>Light Cones &amp; Cosmic Censorship</h1>
+    <p>Tap anywhere in spacetime to flash a pulse of light. Near a black hole, gravity tilts the future light cone inward until even an “outgoing” ray falls into the center. Roger Penrose guessed nature always hides singularities behind such a horizon. What if light from arbitrarily curved spacetime could still reach the sky?</p>
+    <span class="lab-mark" aria-hidden="true">🕳️</span>
+  </header>
+
+  <div class="lab-stage">
+    <div class="lab-view" id="cc-view">
+      <canvas id="cc-cv" tabindex="0" aria-label="Interactive spacetime diagram with tilted light cones and animated outgoing and incoming light rays. Click anywhere to emit a light pulse."></canvas>
+      <div class="lab-hud" id="cc-hud" aria-hidden="true"></div>
+      <div class="lab-tools">
+        <button type="button" id="cc-play" aria-label="Pause or play photon animation" title="Play / Pause (Space)">❚❚</button>
+        <button type="button" id="cc-clear" aria-label="Clear emitted light pulses" title="Clear pulses">✕</button>
+      </div>
+      <div class="lab-toast" id="cc-toast" role="status" aria-live="polite"></div>
+      <noscript><p style="padding:1rem">This simulation needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="lab-panel">
+      <h2 id="cc-mode-h">Spacetime model</h2>
+      <div class="lab-seg" id="cc-mode" role="group" aria-labelledby="cc-mode-h">
+        <button type="button" data-mode="bh" aria-pressed="true">1 · Clothed black hole</button>
+        <button type="button" data-mode="collapse" aria-pressed="false">2 · Collapsing shell</button>
+        <button type="button" data-mode="naked" aria-pressed="false">3 · Naked escape</button>
+      </div>
+
+      <label class="lab-field"><span>Emit radius r / rₛ <output id="cc-r-o"></output></span><input type="range" id="cc-r" min="0.15" max="3.20" step="0.02" value="1.60"></label>
+      <label class="lab-field"><span>Emit time t <output id="cc-t-o"></output></span><input type="range" id="cc-t" min="0.5" max="5.0" step="0.1" value="1.2"></label>
+      <div class="lab-row">
+        <button type="button" class="lab-btn pri" id="cc-emit">✦ Flash light pulse</button>
+        <button type="button" class="lab-btn" id="cc-sample">Sample 3 radii</button>
+      </div>
+      <label class="lab-chk"><input type="checkbox" id="cc-cones" checked> Show light-cone field</label>
+      <label class="lab-chk"><input type="checkbox" id="cc-curv" checked> Show curvature glow</label>
+
+      <h2>Last light pulse</h2>
+      <dl class="lab-readout">
+        <dt>Start radius r / rₛ</dt><dd id="cc-o-r">–</dd>
+        <dt>Local curvature K</dt><dd id="cc-o-k">–</dd>
+        <dt>Outgoing cone slope</dt><dd id="cc-o-slope">–</dd>
+        <dt>Outgoing photon fate</dt><dd id="cc-o-fate">–</dd>
+        <dt>Horizon status</dt><dd id="cc-o-cens">–</dd>
+      </dl>
+
+      <h2>Missions</h2>
+      <ul class="lab-missions" id="cc-missions">
+        <li data-m="escape"><span class="ck">✓</span><b>Escape to the sky</b><span>Emit a pulse outside rₛ in Mode 1 and watch the gold outgoing ray reach distant space.</span></li>
+        <li data-m="horizon"><span class="ck">✓</span><b>Frozen on the horizon</b><span>Emit a pulse right on the event horizon (0.96 ≤ r/rₛ ≤ 1.04) so the outgoing ray hovers vertically.</span></li>
+        <li data-m="trapped"><span class="ck">✓</span><b>No way out</b><span>Emit a pulse inside r &lt; rₛ and see both edges of the light cone fall toward r = 0.</span></li>
+        <li data-m="naked"><span class="ck">✓</span><b>Unclothed core</b><span>Switch to Mode 3 and launch a pulse from high curvature (K ≥ 20) that still escapes to the sky.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="lab-sec">
+    <h2>How light cones define an event horizon</h2>
+    <p>In Einstein’s general relativity, nothing moves faster than light, so every event in spacetime sits at the tip of a <b>future light cone</b>: the wedge of all paths that can leave that point. Far from a mass, the cone stands upright at ±45°.</p>
+    <p>In ingoing Eddington–Finkelstein coordinates around a spherical black hole of Schwarzschild radius <i>r</i><sub>s</sub> = 2<i>GM</i>/<i>c</i>², incoming light rays travel at a steady inward angle while outgoing light rays obey:</p>
+    <div class="lab-formula">dr / dt* = (1 − r<sub>s</sub> / r) / (1 + r<sub>s</sub> / r)</div>
+    <p>At <i>r</i> &gt; <i>r</i><sub>s</sub>, the slope is positive: an outward flash climbs away to the stars. Right at <i>r</i> = <i>r</i><sub>s</sub>, the slope is zero: the flash runs at the speed of light and stands still on the horizon. Inside <i>r</i> &lt; <i>r</i><sub>s</sub>, even the “outgoing” edge tilts inward—every future path leads to the singularity at <i>r</i> = 0.</p>
+    <p>In 1969 Roger Penrose proposed the <b>weak cosmic censorship conjecture</b>: realistic gravitational collapse always clothes its singularities behind an event horizon, so distant observers never see a region where Einstein’s equations break down. (<b>Strong cosmic censorship</b> goes further, asking whether physics remains predictable even for an observer who falls inside.)</p>
+    <div class="lab-note"><b>What is established vs. unrefereed.</b> Mode 1 and Mode 2 draw exact null geodesics of Schwarzschild and spherical-shell collapse. Mode 3 is a conceptual diagram illustrating how an unclothed high-curvature focus lets outgoing null rays escape to infinity (a phenomenon Demetrios Christodoulou proved can happen for special spherical scalar-field data in 1994, though unstable there). On 31 December 2026 a six-paper unrefereed preprint series (openai/math family 390) claimed an open set of smooth 4-D vacuum initial data where both weak and strong cosmic censorship fail, allowing light from arbitrarily large curvature to reach the whole sky even as a black hole forms. That claim is unrefereed and not yet independently verified.</div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>More frontier labs</h2>
+    <ul class="fl-more">
+      <li><a href="{{ "science-lab/newtonian-explosion/" | relURL }}"><b>Gravity Slingshot Engine</b><span>Finite-time escape in Newtonian five-body gravity—with live energy conservation.</span></a></li>
+      <li><a href="{{ "science-lab/vortex-cascade/" | relURL }}"><b>Vortex Cascade</b><span>Why 2-D fluids stay calm while 3-D vortex tubes can stretch and spin up.</span></a></li>
+      <li><a href="{{ "science-lab/finite-universe/" | relURL }}"><b>Inside a Finite Universe</b><span>Fly through a closed 3-D universe with no edge and 120 copies of one sun.</span></a></li>
+    </ul>
+  </section>
+
+  <section class="lab-sec">
+    <h2>Sources</h2>
+    <ul class="lab-src">
+      <li>R. Penrose, “Gravitational collapse: the role of general relativity,” <i>Rivista del Nuovo Cimento</i> 1, 252–276 (1969).</li>
+      <li>D. Christodoulou, “Examples of naked singularity formation in the gravitational collapse of a scalar field,” <i>Annals of Mathematics</i> 140, 607–653 (1994).</li>
+      <li>R. M. Wald, <i>General Relativity</i> (University of Chicago Press, 1984), ch. 6 &amp; 12.</li>
+    </ul>
+  </section>
+
+  <nav class="lab-pn" aria-label="More"><a href="{{ "science-lab/vortex-cascade/" | relURL }}">← Vortex Cascade</a><a href="{{ "science-lab/" | relURL }}">Science Lab →</a></nav>
+</div>
+<script src="{{ "games/frontier-labs/cosmic-censorship.js" | relURL }}?v={{ (partialCached "fv.html" "static/games/frontier-labs/cosmic-censorship.js" "static/games/frontier-labs/cosmic-censorship.js") }}"></script>
+{{ end }}

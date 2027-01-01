@@ -1,0 +1,113 @@
+{{ define "main" }}
+{{ partial "lab-head.html" . }}
+<link rel="stylesheet" href="{{ "games/space-labs/space.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/space.css" "static/games/space-labs/space.css") }}">
+<link rel="stylesheet" href="{{ "games/frontier-labs/frontier.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/frontier-labs/frontier.css" "static/games/frontier-labs/frontier.css") }}">
+<div class="lab fl-lab" id="ne-lab">
+  <nav class="lab-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "science-lab/" | relURL }}">Science Lab</a> › Gravity Slingshot Engine</nav>
+  <header class="lab-hero">
+    <p class="lab-eyebrow">Science Lab · Physics · Astronomy</p>
+    <h1>Gravity Slingshot Engine</h1>
+    <p>Two bodies under Newton’s law trace closed ellipses for ever. Put five bodies in the right dance—two tight binaries and a light shuttle bouncing between them—and pure inverse-square gravity can pump unbounded energy into the shuttle while total energy never budges.</p>
+    <span class="lab-mark" aria-hidden="true">☄️</span>
+  </header>
+
+  <div class="lab-stage">
+    <div class="lab-view" id="ne-view">
+      <canvas id="ne-cv" tabindex="0" aria-label="Interactive five-body Newtonian gravity simulation showing two orbiting binaries and a shuttle particle bouncing between them."></canvas>
+      <div class="lab-hud" id="ne-hud" aria-hidden="true"></div>
+      <div class="lab-tools">
+        <button type="button" id="ne-play" aria-label="Pause or play simulation" title="Play / Pause (Space)">❚❚</button>
+        <button type="button" id="ne-reset" aria-label="Reset simulation" title="Reset">↺</button>
+      </div>
+      <div class="lab-toast" id="ne-toast" role="status" aria-live="polite"></div>
+      <noscript><p style="padding:1rem">This simulation needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="lab-panel">
+      <h2 id="ne-scene-h">Scene</h2>
+      <div class="lab-seg" id="ne-scene" role="group" aria-labelledby="ne-scene-h">
+        <button type="button" data-scene="engine" aria-pressed="true">1 · 5-body engine</button>
+        <button type="button" data-scene="clock" aria-pressed="false">2 · Finite-time clock</button>
+      </div>
+
+      <div id="ne-c-engine">
+        <h2 style="margin-top:.2rem">Presets</h2>
+        <div class="lab-seg" id="ne-preset">
+          <button type="button" data-preset="tuned" aria-pressed="true">Tuned slingshot</button>
+          <button type="button" data-preset="missed" aria-pressed="false">Missed phase</button>
+          <button type="button" data-preset="tight" aria-pressed="false">Deep well</button>
+        </div>
+
+        <label class="lab-field"><span>Binary phase φ₀ <output id="ne-phi-o"></output></span><input type="range" id="ne-phi" min="0" max="360" step="1" value="38"></label>
+        <label class="lab-field"><span>Shuttle mass m/M <output id="ne-m-o"></output></span><input type="range" id="ne-m" min="0.02" max="0.25" step="0.01" value="0.06"></label>
+        <label class="lab-field"><span>Initial separation a₀ <output id="ne-a-o"></output></span><input type="range" id="ne-a" min="0.35" max="0.90" step="0.01" value="0.62"></label>
+        <label class="lab-field"><span>Sim speed <output id="ne-spd-o"></output></span><input type="range" id="ne-spd" min="0.25" max="2.5" step="0.05" value="1.0"></label>
+
+        <h2>Live energy budget</h2>
+        <div class="fl-bar-wrap">
+          <div class="fl-bar-row"><span>Kinetic K</span><div class="fl-bar-track"><div class="fl-bar-fill" id="ne-b-k" style="background:#63e6be;width:20%"></div></div><output id="ne-v-k">0</output></div>
+          <div class="fl-bar-row"><span>Potential U</span><div class="fl-bar-track"><div class="fl-bar-fill" id="ne-b-u" style="background:#74c0fc;width:40%"></div></div><output id="ne-v-u">0</output></div>
+          <div class="fl-bar-row"><span>Total E</span><div class="fl-bar-track"><div class="fl-bar-fill" id="ne-b-e" style="background:#ffd479;width:30%"></div></div><output id="ne-v-e">0</output></div>
+        </div>
+        <dl class="lab-readout">
+          <dt>Slingshot passes</dt><dd id="ne-r-pass">0</dd>
+          <dt>Shuttle speed |v|</dt><dd id="ne-r-v">–</dd>
+          <dt>Binary size a / a₀</dt><dd id="ne-r-a">100%</dd>
+          <dt>Binary gap Z</dt><dd id="ne-r-z">–</dd>
+          <dt>Energy drift |ΔE/E₀|</dt><dd id="ne-r-drift">0.00%</dd>
+        </dl>
+      </div>
+
+      <div id="ne-c-clock" hidden>
+        <label class="lab-field"><span>Time ratio per bounce r <output id="ne-r-o"></output></span><input type="range" id="ne-r" min="0.40" max="0.95" step="0.01" value="0.65"></label>
+        <label class="lab-field"><span>Distance growth per bounce <output id="ne-g-o"></output></span><input type="range" id="ne-g" min="1.10" max="1.80" step="0.02" value="1.35"></label>
+        <dl class="lab-readout">
+          <dt>Bounce number n</dt><dd id="ne-c-n">0</dd>
+          <dt>Elapsed time t</dt><dd id="ne-c-t">0.000</dd>
+          <dt>Blowup wall T*</dt><dd id="ne-c-tstar">–</dd>
+          <dt>Distance Rₙ</dt><dd id="ne-c-dist">1.0</dd>
+        </dl>
+        <p class="lab-small">When each trip takes a fraction <i>r</i> &lt; 1 of the last one, infinitely many trips finish before <b>T* = t₀ / (1 − r)</b>—even as the distance grows without bound.</p>
+      </div>
+
+      <h2>Missions</h2>
+      <ul class="lab-missions" id="ne-missions">
+        <li data-m="passes"><span class="ck">✓</span><b>Gravity pump</b><span>Complete at least 3 slingshot passes with the shuttle faster than it started.</span></li>
+        <li data-m="tighten"><span class="ck">✓</span><b>Tighten the binary</b><span>Shrink the binaries’ separation below 80% of a₀ while total energy stays conserved.</span></li>
+        <li data-m="brake"><span class="ck">✓</span><b>Break the timing</b><span>Change the phase φ₀ (or pick Missed phase) so a pass slows the shuttle down.</span></li>
+        <li data-m="wall"><span class="ck">✓</span><b>Beat the finite clock</b><span>In Scene 2, choose r so 20 bounces finish before t = 3.0.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="lab-sec">
+    <h2>How gravity can pay an infinite bill</h2>
+    <p>In ordinary mechanics, kinetic energy cannot grow forever without a source. In Newtonian point-mass gravity, the potential energy between two masses separated by distance <i>a</i> is:</p>
+    <div class="lab-formula">U = − G M₁ M₂ / a</div>
+    <p>Unlike a spring or a wall, this energy well has <b>no bottom</b>. As two stars in a binary pair spiral closer together (<i>a</i> → 0), their binding energy plunges toward −∞. That frees up an arbitrarily large amount of positive kinetic energy—while total energy <i>E = K + U</i> stays strictly constant.</p>
+    <p>In 1897 Paul Painlevé asked whether Newtonian gravity allows a <b>noncollision singularity</b>: particles flying off to infinity in finite time without ever hitting each other. For three bodies the answer is no (Sundman, 1912). For five bodies, Zhihong Xia proved in 1992 (building on a mechanism sketched by Joseph Gerver in 1991) that the answer is <b>yes</b>.</p>
+    <div class="lab-note"><b>What this lab simulates—and what is still unrefereed.</b> Scene 1 integrates the exact 3-D symmetric Newtonian equations of motion for two counter-rotating binaries and an axial shuttle particle (Xia’s five-body geometry, with small softening at close range to keep browser integration smooth). On 31 December 2026 an unrefereed preprint series (openai/math family 391) claimed that finite-time escape actually has positive phase volume from six bodies on and can encode universal computation. That claim has not been refereed or checked in Lean; the classical Xia–Gerver mechanism shown here has been a theorem since 1992.</div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>More frontier labs</h2>
+    <ul class="fl-more">
+      <li><a href="{{ "science-lab/vortex-cascade/" | relURL }}"><b>Vortex Cascade</b><span>Why 2-D fluids stay smooth while 3-D vortex tubes can stretch and spin up.</span></a></li>
+      <li><a href="{{ "science-lab/cosmic-censorship/" | relURL }}"><b>Light Cones &amp; Cosmic Censorship</b><span>Launch light pulses near a black hole horizon and compare clothed vs. naked collapse.</span></a></li>
+      <li><a href="{{ "connections/rhythm-of-numbers/newton/" | relURL }}"><b>Newton: the rhythm of gravity</b><span>Closed orbits, Mercury’s 43″, tides, and where clockwork gravity meets its limits.</span></a></li>
+    </ul>
+  </section>
+
+  <section class="lab-sec">
+    <h2>Sources</h2>
+    <ul class="lab-src">
+      <li>Z. Xia, “The existence of noncollision singularities in Newtonian systems,” <i>Annals of Mathematics</i> 135, 411–468 (1992).</li>
+      <li>J. L. Gerver, “The existence of pseudocollisions in the plane,” <i>Journal of Differential Equations</i> 89, 1–68 (1991).</li>
+      <li>D. G. Saari and Z. Xia, “Off to infinity in finite time,” <i>Notices of the American Mathematical Society</i> 42, 538–546 (1995).</li>
+    </ul>
+  </section>
+
+  <nav class="lab-pn" aria-label="More"><a href="{{ "science-lab/orbits/" | relURL }}">← Orbit Lab</a><a href="{{ "science-lab/vortex-cascade/" | relURL }}">Vortex Cascade →</a></nav>
+</div>
+<script src="{{ "games/frontier-labs/newtonian-explosion.js" | relURL }}?v={{ (partialCached "fv.html" "static/games/frontier-labs/newtonian-explosion.js" "static/games/frontier-labs/newtonian-explosion.js") }}"></script>
+{{ end }}

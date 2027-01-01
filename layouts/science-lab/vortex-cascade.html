@@ -1,0 +1,101 @@
+{{ define "main" }}
+{{ partial "lab-head.html" . }}
+<link rel="stylesheet" href="{{ "games/space-labs/space.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/space-labs/space.css" "static/games/space-labs/space.css") }}">
+<link rel="stylesheet" href="{{ "games/frontier-labs/frontier.css" | relURL }}?v={{ (partialCached "fv.html" "static/games/frontier-labs/frontier.css" "static/games/frontier-labs/frontier.css") }}">
+<div class="lab fl-lab" id="vc-lab">
+  <nav class="lab-crumbs" aria-label="Breadcrumb"><a href="{{ "education/" | relURL }}">Education</a> › <a href="{{ "science-lab/" | relURL }}">Science Lab</a> › Vortex Cascade</nav>
+  <header class="lab-hero">
+    <p class="lab-eyebrow">Science Lab · Physics · Fluid Dynamics</p>
+    <h1>Vortex Cascade</h1>
+    <p>In two dimensions, swirls merge and calm down, so the Navier–Stokes equations stay smooth forever. In three dimensions, a vortex tube can be stretched like taffy—and just like a figure skater pulling in their arms, it spins faster and faster as it thins. Can viscosity always stop the runaway?</p>
+    <span class="lab-mark" aria-hidden="true">🌀</span>
+  </header>
+
+  <div class="lab-stage">
+    <div class="lab-view" id="vc-view">
+      <canvas id="vc-cv" tabindex="0" aria-label="Interactive fluid vortex visualization comparing 2-D vortex merging against 3-D vortex tube stretching and energy cascade."></canvas>
+      <div class="lab-hud" id="vc-hud" aria-hidden="true"></div>
+      <div class="lab-tools">
+        <button type="button" id="vc-play" aria-label="Pause or play simulation" title="Play / Pause (Space)">❚❚</button>
+        <button type="button" id="vc-reset" aria-label="Reset simulation" title="Reset">↺</button>
+      </div>
+      <div class="lab-toast" id="vc-toast" role="status" aria-live="polite"></div>
+      <noscript><p style="padding:1rem">This simulation needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="lab-panel">
+      <h2 id="vc-scene-h">Scene</h2>
+      <div class="lab-seg" id="vc-scene" role="group" aria-labelledby="vc-scene-h">
+        <button type="button" data-scene="compare" aria-pressed="true">1 · 2-D vs 3-D</button>
+        <button type="button" data-scene="cascade" aria-pressed="false">2 · Cascade tug-of-war</button>
+      </div>
+
+      <div id="vc-c-compare">
+        <label class="lab-field"><span>3-D axial stretch L / L₀ <output id="vc-stretch-o"></output></span><input type="range" id="vc-stretch" min="1.0" max="5.0" step="0.05" value="1.4"></label>
+        <label class="lab-field"><span>Viscosity ν <output id="vc-nu1-o"></output></span><input type="range" id="vc-nu1" min="0.00" max="0.25" step="0.005" value="0.02"></label>
+        <div class="lab-row"><button type="button" class="lab-btn" id="vc-add-v">Drop 2-D vortex</button></div>
+        <dl class="lab-readout">
+          <dt>3-D tube radius r / r₀</dt><dd id="vc-r-rad">–</dd>
+          <dt>3-D spin rate |ω| / ω₀</dt><dd id="vc-r-omg">–</dd>
+          <dt>Circulation Γ = ω·A</dt><dd id="vc-r-gam">1.00 (const)</dd>
+          <dt>2-D vortices active</dt><dd id="vc-r-n2d">–</dd>
+          <dt>2-D max spin</dt><dd id="vc-r-w2d">–</dd>
+        </dl>
+        <p class="lab-small">Left: same-sign 2-D eddies orbit and merge into bigger, calmer swirls. Right: stretching a 3-D vortex tube shrinks its area <i>A</i> ∝ 1/<i>L</i>, forcing spin <i>ω</i> ∝ <i>L</i> upward.</p>
+      </div>
+
+      <div id="vc-c-cascade" hidden>
+        <label class="lab-field"><span>Stretching feedback α <output id="vc-alpha-o"></output></span><input type="range" id="vc-alpha" min="0.2" max="2.0" step="0.05" value="1.15"></label>
+        <label class="lab-field"><span>Viscosity ν <output id="vc-nu2-o"></output></span><input type="range" id="vc-nu2" min="0.02" max="1.20" step="0.02" value="0.25"></label>
+        <label class="lab-field"><span>Initial swirl ω₀ <output id="vc-w0-o"></output></span><input type="range" id="vc-w0" min="0.4" max="2.0" step="0.05" value="1.0"></label>
+        <dl class="lab-readout">
+          <dt>Current |ω(t)|</dt><dd id="vc-c-w">–</dd>
+          <dt>Smallest active scale</dt><dd id="vc-c-scale">–</dd>
+          <dt>Effective Re</dt><dd id="vc-c-re">–</dd>
+          <dt>Regime</dt><dd id="vc-c-reg">–</dd>
+        </dl>
+        <p class="lab-small">A toy cascade model (<i>dω/dt = αω² − νk²ω</i>) illustrating the competition between nonlinear vortex stretching and viscous damping across shrinking eddy scales.</p>
+      </div>
+
+      <h2>Missions</h2>
+      <ul class="lab-missions" id="vc-missions">
+        <li data-m="skater"><span class="ck">✓</span><b>Figure-skater spin</b><span>Stretch the 3-D vortex tube until its spin rate |ω| reaches at least 4.0× ω₀.</span></li>
+        <li data-m="merge"><span class="ck">✓</span><b>2-D calm</b><span>Watch two same-sign 2-D eddies merge (or drop another vortex to trigger a merger).</span></li>
+        <li data-m="tame"><span class="ck">✓</span><b>Viscosity wins</b><span>In Scene 2, raise ν high enough that the cascade stays smooth and decays.</span></li>
+        <li data-m="blowup"><span class="ck">✓</span><b>Runaway cascade</b><span>In Scene 2, tune α and ν so the toy model reaches a finite-time blowup spike.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="lab-sec">
+    <h2>Why 3-D Navier–Stokes is a Millennium Problem</h2>
+    <p>The vorticity <b>ω</b> = ∇ × <b>u</b> measures how fast a fluid spins at each point. In an incompressible fluid, vorticity evolves by:</p>
+    <div class="lab-formula">∂<b>ω</b>/∂t + (<b>u</b> · ∇)<b>ω</b> = (<b>ω</b> · ∇)<b>u</b> + ν ∇²<b>ω</b></div>
+    <p>The two terms on the right are the entire drama. The second term, <b>ν ∇²ω</b>, is viscosity: friction between neighboring fluid layers that smears sharp peaks out. The first term, <b>(ω · ∇)u</b>, is <b>vortex stretching</b>.</p>
+    <p>In a 2-D flow, the spin vector points straight out of the page while the velocity stays in the page, so <b>(ω · ∇)u is identically zero</b>. Vorticity can never amplify itself, which is why Olga Ladyzhenskaya proved in 1959 that 2-D Navier–Stokes stays smooth forever.</p>
+    <p>In 3-D, vortex tubes can twist, fold, and stretch each other. Stretching a tube to length <i>L</i> shrinks its cross-section by 1/<i>L</i>, and Kelvin’s circulation theorem forces its spin to grow by <i>L</i>. The Clay Millennium Prize asks whether smooth 3-D flows can ever concentrate that stretching into a single point in finite time despite viscosity ν &gt; 0.</p>
+    <div class="lab-note"><b>Status of recent claims.</b> Several 2026 preprints—including a 31 December 2026 five-paper series (openai/math family 388) claiming stable finite-time blowup in unforced 3-D Navier–Stokes via vorticity preparation and pressure feedback—remain unrefereed and have not been certified by the mathematical community. Scene 2 uses a simplified 1-D/shell cascade model to show the intuition; it is not a full 3-D PDE solver. See also the <a href="{{ "math/gallery/navier-stokes/" | relURL }}">Navier–Stokes wind tunnel</a> and the <a href="{{ "connections/rhythm-of-numbers/riemann-hypothesis/millennium-problems/" | relURL }}">Millennium Prize tracker</a>.</div>
+  </section>
+
+  <section class="lab-sec">
+    <h2>More frontier labs</h2>
+    <ul class="fl-more">
+      <li><a href="{{ "science-lab/newtonian-explosion/" | relURL }}"><b>Gravity Slingshot Engine</b><span>How five Newtonian point masses can accelerate to infinity in finite time.</span></a></li>
+      <li><a href="{{ "science-lab/cosmic-censorship/" | relURL }}"><b>Light Cones &amp; Cosmic Censorship</b><span>See how black hole horizons tilt light cones—and what a naked singularity would mean.</span></a></li>
+      <li><a href="{{ "math/gallery/navier-stokes/" | relURL }}"><b>Navier–Stokes &amp; the Wing</b><span>Live 2-D flow around wings, cars, and animals, plus Euler’s disk.</span></a></li>
+    </ul>
+  </section>
+
+  <section class="lab-sec">
+    <h2>Sources</h2>
+    <ul class="lab-src">
+      <li>C. L. Fefferman, “Existence and smoothness of the Navier–Stokes equation,” Clay Mathematics Institute problem description (2000).</li>
+      <li>O. A. Ladyzhenskaya, <i>The Mathematical Theory of Viscous Incompressible Flow</i> (1959).</li>
+      <li>A. J. Majda and A. L. Bertozzi, <i>Vorticity and Incompressible Flow</i> (Cambridge University Press, 2002).</li>
+    </ul>
+  </section>
+
+  <nav class="lab-pn" aria-label="More"><a href="{{ "science-lab/newtonian-explosion/" | relURL }}">← Gravity Slingshot Engine</a><a href="{{ "science-lab/cosmic-censorship/" | relURL }}">Light Cones &amp; Cosmic Censorship →</a></nav>
+</div>
+<script src="{{ "games/frontier-labs/vortex-cascade.js" | relURL }}?v={{ (partialCached "fv.html" "static/games/frontier-labs/vortex-cascade.js" "static/games/frontier-labs/vortex-cascade.js") }}"></script>
+{{ end }}

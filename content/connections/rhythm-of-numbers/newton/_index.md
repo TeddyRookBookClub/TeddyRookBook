@@ -93,6 +93,11 @@ sections:
       - "**The long swings.** The sizes and periods of the swings above follow from the planets' masses and the law, with nothing left to choose."
       - "**What Einstein added.** Mercury's 43, the bending of starlight and the slowing of clocks all come out of general relativity with no numbers to adjust."
       - "One thing about gravity is poorly known: its strength. The constant G is measured to only about two parts in 100,000, far worse than any other constant in physics, because gravity is weak and cannot be shut out. That is a difficulty of weighing things, not a hole in the law."
+  - id: "limits"
+    h: "Where the clockwork breaks"
+    paras:
+      - "Two bodies under Newton's law trace closed ellipses for ever. With five or more point masses, the same inverse-square law allows something stranger: a tightening binary pair can hand energy to a lighter shuttle particle on each pass, accelerating bodies to infinite speed and out to infinity in **finite time** without a single collision. Joseph Gerver outlined such a scheme in 1991 and Zhihong Xia proved a five-body example in 1992. On 31 December 2026 an unrefereed preprint series (openai/math family 391) claimed that finite-time escape is not even a zero-probability fluke—that it has positive phase volume from six bodies on and can encode universal computation. Try the classical binary-and-shuttle mechanism in the [Gravity Slingshot Engine](/science-lab/newtonian-explosion/) lab."
+      - "Einstein's general relativity has its own predictability boundary. Roger Penrose's cosmic censorship conjectures ask whether gravitational collapse always hides singularities behind an event horizon, or whether light from arbitrarily strong curvature can escape to distant observers. On 31 December 2026 another unrefereed preprint series (openai/math family 390) claimed smooth vacuum initial data in four spacetime dimensions where both weak and strong cosmic censorship fail. Explore how horizons trap—or fail to trap—light cones in the [Light Cones & Cosmic Censorship](/science-lab/cosmic-censorship/) lab."
 ours_intro: "The paper’s Section 19.9 sorts every idea in the chapter. A short version:"
 ours:
   known:
